@@ -240,6 +240,7 @@ object YtDlpDownloads {
      * Runs the library reconciliation at most once per minute per process (restores missing
      * index entries from sidecars, removes missing entries and stale partial files).
      */
+    @JvmStatic
     @Synchronized
     fun ensureReconciled(context: Context) {
         val now = System.currentTimeMillis()
@@ -266,6 +267,7 @@ object YtDlpDownloads {
         val appContext = context.applicationContext
         Thread({
             runCatching { ensureReconciled(appContext) }
+            runCatching { OfflineMetadataEnricher.enrichMissingMetadata(appContext) }
             runCatching { YtDlpEngine.ensureInitialized(appContext) }
             runCatching { autoUpdateIfDue(appContext) }
         }, "ytdlp-preload").start()

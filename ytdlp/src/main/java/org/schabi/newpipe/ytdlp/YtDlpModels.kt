@@ -96,6 +96,12 @@ data class CompletedDownload(
     val thumbnailUrl: String?,
     val durationSeconds: Long,
     val description: String? = null,
+    val viewCount: Long = -1L,
+    val likeCount: Long = -1L,
+    val dislikeCount: Long = -1L,
+    val uploaderUrl: String? = null,
+    val uploaderSubscriberCount: Long = -1L,
+    val uploaderVerified: Boolean = false,
 )
 
 /** Metadata parsed from yt-dlp's `before_dl` print line or its `.info.json` sidecar. */
@@ -106,6 +112,12 @@ data class DownloadMetadata(
     val thumbnailUrl: String? = null,
     val durationSeconds: Long = 0L,
     val description: String? = null,
+    val viewCount: Long = -1L,
+    val likeCount: Long = -1L,
+    val dislikeCount: Long = -1L,
+    val uploaderUrl: String? = null,
+    val uploaderSubscriberCount: Long = -1L,
+    val uploaderVerified: Boolean = false,
 )
 
 /** A finished offline library item backed by a file on disk or a MediaStore URI. */
@@ -127,6 +139,13 @@ data class OfflineMediaItem(
     val formatKey: String = "",
     val addedAtMillis: Long,
     val description: String? = null,
+    val viewCount: Long = -1L,
+    val likeCount: Long = -1L,
+    val dislikeCount: Long = -1L,
+    val uploaderUrl: String? = null,
+    val uploaderAvatarPath: String? = null,
+    val uploaderSubscriberCount: Long = -1L,
+    val uploaderVerified: Boolean = false,
     /** Additional files published alongside the media in the shared Downloads folder. */
     val sharedUris: List<String> = emptyList(),
 )

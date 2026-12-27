@@ -19,6 +19,7 @@ import org.schabi.newpipe.extractor.stream.StreamType.LIVE_STREAM
 import org.schabi.newpipe.extractor.stream.StreamType.POST_LIVE_AUDIO_STREAM
 import org.schabi.newpipe.extractor.stream.StreamType.POST_LIVE_STREAM
 import org.schabi.newpipe.extractor.stream.StreamType.VIDEO_STREAM
+import org.schabi.newpipe.offline.DownloadCardControls
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.StreamTypeUtil
 import org.schabi.newpipe.util.image.CoilHelper
@@ -107,6 +108,15 @@ data class StreamItem(
             viewBinding.itemAdditionalDetails.text =
                 getStreamInfoDetailLine(viewBinding.itemAdditionalDetails.context)
         }
+
+        DownloadCardControls.bind(
+            viewBinding.root.context,
+            viewBinding.itemDownloadControls,
+            viewBinding.itemDownloadStatusIcon,
+            viewBinding.itemDownloadProgress,
+            viewBinding.itemDownloadActionButton,
+            stream.url
+        )
 
         execBindEnd?.accept(viewBinding)
     }

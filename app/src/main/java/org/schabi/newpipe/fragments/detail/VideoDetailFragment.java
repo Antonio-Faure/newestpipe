@@ -1074,6 +1074,7 @@ public final class VideoDetailFragment
     public void startLoading(final boolean forceLoad) {
         super.startLoading(forceLoad);
 
+        detectDownloadedItemForCurrentUrl();
         initTabs();
         currentInfo = null;
         if (currentWorker != null) {
@@ -1086,6 +1087,7 @@ public final class VideoDetailFragment
     private void startLoading(final boolean forceLoad, final boolean addToBackStack) {
         super.startLoading(forceLoad);
 
+        detectDownloadedItemForCurrentUrl();
         initTabs();
         currentInfo = null;
         if (currentWorker != null) {
@@ -1095,9 +1097,34 @@ public final class VideoDetailFragment
         runWorker(forceLoad, addToBackStack);
     }
 
+    /**
+     * Checks whether the current stream URL is already downloaded and marks it as offline before
+     * initializing tabs / fetching stream info, so downloaded videos play locally even when opened
+     * from the feed, channel, playlist or search without network access.
+     */
+    private void detectDownloadedItemForCurrentUrl() {
+        if (activity == null || !isEmpty(offlineItemId)) {
+            return;
+        }
+        if (playQueue != null && playQueue.getItem() != null
+                && playQueue.getItem().isOffline()) {
+            return;
+        }
+        if (isEmpty(url)) {
+            return;
+        }
+        final Context appContext = requireContext().getApplicationContext();
+        YtDlpDownloads.ensureReconciled(appContext);
+        final OfflineMediaItem downloaded = YtDlpDownloads.findItemByUrl(appContext, url);
+        if (downloaded != null) {
+            offlineItemId = downloaded.getId();
+        }
+    }
+
     private void runWorker(final boolean forceLoad, final boolean addToBackStack) {
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         final Context appContext = requireContext().getApplicationContext();
+        detectDownloadedItemForCurrentUrl();
         if (offlineItemId != null && (playQueue == null || playQueue.getItem() == null
                 || !playQueue.getItem().isOffline())) {
             final OfflineMediaItem offlineItem = YtDlpDownloads.findItemById(
@@ -1121,39 +1148,57 @@ public final class VideoDetailFragment
         currentWorker = single
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(result -> {
-                    isLoading.set(false);
-                    hideMainPlayerOnLoadingNewStream();
-                    if (result.getAgeLimit() != NO_AGE_LIMIT && !prefs.getBoolean(
-                            getString(R.string.show_age_restricted_content), false)) {
-                        hideAgeRestrictedContent();
-                    } else {
-                        handleResult(result);
-                        showContent();
-                        if (addToBackStack) {
-                            if (playQueue == null) {
-                                playQueue = new SinglePlayQueue(result);
-                            }
-                            if (stack.isEmpty() || !stack.peek().getPlayQueue()
-                                    .equalStreams(playQueue)) {
-                                stack.push(new StackItem(serviceId, url, title, playQueue));
-                            }
-                        }
-
-                        if (isAutoplayEnabled() || forceFullscreen || forcePlayRequested) {
-                            forcePlayRequested = false;
-                            if (canStartPlaybackNow()) {
-                                openVideoPlayerAutoFullscreen();
+                .subscribe(result -> onStreamInfoLoaded(result, addToBackStack, prefs),
+                        throwable -> {
+                            final OfflineMediaItem downloaded = !isEmpty(url)
+                                    ? YtDlpDownloads.findItemByUrl(appContext, url) : null;
+                            if (downloaded != null) {
+                                offlineItemId = downloaded.getId();
+                                final StreamInfo localInfo = OfflinePlayback.buildStreamInfo(
+                                        appContext, downloaded);
+                                playQueue = new SinglePlayQueue(new PlayQueueItem(localInfo));
+                                onStreamInfoLoaded(localInfo, addToBackStack, prefs);
                             } else {
-                                // The stream finished loading while the app was in the background:
-                                // defer playback until the fragment is resumed (Android 12+
-                                // forbids starting a foreground service from the background).
-                                pendingPlayOnResume = true;
+                                showError(new ErrorInfo(throwable,
+                                        UserAction.REQUESTED_STREAM,
+                                        url == null ? "no url" : url, serviceId, url));
                             }
-                        }
-                    }
-                }, throwable -> showError(new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,
-                        url == null ? "no url" : url, serviceId, url)));
+                        });
+    }
+
+    private void onStreamInfoLoaded(@NonNull final StreamInfo result,
+                                    final boolean addToBackStack,
+                                    @NonNull final SharedPreferences prefs) {
+        isLoading.set(false);
+        hideMainPlayerOnLoadingNewStream();
+        if (result.getAgeLimit() != NO_AGE_LIMIT && !prefs.getBoolean(
+                getString(R.string.show_age_restricted_content), false)) {
+            hideAgeRestrictedContent();
+        } else {
+            handleResult(result);
+            showContent();
+            if (addToBackStack) {
+                if (playQueue == null) {
+                    playQueue = new SinglePlayQueue(result);
+                }
+                if (stack.isEmpty() || !stack.peek().getPlayQueue()
+                        .equalStreams(playQueue)) {
+                    stack.push(new StackItem(serviceId, url, title, playQueue));
+                }
+            }
+
+            if (isAutoplayEnabled() || forceFullscreen || forcePlayRequested) {
+                forcePlayRequested = false;
+                if (canStartPlaybackNow()) {
+                    openVideoPlayerAutoFullscreen();
+                } else {
+                    // The stream finished loading while the app was in the background:
+                    // defer playback until the fragment is resumed (Android 12+
+                    // forbids starting a foreground service from the background).
+                    pendingPlayOnResume = true;
+                }
+            }
+        }
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -1971,34 +2016,26 @@ public final class VideoDetailFragment
             binding.detailViewCountView.setVisibility(View.GONE);
         }
 
-        if (info.getDislikeCount() == -1 && info.getLikeCount() == -1) {
+        // Dislikes are no longer exposed by YouTube/NewPipe: never show the "disabled" placeholder
+        // or the thumbs-down icon, only the likes when available.
+        binding.detailThumbsDisabledView.setVisibility(View.GONE);
+        if (info.getDislikeCount() >= 0) {
+            binding.detailThumbsDownCountView.setText(Localization
+                    .shortCount(activity, info.getDislikeCount()));
+            binding.detailThumbsDownCountView.setVisibility(View.VISIBLE);
             binding.detailThumbsDownImgView.setVisibility(View.VISIBLE);
-            binding.detailThumbsUpImgView.setVisibility(View.VISIBLE);
-            binding.detailThumbsUpCountView.setVisibility(View.GONE);
-            binding.detailThumbsDownCountView.setVisibility(View.GONE);
-
-            binding.detailThumbsDisabledView.setVisibility(View.VISIBLE);
         } else {
-            if (info.getDislikeCount() >= 0) {
-                binding.detailThumbsDownCountView.setText(Localization
-                        .shortCount(activity, info.getDislikeCount()));
-                binding.detailThumbsDownCountView.setVisibility(View.VISIBLE);
-                binding.detailThumbsDownImgView.setVisibility(View.VISIBLE);
-            } else {
-                binding.detailThumbsDownCountView.setVisibility(View.GONE);
-                binding.detailThumbsDownImgView.setVisibility(View.GONE);
-            }
-
-            if (info.getLikeCount() >= 0) {
-                binding.detailThumbsUpCountView.setText(Localization.shortCount(activity,
-                        info.getLikeCount()));
-                binding.detailThumbsUpCountView.setVisibility(View.VISIBLE);
-                binding.detailThumbsUpImgView.setVisibility(View.VISIBLE);
-            } else {
-                binding.detailThumbsUpCountView.setVisibility(View.GONE);
-                binding.detailThumbsUpImgView.setVisibility(View.GONE);
-            }
-            binding.detailThumbsDisabledView.setVisibility(View.GONE);
+            binding.detailThumbsDownCountView.setVisibility(View.GONE);
+            binding.detailThumbsDownImgView.setVisibility(View.GONE);
+        }
+        if (info.getLikeCount() >= 0) {
+            binding.detailThumbsUpCountView.setText(Localization.shortCount(activity,
+                    info.getLikeCount()));
+            binding.detailThumbsUpCountView.setVisibility(View.VISIBLE);
+            binding.detailThumbsUpImgView.setVisibility(View.VISIBLE);
+        } else {
+            binding.detailThumbsUpCountView.setVisibility(View.GONE);
+            binding.detailThumbsUpImgView.setVisibility(View.GONE);
         }
 
         if (info.getDuration() > 0) {

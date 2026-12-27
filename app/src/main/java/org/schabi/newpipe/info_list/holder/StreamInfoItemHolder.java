@@ -1,7 +1,10 @@
 package org.schabi.newpipe.info_list.holder;
 
 import android.text.TextUtils;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import org.schabi.newpipe.R;
@@ -10,6 +13,7 @@ import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.stream.StreamType;
 import org.schabi.newpipe.info_list.InfoItemBuilder;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
+import org.schabi.newpipe.offline.DownloadCardControls;
 import org.schabi.newpipe.util.Localization;
 
 /*
@@ -60,6 +64,17 @@ public class StreamInfoItemHolder extends StreamMiniInfoItemHolder {
         final StreamInfoItem item = (StreamInfoItem) infoItem;
 
         itemAdditionalDetails.setText(getStreamInfoDetailLine(item));
+
+        final View downloadControls = itemView.findViewById(R.id.itemDownloadControls);
+        if (downloadControls != null) {
+            DownloadCardControls.INSTANCE.bind(
+                    itemView.getContext(),
+                    downloadControls,
+                    itemView.<ImageView>findViewById(R.id.itemDownloadStatusIcon),
+                    itemView.<ProgressBar>findViewById(R.id.itemDownloadProgress),
+                    itemView.<ImageView>findViewById(R.id.itemDownloadActionButton),
+                    item.getUrl());
+        }
     }
 
     private String getStreamInfoDetailLine(final StreamInfoItem infoItem) {

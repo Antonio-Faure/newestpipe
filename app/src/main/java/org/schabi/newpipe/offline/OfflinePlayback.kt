@@ -7,6 +7,7 @@ package org.schabi.newpipe.offline
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import java.io.File
@@ -63,10 +64,15 @@ object OfflinePlayback {
             streamType = streamType
         )
         info.uploaderName = item.uploader.orEmpty()
-        info.uploaderUrl = ""
+        info.uploaderUrl = item.uploaderUrl.orEmpty()
         info.subChannelName = ""
         info.subChannelUrl = ""
         info.duration = durationSeconds
+        info.viewCount = item.viewCount
+        info.likeCount = item.likeCount
+        info.dislikeCount = -1L
+        info.uploaderSubscriberCount = item.uploaderSubscriberCount
+        info.setUploaderVerified(item.uploaderVerified)
         val description = item.description.orEmpty()
         info.description = if (description.isBlank()) {
             Description.EMPTY_DESCRIPTION
@@ -74,16 +80,10 @@ object OfflinePlayback {
             Description(description, Description.Type.PLAIN_TEXT)
         }
         item.thumbnailPath?.let { thumb ->
-            if (File(thumb).isFile) {
-                info.thumbnails = listOf(
-                    Image(
-                        Uri.fromFile(File(thumb)).toString(),
-                        Image.HEIGHT_UNKNOWN,
-                        Image.WIDTH_UNKNOWN,
-                        Image.ResolutionLevel.UNKNOWN
-                    )
-                )
-            }
+            localImage(thumb)?.let { info.thumbnails = listOf(it) }
+        }
+        item.uploaderAvatarPath?.let { avatar ->
+            localImage(avatar)?.let { info.uploaderAvatars = listOf(it) }
         }
         val format = mediaFormatFor(item)
         val resolution = when {
@@ -127,6 +127,21 @@ object OfflinePlayback {
     private fun sourceUriOf(filePath: String): String = when {
         filePath.startsWith("content://") || filePath.startsWith("file://") -> filePath
         else -> Uri.fromFile(File(filePath)).toString()
+    }
+
+    private fun localImage(path: String): Image? {
+        val file = File(path)
+        if (!file.isFile) return null
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        runCatching { BitmapFactory.decodeFile(path, options) }
+        val width = options.outWidth.takeIf { it > 0 } ?: Image.WIDTH_UNKNOWN
+        val height = options.outHeight.takeIf { it > 0 } ?: Image.HEIGHT_UNKNOWN
+        val level = if (height > 0) {
+            Image.ResolutionLevel.fromHeight(height)
+        } else {
+            Image.ResolutionLevel.UNKNOWN
+        }
+        return Image(Uri.fromFile(file).toString(), height, width, level)
     }
 
     private fun mediaFormatFor(item: OfflineMediaItem): MediaFormat {
