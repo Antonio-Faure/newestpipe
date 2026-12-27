@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/Antonio-Faure/newestpipe/actions/workflows/ci.yml"><img src="https://github.com/Antonio-Faure/newestpipe/actions/workflows/ci.yml/badge.svg?branch=dev&event=push" alt="CI"></a>
-  <a href="https://github.com/Antonio-Faure/newestpipe/releases"><img src="https://img.shields.io/badge/release-v0.1.21--newestpipe.1-0E7490" alt="Dernière release"></a>
+  <a href="https://github.com/Antonio-Faure/newestpipe/releases"><img src="https://img.shields.io/badge/release-v0.1.22--newestpipe.1-0E7490" alt="Dernière release"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-4338CA.svg" alt="Licence GPLv3"></a>
   <img src="https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-3B82F6.svg" alt="Android 7.0+">
   <img src="https://img.shields.io/badge/fork%20de-TeamNewPipe%2FNewPipe-FBBF24.svg" alt="Fork de NewPipe">
@@ -63,8 +63,8 @@ reproductible par [`scripts/generate_branding.py`](scripts/generate_branding.py)
 | Furtivité | Profil **Furtif** : chaîne combinée `tv_samsung,web_safari,mweb,android_vr,web_embedded,ios_producer`, puis rotation de clients à chaque tentative ; `mweb` seulement avec **GVS PoToken** généré par la WebView BotGuard de NewPipe (`visitor_data` + `mweb.gvs` + `mweb.player`, `fetch_pot=never`) et invalidé après un rejet ; cookies NewPipe + `cookies.txt` importable ; cache yt-dlp persistant ; `--sleep-requests` ; retries internes yt-dlp à 1 |
 | Métadonnées originales | Les requêtes d'extraction YouTube utilisent une locale neutre (`fil`) pour empêcher l'auto-traduction des titres et descriptions par YouTube : le flux « Nouveautés », les chaînes/recherches, la fiche vidéo et l'onglet Description affichent tous le titre et la description d'origine (français pour les créateurs français, anglais pour les anglophones) ; les dates et compteurs de vues restent correctement parsés |
 | Bibliothèque hors ligne | Écran dédié (menu latéral) : recherche, filtres Vidéo/Audio, vignettes locales, stockage utilisé, file d'attente (progression, compte à rebours anti-ban, réessayer/annuler/retirer), ajout par URL + format, suppression confirmée, **lecture dans le lecteur principal identique au streaming** (mêmes contrôles, plein écran, vitesse, arrière-plan, popup, onglet description) |
-| Statut et actions de téléchargement | Sur la fiche vidéo et dans la barre inférieure du lecteur : coche **rouge** (non téléchargée), **chargement** animé (en file/téléchargement), coche **verte** (téléchargée) + bouton contextuel **Télécharger / Annuler / Supprimer / Réessayer** (appui long sur la coche verte : lire hors ligne) |
-| Métadonnées et dossier | Titre et **description complète** enregistrés avec chaque téléchargement (`--write-info-json`, `--write-description`, index + sidecar + onglet Description hors ligne) ; fichiers finaux déplacés dans le dossier dédié **`Download/NewestPipe`** sur Android 10+ (MediaStore, sans permission de stockage) |
+| Statut et actions de téléchargement | À droite de chaque carte du flux **Nouveautés** (liste, grille et cartes), des résultats de recherche/chaînes, et sur la fiche vidéo : coche **rouge** (non téléchargée), **chargement** animé (en file/téléchargement), coche **verte** (téléchargée) + bouton contextuel **Télécharger / Annuler / Supprimer / Réessayer** (appui long sur la coche verte : lire hors ligne) ; le lecteur affiche la barre de progression au bleu NewestPipe et sans icônes de téléchargement/poubelle sur la vidéo |
+| Métadonnées et dossier | Titre, **description complète**, nombre de **vues**, nombre de **likes** (sans dislikes), URL de chaîne, abonné(e)s et **logo de la chaîne** enregistrés avec chaque téléchargement (`--write-info-json`, `--write-description`, index + sidecar + onglet Description hors ligne), avec enrichissement rétroactif des téléchargements existants ; les vidéos téléchargées s'ouvrent directement en local depuis le flux, une chaîne, une recherche ou la fiche vidéo, même sans réseau ; fichiers finaux déplacés dans le dossier dédié **`Download/NewestPipe`** sur Android 10+ (MediaStore, sans permission de stockage) |
 | Fiabilité / intégrité | Validation du fichier après téléchargement (MediaExtractor : conteneur lisible + piste audio/vidéo), suppression et nouvelle tentative automatique si corrompu/tronqué ; en cas d'échec de lecture hors ligne, dialogue « Supprimer et retélécharger » ; index avec sauvegarde `.bak` + sidecar `.meta.json` par média pour reconstruire la bibliothèque ; réconciliation au démarrage (fichiers disparus, orphelins, `.part` périmés > 7 j) et purge des `.part` au Réessayer manuel |
 | Télécharger avant de visionner | Option dans *Paramètres → yt-dlp* : play/télécharger télécharge d'abord via yt-dlp puis lit le fichier local ; lecture immédiate si déjà hors ligne |
 | Sécurité | Releases signées (keystore dédié, certificat publié), cookies hors backups cloud (`noBackupFilesDir` + règles d'exclusion), receiver de fin de téléchargement non exporté + validation par index, chemins confinés au dossier de bibliothèque, validation stricte des URL http(s), actions GitHub épinglées par SHA, Dependabot security updates, audit red-team documenté dans [`docs/security.md`](docs/security.md) |
@@ -86,8 +86,8 @@ Accès rapide : entrée **yt-dlp** dans le menu latéral (juste après *Biblioth
 
 ## Installation
 
-1. Télécharge l'APK de la dernière release : [`v0.1.21-newestpipe.1`](https://github.com/Antonio-Faure/newestpipe/releases/tag/v0.1.21-newestpipe.1)
-   (`NewestPipe-0.1.21-newestpipe.1-release.apk`, SHA-256 et empreinte du certificat joints).
+1. Télécharge l'APK de la dernière release : [`v0.1.22-newestpipe.1`](https://github.com/Antonio-Faure/newestpipe/releases/tag/v0.1.22-newestpipe.1)
+   (`NewestPipe-0.1.22-newestpipe.1-release.apk`, SHA-256 et empreinte du certificat joints).
 2. Vérifie la signature (certificat de release, SHA-256) :
    ```
    F5:5E:12:64:4A:DC:F3:68:5C:52:EE:3C:99:64:1C:AF:1B:EA:FC:92:E1:C4:B4:CC:31:4A:D6:75:A3:AA:E1:8B

@@ -301,6 +301,11 @@ class YtDlpDownloadService : Service() {
         }.getOrDefault(OfflineMediaExporter.PublishResult())
         val finalPath = published.mediaUri ?: completed.filePath
         val thumbnailPath = ThumbnailFetcher.download(this, itemId, completed.thumbnailUrl)
+        val uploaderAvatarPath = ThumbnailFetcher.downloadChannelAvatar(
+            this,
+            itemId,
+            completed.uploaderUrl,
+        )
         val item = OfflineMediaItem(
             id = itemId,
             taskId = task.id,
@@ -322,6 +327,13 @@ class YtDlpDownloadService : Service() {
             formatKey = format.key,
             addedAtMillis = now,
             description = completed.description,
+            viewCount = completed.viewCount,
+            likeCount = completed.likeCount,
+            dislikeCount = completed.dislikeCount,
+            uploaderUrl = completed.uploaderUrl,
+            uploaderAvatarPath = uploaderAvatarPath,
+            uploaderSubscriberCount = completed.uploaderSubscriberCount,
+            uploaderVerified = completed.uploaderVerified,
             sharedUris = published.metadataUris,
         )
         YtDlpStorage.addLibraryItem(this, item)

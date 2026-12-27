@@ -21,8 +21,10 @@ package org.schabi.newpipe.local.feed
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.graphics.Typeface
 import android.graphics.drawable.LayerDrawable
@@ -37,6 +39,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -83,6 +86,7 @@ import org.schabi.newpipe.util.ThemeHelper.getGridSpanCountStreams
 import org.schabi.newpipe.util.ThemeHelper.getItemViewMode
 import org.schabi.newpipe.util.ThemeHelper.resolveDrawable
 import org.schabi.newpipe.util.ThemeHelper.shouldUseGridLayout
+import org.schabi.newpipe.ytdlp.YtDlpExtras
 
 class FeedFragment : BaseStateFragment<FeedState>() {
     private var _feedBinding: FragmentFeedBinding? = null
@@ -107,6 +111,7 @@ class FeedFragment : BaseStateFragment<FeedState>() {
     private var isRefreshing = false
 
     private var lastNewItemsCount = 0
+    private var ytDlpReceiver: BroadcastReceiver? = null
 
     init {
         setHasOptionsMenu(true)
@@ -161,6 +166,23 @@ class FeedFragment : BaseStateFragment<FeedState>() {
 
         feedBinding.itemsList.adapter = groupAdapter
         setupListViewMode()
+
+        ytDlpReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                groupAdapter.notifyDataSetChanged()
+            }
+        }.also { receiver ->
+            val filter = IntentFilter().apply {
+                addAction(YtDlpExtras.ACTION_QUEUE_CHANGED)
+                addAction(YtDlpExtras.ACTION_TASK_FINISHED)
+            }
+            ContextCompat.registerReceiver(
+                requireContext(),
+                receiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+        }
     }
 
     override fun onPause() {
@@ -307,6 +329,11 @@ class FeedFragment : BaseStateFragment<FeedState>() {
     override fun onDestroyView() {
         // Ensure that all animations are canceled
         tryGetNewItemsLoadedButton()?.clearAnimation()
+
+        ytDlpReceiver?.let { receiver ->
+            runCatching { requireContext().unregisterReceiver(receiver) }
+        }
+        ytDlpReceiver = null
 
         feedBinding.itemsList.adapter = null
         _feedBinding = null

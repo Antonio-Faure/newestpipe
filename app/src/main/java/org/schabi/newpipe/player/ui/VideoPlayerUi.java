@@ -16,9 +16,7 @@ import static org.schabi.newpipe.player.helper.PlayerHelper.getTimeString;
 import static org.schabi.newpipe.player.helper.PlayerHelper.nextResizeModeAndSaveToPrefs;
 import static org.schabi.newpipe.player.helper.PlayerHelper.retrieveSeekDurationFromPreferences;
 
-import android.annotation.SuppressLint;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -38,11 +36,9 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.SeekBar;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.appcompat.widget.AppCompatImageButton;
@@ -53,7 +49,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.math.MathUtils;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlayer;
@@ -77,7 +72,6 @@ import org.schabi.newpipe.extractor.stream.VideoStream;
 import org.schabi.newpipe.views.ChaptersSeekBar;
 import org.schabi.newpipe.fragments.detail.VideoDetailFragment;
 import org.schabi.newpipe.ktx.AnimationType;
-import org.schabi.newpipe.offline.OfflinePlayback;
 import org.schabi.newpipe.player.Player;
 import org.schabi.newpipe.player.gesture.BasePlayerGestureListener;
 import org.schabi.newpipe.player.gesture.DisplayPortion;
@@ -94,13 +88,6 @@ import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.views.player.PlayerFastSeekOverlay;
-import org.schabi.newpipe.ytdlp.DownloadStatus;
-import org.schabi.newpipe.ytdlp.DownloadUiState;
-import org.schabi.newpipe.ytdlp.EnqueueResult;
-import org.schabi.newpipe.ytdlp.YtDlpDownloads;
-import org.schabi.newpipe.ytdlp.YtDlpExtras;
-import org.schabi.newpipe.ytdlp.YtDlpFormat;
-import org.schabi.newpipe.ytdlp.YtDlpStorage;
 
 import java.util.Collections;
 import java.util.List;
@@ -195,10 +182,11 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.resizeTextView
                 .setText(PlayerHelper.resizeTypeOf(context, binding.surfaceView.getResizeMode()));
 
+        final int seekbarColor = ContextCompat.getColor(context, R.color.newestpipe_blue);
         binding.playbackSeekBar.getThumb()
-                .setColorFilter(new PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN));
+                .setColorFilter(new PorterDuffColorFilter(seekbarColor, PorterDuff.Mode.SRC_IN));
         binding.playbackSeekBar.getProgressDrawable()
-                .setColorFilter(new PorterDuffColorFilter(Color.RED, PorterDuff.Mode.MULTIPLY));
+                .setColorFilter(new PorterDuffColorFilter(seekbarColor, PorterDuff.Mode.MULTIPLY));
 
         final ContextThemeWrapper themeWrapper = new ContextThemeWrapper(context,
                 R.style.DarkPopupMenu);
@@ -268,12 +256,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                         .setPackage(App.PACKAGE_NAME))
         ));
         binding.switchMute.setOnClickListener(makeOnClickListener(player::toggleMute));
-        binding.playerDownloadActionButton.setOnClickListener(
-                makeOnClickListener(this::onDownloadActionClicked));
-        binding.playerDownloadActionButton.setOnLongClickListener(v -> {
-            onDownloadActionLongClicked();
-            return true;
-        });
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.itemsListPanel, (view, windowInsets) -> {
             final Insets cutout = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout());
@@ -334,8 +316,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.openInBrowser.setOnClickListener(null);
         binding.playerCloseButton.setOnClickListener(null);
         binding.switchMute.setOnClickListener(null);
-        binding.playerDownloadActionButton.setOnClickListener(null);
-        binding.playerDownloadActionButton.setOnLongClickListener(null);
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.itemsListPanel, null);
 
@@ -487,9 +467,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
             // thumbnail is not re-scaled, it can be larger than the current screen height and thus
             // enlarging the whole player. This causes the seekbar to be out of the visible area.
             updateEndScreenThumbnail(player.getThumbnail());
-        } else if (YtDlpExtras.ACTION_QUEUE_CHANGED.equals(intent.getAction())
-                || YtDlpExtras.ACTION_TASK_FINISHED.equals(intent.getAction())) {
-            updateDownloadControls();
         }
     }
     //endregion
@@ -879,7 +856,9 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         binding.playbackSeekBar.setEnabled(false);
         binding.playbackSeekBar.getThumb()
-                .setColorFilter(new PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN));
+                .setColorFilter(new PorterDuffColorFilter(
+                        ContextCompat.getColor(context, R.color.newestpipe_blue),
+                        PorterDuff.Mode.SRC_IN));
 
         binding.loadingPanel.setBackgroundColor(Color.BLACK);
         animate(binding.loadingPanel, true, 0);
@@ -898,7 +877,9 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         binding.playbackSeekBar.setEnabled(true);
         binding.playbackSeekBar.getThumb()
-                .setColorFilter(new PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN));
+                .setColorFilter(new PorterDuffColorFilter(
+                        ContextCompat.getColor(context, R.color.newestpipe_blue),
+                        PorterDuff.Mode.SRC_IN));
 
         binding.loadingPanel.setVisibility(View.GONE);
 
@@ -1114,176 +1095,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         ((ChaptersSeekBar) binding.playbackSeekBar)
                 .setChapters(currentChapters, info.getDuration());
         binding.currentChapterTitle.setVisibility(View.GONE);
-        updateDownloadControls();
-    }
-
-    @Nullable
-    private String currentDownloadUrl() {
-        // Offline items keep the original http(s) URL in their StreamInfo, so the download
-        // controls also work while playing an already downloaded video (green check + delete).
-        final String url = player.getVideoUrl();
-        return url.startsWith("http") ? url : null;
-    }
-
-    /**
-     * Shows the download status check (red = not downloaded, spinner = loading, green =
-     * downloaded) and the contextual action button (download / cancel / delete / retry) in the
-     * player bottom controls.
-     */
-    public void updateDownloadControls() {
-        if (binding == null) {
-            return;
-        }
-        final String downloadUrl = currentDownloadUrl();
-        if (downloadUrl == null || !YtDlpStorage.isEnabled(context)) {
-            binding.playerDownloadControls.setVisibility(View.GONE);
-            return;
-        }
-        final DownloadStatus status = YtDlpDownloads.downloadStatus(context, downloadUrl);
-        binding.playerDownloadControls.setVisibility(View.VISIBLE);
-        switch (status.getState()) {
-            case DOWNLOADED:
-                binding.playerDownloadStatusIcon.setVisibility(View.VISIBLE);
-                binding.playerDownloadProgress.setVisibility(View.GONE);
-                binding.playerDownloadStatusIcon.setImageResource(
-                        R.drawable.ic_download_check_circle);
-                binding.playerDownloadStatusIcon.setImageTintList(ColorStateList.valueOf(
-                        ContextCompat.getColor(context, R.color.download_status_downloaded)));
-                binding.playerDownloadStatusIcon.setContentDescription(
-                        context.getString(R.string.ytdlp_status_downloaded));
-                binding.playerDownloadActionButton.setImageResource(R.drawable.ic_delete);
-                binding.playerDownloadActionButton.setContentDescription(
-                        context.getString(R.string.ytdlp_action_delete));
-                break;
-            case QUEUED:
-            case DOWNLOADING:
-                binding.playerDownloadStatusIcon.setVisibility(View.GONE);
-                binding.playerDownloadProgress.setVisibility(View.VISIBLE);
-                binding.playerDownloadStatusIcon.setContentDescription(
-                        status.getState() == DownloadUiState.QUEUED
-                                ? context.getString(R.string.ytdlp_status_queued)
-                                : context.getString(R.string.ytdlp_status_downloading,
-                                        status.getProgress()));
-                binding.playerDownloadActionButton.setImageResource(R.drawable.ic_close);
-                binding.playerDownloadActionButton.setContentDescription(
-                        context.getString(R.string.ytdlp_action_cancel));
-                break;
-            case FAILED:
-                binding.playerDownloadStatusIcon.setVisibility(View.VISIBLE);
-                binding.playerDownloadProgress.setVisibility(View.GONE);
-                binding.playerDownloadStatusIcon.setImageResource(
-                        R.drawable.ic_download_check_circle);
-                binding.playerDownloadStatusIcon.setImageTintList(ColorStateList.valueOf(
-                        ContextCompat.getColor(context, R.color.download_status_not_downloaded)));
-                binding.playerDownloadStatusIcon.setContentDescription(
-                        context.getString(R.string.ytdlp_status_failed));
-                binding.playerDownloadActionButton.setImageResource(R.drawable.ic_refresh);
-                binding.playerDownloadActionButton.setContentDescription(
-                        context.getString(R.string.ytdlp_action_retry));
-                break;
-            case NOT_DOWNLOADED:
-            default:
-                binding.playerDownloadStatusIcon.setVisibility(View.VISIBLE);
-                binding.playerDownloadProgress.setVisibility(View.GONE);
-                binding.playerDownloadStatusIcon.setImageResource(
-                        R.drawable.ic_download_check_circle);
-                binding.playerDownloadStatusIcon.setImageTintList(ColorStateList.valueOf(
-                        ContextCompat.getColor(context, R.color.download_status_not_downloaded)));
-                binding.playerDownloadStatusIcon.setContentDescription(
-                        context.getString(R.string.ytdlp_status_not_downloaded));
-                binding.playerDownloadActionButton.setImageResource(R.drawable.ic_file_download);
-                binding.playerDownloadActionButton.setContentDescription(
-                        context.getString(R.string.download));
-                break;
-        }
-    }
-
-    private void onDownloadActionClicked() {
-        final String downloadUrl = currentDownloadUrl();
-        if (downloadUrl == null || !YtDlpStorage.isEnabled(context)) {
-            return;
-        }
-        final DownloadStatus status = YtDlpDownloads.downloadStatus(context, downloadUrl);
-        switch (status.getState()) {
-            case DOWNLOADED:
-                confirmDeleteDownload(status.getItemId());
-                break;
-            case QUEUED:
-            case DOWNLOADING:
-                if (status.getTaskId() != null) {
-                    YtDlpDownloads.cancel(context, status.getTaskId());
-                    Toast.makeText(context, R.string.ytdlp_download_cancelled,
-                            Toast.LENGTH_SHORT).show();
-                }
-                updateDownloadControls();
-                break;
-            case FAILED:
-                if (status.getTaskId() != null
-                        && YtDlpDownloads.retry(context, status.getTaskId())) {
-                    Toast.makeText(context, R.string.ytdlp_download_queued_short,
-                            Toast.LENGTH_SHORT).show();
-                }
-                updateDownloadControls();
-                break;
-            case NOT_DOWNLOADED:
-            default:
-                final EnqueueResult result = YtDlpDownloads.enqueue(context, downloadUrl,
-                        YtDlpFormat.VIDEO_BEST, false);
-                if (result.getTaskId() != null) {
-                    Toast.makeText(context, R.string.ytdlp_download_queued_short,
-                            Toast.LENGTH_SHORT).show();
-                } else if (result.getExistingItemId() != null) {
-                    OfflinePlayback.launch(context, result.getExistingItemId());
-                } else {
-                    final String error = result.getErrorMessage() != null
-                            ? result.getErrorMessage() : context.getString(R.string.general_error);
-                    Toast.makeText(context,
-                            context.getString(R.string.ytdlp_download_failed, error),
-                            Toast.LENGTH_LONG).show();
-                }
-                updateDownloadControls();
-                break;
-        }
-    }
-
-    private void onDownloadActionLongClicked() {
-        final String downloadUrl = currentDownloadUrl();
-        if (downloadUrl == null || !YtDlpStorage.isEnabled(context)) {
-            return;
-        }
-        final DownloadStatus status = YtDlpDownloads.downloadStatus(context, downloadUrl);
-        if (status.getState() == DownloadUiState.DOWNLOADED && status.getItemId() != null) {
-            OfflinePlayback.launch(context, status.getItemId());
-        }
-    }
-
-    @SuppressLint("RestrictedApi")
-    private void confirmDeleteDownload(@Nullable final String itemId) {
-        if (itemId == null) {
-            return;
-        }
-        final Fragment fragment = player.getFragmentListener()
-                .filter(listener -> listener instanceof Fragment)
-                .map(listener -> (Fragment) listener)
-                .orElse(null);
-        if (fragment == null || fragment.getActivity() == null) {
-            YtDlpDownloads.deleteItem(context, itemId);
-            Toast.makeText(context, R.string.ytdlp_deleted, Toast.LENGTH_SHORT).show();
-            updateDownloadControls();
-            return;
-        }
-        final String title = player.getVideoTitle();
-        new AlertDialog.Builder(fragment.requireActivity())
-                .setTitle(R.string.ytdlp_delete_title)
-                .setMessage(fragment.requireActivity().getString(
-                        R.string.ytdlp_delete_message, title))
-                .setPositiveButton(R.string.ytdlp_playback_delete, (dialog, which) -> {
-                    YtDlpDownloads.deleteItem(context, itemId);
-                    Toast.makeText(context, R.string.ytdlp_deleted, Toast.LENGTH_SHORT).show();
-                    updateDownloadControls();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
     }
 
     private void updateStreamRelatedViews() {

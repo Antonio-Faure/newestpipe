@@ -522,54 +522,6 @@
                     android:visibility="gone"
                     tools:ignore="HardcodedText,RtlHardcoded,RtlSymmetry" />
 
-                <LinearLayout
-                    android:id="@+id/playerDownloadControls"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:visibility="gone"
-                    tools:visibility="visible">
-
-                    <FrameLayout
-                        android:layout_width="26dp"
-                        android:layout_height="26dp">
-
-                        <ImageView
-                            android:id="@+id/playerDownloadStatusIcon"
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="@string/ytdlp_status_not_downloaded"
-                            android:src="@drawable/ic_download_check_circle"
-                            app:tint="@color/download_status_not_downloaded" />
-
-                        <ProgressBar
-                            android:id="@+id/playerDownloadProgress"
-                            style="?android:attr/progressBarStyleSmall"
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_gravity="center"
-                            android:indeterminate="true"
-                            android:indeterminateTint="@android:color/white"
-                            android:visibility="gone" />
-                    </FrameLayout>
-
-                    <androidx.appcompat.widget.AppCompatImageButton
-                        android:id="@+id/playerDownloadActionButton"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:contentDescription="@string/download"
-                        android:focusable="true"
-                        android:padding="@dimen/player_main_buttons_padding"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_file_download"
-                        app:tint="@color/white" />
-                </LinearLayout>
-
                 <androidx.appcompat.widget.AppCompatImageButton
                     android:id="@+id/screenRotationButton"
                     android:layout_width="40dp"

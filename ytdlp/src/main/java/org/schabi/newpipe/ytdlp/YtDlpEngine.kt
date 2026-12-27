@@ -125,6 +125,12 @@ object YtDlpEngine {
             thumbnailUrl = metadata.thumbnailUrl,
             durationSeconds = metadata.durationSeconds,
             description = metadata.description,
+            viewCount = metadata.viewCount,
+            likeCount = metadata.likeCount,
+            dislikeCount = metadata.dislikeCount,
+            uploaderUrl = metadata.uploaderUrl,
+            uploaderSubscriberCount = metadata.uploaderSubscriberCount,
+            uploaderVerified = metadata.uploaderVerified,
         )
     }
 

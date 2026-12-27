@@ -225,6 +225,19 @@ object YtDlpStorage {
             item
         }
 
+    /** Replaces an existing library item (same id) and refreshes its sidecar. */
+    fun updateLibraryItem(context: Context, item: OfflineMediaItem): OfflineMediaItem =
+        synchronized(lock) {
+            val store = libraryStore(context)
+            val state = store.load()
+            if (state.items.none { it.id == item.id }) return@synchronized item
+            store.save(
+                state.copy(items = state.items.map { if (it.id == item.id) item else it }),
+            )
+            OfflineLibrarySidecars.write(item, downloadsDir(context))
+            item
+        }
+
     /**
      * Deletes an offline item media (private file or shared MediaStore URI), its metadata files,
      * sidecar and thumbnail, and removes it from the index.

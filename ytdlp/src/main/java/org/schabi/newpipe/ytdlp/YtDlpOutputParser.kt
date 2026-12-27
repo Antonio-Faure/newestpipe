@@ -62,10 +62,16 @@ object YtDlpOutputParser {
             thumbnailUrl = root.stringOrNull("thumbnail"),
             durationSeconds = root.doubleOrNull("duration")?.toLong()?.coerceAtLeast(0L) ?: 0L,
             description = root.stringOrNull("description"),
+            viewCount = root.longOrNull("view_count") ?: -1L,
+            likeCount = root.longOrNull("like_count") ?: -1L,
+            dislikeCount = root.longOrNull("dislike_count") ?: -1L,
+            uploaderUrl = root.stringOrNull("uploader_url") ?: root.stringOrNull("channel_url"),
+            uploaderSubscriberCount = root.longOrNull("channel_follower_count") ?: -1L,
+            uploaderVerified = root.booleanOrNull("channel_is_verified") ?: false,
         )
         return metadata.takeIf {
             it.videoId != null || it.title != null || it.description != null ||
-                it.uploader != null
+                it.uploader != null || it.viewCount >= 0L || it.likeCount >= 0L
         }
     }
 
@@ -83,6 +89,20 @@ object YtDlpOutputParser {
                 fallback.durationSeconds
             },
             description = primary.description?.takeIf { it.isNotBlank() } ?: fallback.description,
+            viewCount = if (primary.viewCount >= 0L) primary.viewCount else fallback.viewCount,
+            likeCount = if (primary.likeCount >= 0L) primary.likeCount else fallback.likeCount,
+            dislikeCount = if (primary.dislikeCount >= 0L) {
+                primary.dislikeCount
+            } else {
+                fallback.dislikeCount
+            },
+            uploaderUrl = primary.uploaderUrl ?: fallback.uploaderUrl,
+            uploaderSubscriberCount = if (primary.uploaderSubscriberCount >= 0L) {
+                primary.uploaderSubscriberCount
+            } else {
+                fallback.uploaderSubscriberCount
+            },
+            uploaderVerified = primary.uploaderVerified || fallback.uploaderVerified,
         )
     }
 
@@ -97,6 +117,20 @@ object YtDlpOutputParser {
     private fun JsonObject.doubleOrNull(key: String): Double? {
         val primitive = this[key] as? JsonPrimitive ?: return null
         return primitive.contentOrNull?.toDoubleOrNull()
+    }
+
+    private fun JsonObject.longOrNull(key: String): Long? {
+        val primitive = this[key] as? JsonPrimitive ?: return null
+        return primitive.contentOrNull?.toDoubleOrNull()?.toLong()
+    }
+
+    private fun JsonObject.booleanOrNull(key: String): Boolean? {
+        val primitive = this[key] as? JsonPrimitive ?: return null
+        return when (primitive.contentOrNull?.lowercase()) {
+            "true" -> true
+            "false" -> false
+            else -> null
+        }
     }
 
     private fun String?.normalizeField(): String? {
