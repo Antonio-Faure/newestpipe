@@ -21,6 +21,14 @@ cookies) mais une IP déjà marquée doit d'abord se « refroidir ».
 7. Un cookie de session valide (import `cookies.txt` ou cookies NewPipe) peut aider ; les cookies
    sont stockés hors sauvegardes cloud.
 
+## Coupures réseau pendant la lecture
+
+Si la connexion à un serveur `googlevideo.com` échoue (Wi-Fi instable, IPv6 momentanément
+injoignable, nœud CDN indisponible), NewestPipe garde le lecteur visible et réessaie
+automatiquement avec un délai progressif (1,5 s à 8 s). À chaque essai, les URLs de flux en cache
+sont invalidées pour récupérer un nouveau nœud CDN. Une notification n'est affichée qu'une seule
+fois si les premiers essais échouent ; la lecture reprend dès que le réseau revient.
+
 ## Fichier « corrompu » ou lecture impossible
 
 Chaque téléchargement est validé après coup (conteneur lisible + piste audio/vidéo). En cas
