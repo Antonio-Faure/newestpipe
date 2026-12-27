@@ -910,6 +910,7 @@
     <string name="offline_library_title">Offline library</string>
     <string name="offline_library_back">Back</string>
     <string name="ytdlp_download_queued">Download queued — playback will start when finished</string>
+    <string name="ytdlp_fallback_403">YouTube blocked this stream (HTTP 403). Downloading with yt-dlp — offline playback will start automatically when finished.</string>
     <string name="ytdlp_download_queued_short">Added to the yt-dlp download queue</string>
     <string name="ytdlp_download_failed">Download failed: %1$s</string>
     <string name="ytdlp_missing_file">File not found</string>

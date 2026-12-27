@@ -23,6 +23,12 @@ public final class NetworkErrorRetryPolicy {
      */
     public static final int MAX_SILENT_RETRIES = 2;
 
+    /**
+     * Number of fresh stream resolutions retried after a YouTube HTTP 403 before falling back
+     * to the yt-dlp download engine.
+     */
+    public static final int MAX_FORBIDDEN_RETRIES = 1;
+
     private static final long BASE_RETRY_DELAY_MILLIS = 1500L;
     private static final long MAX_RETRY_DELAY_MILLIS = 8000L;
 
@@ -53,6 +59,14 @@ public final class NetworkErrorRetryPolicy {
      */
     public static boolean shouldNotifyUser(final int consecutiveNetworkErrors) {
         return consecutiveNetworkErrors == MAX_SILENT_RETRIES + 1;
+    }
+
+    /**
+     * @param forbiddenErrorCount number of YouTube HTTP 403 errors for the current stream
+     * @return whether the stream should be re-resolved once before falling back to yt-dlp
+     */
+    public static boolean shouldRetryForbidden(final int forbiddenErrorCount) {
+        return forbiddenErrorCount > 0 && forbiddenErrorCount <= MAX_FORBIDDEN_RETRIES;
     }
 
     /**

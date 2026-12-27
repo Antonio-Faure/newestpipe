@@ -32,6 +32,7 @@ import static org.schabi.newpipe.extractor.ServiceList.YouTube;
 import static org.schabi.newpipe.extractor.utils.Utils.isNullOrEmpty;
 import static org.schabi.newpipe.player.helper.NetworkErrorRetryPolicy.retryDelayMillis;
 import static org.schabi.newpipe.player.helper.NetworkErrorRetryPolicy.shouldNotifyUser;
+import static org.schabi.newpipe.player.helper.NetworkErrorRetryPolicy.shouldRetryForbidden;
 import static org.schabi.newpipe.player.helper.PlayerHelper.retrievePlaybackParametersFromPrefs;
 import static org.schabi.newpipe.player.helper.PlayerHelper.retrieveSeekDurationFromPreferences;
 import static org.schabi.newpipe.player.helper.PlayerHelper.savePlaybackParametersToPrefs;
@@ -62,6 +63,7 @@ import android.os.Looper;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -84,6 +86,7 @@ import com.google.android.exoplayer2.text.CueGroup;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
+import com.google.android.exoplayer2.upstream.HttpDataSource;
 import com.google.android.exoplayer2.video.VideoSize;
 
 import org.schabi.newpipe.MainActivity;
@@ -99,6 +102,7 @@ import org.schabi.newpipe.extractor.stream.StreamType;
 import org.schabi.newpipe.extractor.stream.VideoStream;
 import org.schabi.newpipe.fragments.detail.VideoDetailFragment;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
+import org.schabi.newpipe.offline.OfflinePlayerActivity;
 import org.schabi.newpipe.player.event.PlayerEventListener;
 import org.schabi.newpipe.player.event.PlayerServiceEventListener;
 import org.schabi.newpipe.player.helper.AudioReactor;
@@ -131,6 +135,12 @@ import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.SerializedCache;
 import org.schabi.newpipe.util.StreamTypeUtil;
 import org.schabi.newpipe.util.image.CoilHelper;
+import org.schabi.newpipe.util.potoken.PoTokenProviderImpl;
+import org.schabi.newpipe.ytdlp.EnqueueResult;
+import org.schabi.newpipe.ytdlp.OfflineMediaItem;
+import org.schabi.newpipe.ytdlp.YtDlpDownloads;
+import org.schabi.newpipe.ytdlp.YtDlpFormat;
+import org.schabi.newpipe.ytdlp.YtDlpStorage;
 
 import java.util.List;
 import java.util.Objects;
@@ -247,6 +257,9 @@ public final class Player implements PlaybackListener, Listener {
     private int consecutiveNetworkErrors = 0;
     @Nullable
     private String networkErrorItemUrl;
+    private int forbiddenErrorCount = 0;
+    @Nullable
+    private String forbiddenErrorItemUrl;
     @NonNull
     private final Handler networkRetryHandler = new Handler(Looper.getMainLooper());
     @NonNull
@@ -1595,7 +1608,6 @@ public final class Player implements PlaybackListener, Listener {
                 onBuffering();
                 break;
             case ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
-            case ERROR_CODE_IO_BAD_HTTP_STATUS:
             case ERROR_CODE_IO_FILE_NOT_FOUND:
             case ERROR_CODE_IO_NO_PERMISSION:
             case ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED:
@@ -1606,6 +1618,22 @@ public final class Player implements PlaybackListener, Listener {
             case ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED:
                 // Source errors, signal on playQueue and move on:
                 if (!exoPlayerIsNull() && playQueue != null) {
+                    playQueue.error();
+                }
+                break;
+            case ERROR_CODE_IO_BAD_HTTP_STATUS:
+                if (isHttpForbidden(error)) {
+                    if (handleForbiddenError()) {
+                        isCatchableException = true;
+                        notifyError = false;
+                    } else if (tryYtDlpFallbackOnForbidden()) {
+                        isCatchableException = true;
+                        notifyError = false;
+                        onPlaybackShutdown();
+                    } else if (!exoPlayerIsNull() && playQueue != null) {
+                        playQueue.error();
+                    }
+                } else if (!exoPlayerIsNull() && playQueue != null) {
                     playQueue.error();
                 }
                 break;
@@ -1656,6 +1684,98 @@ public final class Player implements PlaybackListener, Listener {
         onBuffering();
     }
 
+    private static boolean isHttpForbidden(@NonNull final PlaybackException error) {
+        Throwable cause = error.getCause();
+        while (cause != null) {
+            if (cause instanceof HttpDataSource.InvalidResponseCodeException) {
+                return ((HttpDataSource.InvalidResponseCodeException) cause).responseCode == 403;
+            }
+            cause = cause.getCause();
+        }
+        return false;
+    }
+
+    /**
+     * Retries playback once with a freshly resolved stream and a new WebView PoToken after a
+     * YouTube HTTP 403 error. Stream URLs issued by NewPipeExtractor can be rejected by YouTube
+     * when they are stale or when the PoToken bound to the video is no longer accepted.
+     *
+     * @return true if a silent retry has been scheduled, false if the single retry was used
+     */
+    private boolean handleForbiddenError() {
+        if (playQueue == null) {
+            return false;
+        }
+        final PlayQueueItem item = playQueue.getItem();
+        if (item == null || item.getServiceId() != YouTube.getServiceId()) {
+            return false;
+        }
+        final String itemUrl = item.getUrl();
+        if (itemUrl != null && !itemUrl.equals(forbiddenErrorItemUrl)) {
+            forbiddenErrorCount = 0;
+            forbiddenErrorItemUrl = itemUrl;
+        }
+        if (!shouldRetryForbidden(forbiddenErrorCount + 1)) {
+            return false;
+        }
+        forbiddenErrorCount++;
+        setRecovery();
+        invalidateCurrentStreamCache();
+        PoTokenProviderImpl.INSTANCE.invalidateWebClientPoToken();
+        networkRetryHandler.removeCallbacks(networkRetryRunnable);
+        networkRetryHandler.postDelayed(networkRetryRunnable,
+                retryDelayMillis(forbiddenErrorCount));
+        onBuffering();
+        return true;
+    }
+
+    /**
+     * Falls back to the embedded yt-dlp engine when YouTube keeps rejecting the NewPipeExtractor
+     * stream URLs with HTTP 403: the video is queued for download and played offline when ready.
+     *
+     * @return true if the playback was handed over to yt-dlp
+     */
+    private boolean tryYtDlpFallbackOnForbidden() {
+        if (playQueue == null) {
+            return false;
+        }
+        final PlayQueueItem item = playQueue.getItem();
+        if (item == null || item.getServiceId() != YouTube.getServiceId()) {
+            return false;
+        }
+        final String itemUrl = item.getUrl();
+        if (itemUrl == null || !itemUrl.startsWith("http")
+                || !YtDlpStorage.isEnabled(context)) {
+            return false;
+        }
+        final Context appContext = context.getApplicationContext();
+        final OfflineMediaItem existing = YtDlpDownloads.findItemByUrl(appContext, itemUrl);
+        if (existing != null) {
+            launchOfflinePlayer(appContext, existing);
+            return true;
+        }
+        final EnqueueResult result =
+                YtDlpDownloads.enqueue(appContext, itemUrl, YtDlpFormat.VIDEO_BEST, true);
+        if (result.getExistingItemId() != null) {
+            final OfflineMediaItem existingItem =
+                    YtDlpDownloads.findItemById(appContext, result.getExistingItemId());
+            if (existingItem != null) {
+                launchOfflinePlayer(appContext, existingItem);
+                return true;
+            }
+        }
+        if (result.getTaskId() != null) {
+            Toast.makeText(appContext, R.string.ytdlp_fallback_403, Toast.LENGTH_LONG).show();
+            return true;
+        }
+        return false;
+    }
+
+    private static void launchOfflinePlayer(@NonNull final Context context,
+                                            @NonNull final OfflineMediaItem item) {
+        OfflinePlayerActivity.launch(context, item.getFilePath(), item.getTitle(), item.getId());
+    }
+
     private void invalidateCurrentStreamCache() {
         if (playQueue == null) {
             return;
@@ -1670,6 +1790,8 @@ public final class Player implements PlaybackListener, Listener {
     private void resetNetworkErrorRetries() {
         consecutiveNetworkErrors = 0;
         networkErrorItemUrl = null;
+        forbiddenErrorCount = 0;
+        forbiddenErrorItemUrl = null;
         networkRetryHandler.removeCallbacks(networkRetryRunnable);
     }
 
