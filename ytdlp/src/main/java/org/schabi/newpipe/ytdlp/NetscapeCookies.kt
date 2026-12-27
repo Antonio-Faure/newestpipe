@@ -129,6 +129,31 @@ object NetscapeCookies {
         return builder.toString()
     }
 
+    /**
+     * Builds a `Cookie` request header from the YouTube entries of a Netscape cookies.txt file.
+     * Used to share user-imported browser cookies with NewestPipe's own YouTube extractor.
+     */
+    fun youtubeCookieHeader(content: String?): String? {
+        if (content.isNullOrBlank()) return null
+        val cookies = LinkedHashMap<String, String>()
+        content.lineSequence().forEach { rawLine ->
+            val line = rawLine.trim()
+            if (!isCookieLine(line)) return@forEach
+            val fields = line.split(TAB)
+            if (fields.size < COOKIE_LINE_FIELDS) return@forEach
+            val domain = fields[0].removePrefix(HTTP_ONLY_PREFIX).trim().lowercase()
+            val host = domain.removePrefix(".")
+            if (host != "youtube.com" && !host.endsWith(".youtube.com")) return@forEach
+            val name = fields[5].trim()
+            val value = fields[6].trim()
+            if (name.isNotEmpty() && value.isNotEmpty()) {
+                cookies[name] = value
+            }
+        }
+        if (cookies.isEmpty()) return null
+        return cookies.entries.joinToString("; ") { "${it.key}=${it.value}" }
+    }
+
     /** Extracts the YouTube cookies stored by NewPipe (recaptcha + restricted mode). */
     fun newPipeCookies(recaptchaCookiesHeader: String?, restrictedModeEnabled: Boolean): List<Cookie> {
         val cookies = parseCookieHeader(recaptchaCookiesHeader).toMutableList()

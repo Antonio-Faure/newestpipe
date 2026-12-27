@@ -72,6 +72,7 @@
     <string-array name="yt_dlp_client_profile_entries">
         <item>@string/ytdlp_profile_auto</item>
         <item>@string/ytdlp_profile_stealth</item>
+        <item>@string/ytdlp_profile_visionos</item>
         <item>@string/ytdlp_profile_mweb</item>
         <item>@string/ytdlp_profile_web_safari</item>
         <item>@string/ytdlp_profile_android_vr</item>
@@ -81,6 +82,7 @@
     <string-array name="yt_dlp_client_profile_values">
         <item>auto</item>
         <item>stealth</item>
+        <item>visionos</item>
         <item>mweb</item>
         <item>web_safari</item>
         <item>android_vr</item>

@@ -895,9 +895,10 @@
     <string name="ytdlp_settings_auto_update_summary">Chercher un binaire yt-dlp plus récent une fois par jour en arrière-plan (la version intégrée peut avoir plusieurs mois de retard)</string>
     <string name="ytdlp_settings_stealth_title">Furtivité (anti-ban)</string>
     <string name="ytdlp_settings_client_profile_title">Profil d\'extraction YouTube</string>
-    <string name="ytdlp_settings_client_profile_summary">Client joueur utilisé par yt-dlp. « Furtif » essaie une chaîne de clients combinée, puis change de client après chaque tentative bloquée.</string>
+    <string name="ytdlp_settings_client_profile_summary">Client joueur utilisé par yt-dlp. « Furtif » utilise les clients par défaut actuels de yt-dlp, puis alterne des clients épinglés (VisionOS, TV, Web avec PoToken, iOS) après chaque tentative bloquée.</string>
     <string name="ytdlp_profile_auto">Auto (défauts yt-dlp)</string>
     <string name="ytdlp_profile_stealth">Furtif (rotation de clients)</string>
+    <string name="ytdlp_profile_visionos">VisionOS</string>
     <string name="ytdlp_profile_mweb">MWEB (SABR)</string>
     <string name="ytdlp_profile_web_safari">Web Safari</string>
     <string name="ytdlp_profile_android_vr">Android VR</string>
@@ -906,7 +907,7 @@
     <string name="ytdlp_settings_sleep_requests_title">Délai entre les requêtes HTTP yt-dlp</string>
     <string name="ytdlp_settings_sleep_requests_summary">Pause insérée entre chaque requête de yt-dlp pendant l\'extraction d\'une vidéo</string>
     <string name="ytdlp_settings_use_cookies_title">Utiliser les cookies</string>
-    <string name="ytdlp_settings_use_cookies_summary">Réutiliser les cookies de session NewestPipe (ReCaptcha/mode restreint) et le cookies.txt importé pour yt-dlp</string>
+    <string name="ytdlp_settings_use_cookies_summary">Réutiliser les cookies de session NewestPipe (ReCaptcha/mode restreint) et le cookies.txt importé pour yt-dlp et l\'extraction YouTube de NewestPipe</string>
     <string name="ytdlp_settings_import_cookies_title">Importer un fichier cookies.txt</string>
     <string name="ytdlp_settings_clear_cookies_title">Supprimer les cookies importés</string>
     <string name="ytdlp_settings_cookies_imported">Fichier importé : %1$s</string>

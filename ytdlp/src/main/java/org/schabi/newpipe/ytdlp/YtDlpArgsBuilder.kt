@@ -27,7 +27,8 @@ data class YtDlpRequestConfig(
  */
 object YtDlpArgsBuilder {
     private const val YOUTUBE_KEY = "youtube"
-    private const val PO_TOKEN_CLIENT = "mweb"
+    private const val MWEB_CLIENT = "mweb"
+    private val PO_TOKEN_CLIENTS = setOf("web", "web_safari", "web_embedded", "web_music", "mweb")
 
     fun buildConfig(config: YtDlpRequestConfig): List<YtDlpOption> {
         val options = mutableListOf<YtDlpOption>()
@@ -71,8 +72,9 @@ object YtDlpArgsBuilder {
      *
      * - With logged-in cookies, yt-dlp picks its authenticated defaults (`tv_downgraded`, `web`)
      *   which are more reliable than forcing the anonymous chain, so STEALTH stays out of the way.
-     * - `mweb` requires a GVS PO Token: it is dropped from the client list when no token could be
-     *   obtained and is passed `mweb.gvs+...` / `mweb.player+...` plus `visitor_data` when present.
+     * - Web clients need a GVS PO Token; when one is available it is passed as
+     *   `CLIENT.gvs+...` / `CLIENT.player+...` with the matching `visitor_data`. `mweb` is dropped
+     *   when no token could be obtained.
      */
     fun buildExtractorArgs(config: YtDlpRequestConfig): String? {
         if (config.hasAuthCookies && config.profile == YtDlpClientProfile.STEALTH) {
@@ -87,29 +89,30 @@ object YtDlpArgsBuilder {
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
                 .toMutableList()
-            if (PO_TOKEN_CLIENT in clients && poToken == null) {
-                clients.remove(PO_TOKEN_CLIENT)
+            if (MWEB_CLIENT in clients && poToken == null) {
+                clients.remove(MWEB_CLIENT)
             }
             if (clients.isNotEmpty()) {
                 parts += "player_client=${clients.joinToString(",")}"
             }
             step.extraExtractorArgs?.takeIf { it.isNotBlank() }?.let { parts += it }
-            if (clients.isNotEmpty() && poToken != null) {
+            val tokenClients = clients.filter { it in PO_TOKEN_CLIENTS }
+            if (tokenClients.isNotEmpty() && poToken != null) {
                 if (poToken.visitorData.isNotBlank()) {
                     parts += "visitor_data=${poToken.visitorData}"
                 }
-                if (PO_TOKEN_CLIENT in clients) {
-                    val tokens = mutableListOf<String>()
+                val tokens = mutableListOf<String>()
+                for (tokenClient in tokenClients) {
                     if (!poToken.streamingDataToken.isNullOrBlank()) {
-                        tokens += "$PO_TOKEN_CLIENT.gvs+${poToken.streamingDataToken}"
+                        tokens += "$tokenClient.gvs+${poToken.streamingDataToken}"
                     }
                     if (poToken.playerRequestToken.isNotBlank()) {
-                        tokens += "$PO_TOKEN_CLIENT.player+${poToken.playerRequestToken}"
+                        tokens += "$tokenClient.player+${poToken.playerRequestToken}"
                     }
-                    if (tokens.isNotEmpty()) {
-                        // Repeated po_token values are comma-separated inside one --extractor-args.
-                        parts += "po_token=${tokens.joinToString(",")}"
-                    }
+                }
+                if (tokens.isNotEmpty()) {
+                    // Repeated po_token values are comma-separated inside one --extractor-args.
+                    parts += "po_token=${tokens.joinToString(",")}"
                 }
             }
         } else {

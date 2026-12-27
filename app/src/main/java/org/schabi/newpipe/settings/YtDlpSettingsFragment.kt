@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.preference.Preference
 import androidx.preference.PreferenceManager
+import org.schabi.newpipe.DownloaderImpl
 import org.schabi.newpipe.R
 import org.schabi.newpipe.ytdlp.YtDlpCookieStore
 import org.schabi.newpipe.ytdlp.YtDlpDownloads
@@ -61,6 +62,7 @@ class YtDlpSettingsFragment : BasePreferenceFragment() {
         }
         findPreference<Preference>(PREF_CLEAR_COOKIES)?.setOnPreferenceClickListener {
             YtDlpCookieStore.clearCookies(requireContext())
+            refreshExtractorCookies(requireContext().applicationContext)
             updateCookiesSummary()
             Toast.makeText(requireContext(), R.string.ytdlp_settings_cookies_cleared, Toast.LENGTH_SHORT).show()
             true
@@ -95,6 +97,9 @@ class YtDlpSettingsFragment : BasePreferenceFragment() {
                 YtDlpCookieStore.saveUserCookies(appContext, content)
             activity?.runOnUiThread {
                 if (!isAdded) return@runOnUiThread
+                if (saved) {
+                    refreshExtractorCookies(appContext)
+                }
                 updateCookiesSummary()
                 val message = if (saved) {
                     R.string.ytdlp_settings_cookies_imported_toast
@@ -104,6 +109,12 @@ class YtDlpSettingsFragment : BasePreferenceFragment() {
                 Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
             }
         }, "ytdlp-cookies-import").start()
+    }
+
+    private fun refreshExtractorCookies(appContext: android.content.Context) {
+        DownloaderImpl.getInstance()?.updateImportedYoutubeCookies(
+            YtDlpCookieStore.youtubeCookieHeaderForExtractor(appContext)
+        )
     }
 
     private fun updateCookiesSummary() {

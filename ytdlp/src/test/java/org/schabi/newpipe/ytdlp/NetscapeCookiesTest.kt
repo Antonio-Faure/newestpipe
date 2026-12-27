@@ -142,6 +142,22 @@ class NetscapeCookiesTest {
     }
 
     @Test
+    fun `builds Cookie header from YouTube entries only`() {
+        val content = "${NetscapeCookies.HEADER}\n" +
+            ".youtube.com\tTRUE\t/\tTRUE\t0\tVISITOR_INFO1_LIVE\tabc\n" +
+            "#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t0\tLOGIN_INFO\tlogin\n" +
+            "www.youtube.com\tFALSE\t/\tFALSE\t0\tPREF\tf2=8000000\n" +
+            ".google.com\tTRUE\t/\tTRUE\t0\tNID\tignored\n" +
+            ".notyoutube.com\tTRUE\t/\tTRUE\t0\tBAD\tnope\n"
+        assertEquals(
+            "VISITOR_INFO1_LIVE=abc; LOGIN_INFO=login; PREF=f2=8000000",
+            NetscapeCookies.youtubeCookieHeader(content),
+        )
+        assertNull(NetscapeCookies.youtubeCookieHeader(null))
+        assertNull(NetscapeCookies.youtubeCookieHeader("${NetscapeCookies.HEADER}\n.google.com\tTRUE\t/\tTRUE\t0\tNID\tabc\n"))
+    }
+
+    @Test
     fun `extracts YouTube video ids from common URL shapes`() {
         assertEquals("dQw4w9WgXcQ", YouTubeUrl.extractVideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
         assertEquals("dQw4w9WgXcQ", YouTubeUrl.extractVideoId("https://m.youtube.com/watch?feature=share&v=dQw4w9WgXcQ&t=10"))

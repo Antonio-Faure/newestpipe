@@ -98,16 +98,22 @@ Inspired by PipePipe's client/PoToken work and yt-dlp's 2026.12 YouTube extracto
   official zipimport binary bundles `yt-dlp-ejs`, so no extra `--remote-components` download is
   needed. See [docs/security.md](../security.md) for the audit and hardening details.
 - **Client profiles with fallback chain** (`YtDlpClientProfile`):
-  - `stealth` (default): first attempt lets yt-dlp try several clients in one process:
-    `tv_samsung,web_safari,mweb,android_vr,web_embedded,ios_producer`. Recovery attempts pin
-    `web_safari`, `mweb` (only with a GVS PoToken), `android_vr`, `ios_producer`, then yt-dlp
-    defaults.
-  - `mweb` requires a GVS PoToken and is dropped from the combined list when no token could be
-    obtained. `web` is not offered because stable yt-dlp cannot download its SABR-only formats.
-  - With logged-in YouTube cookies (`LOGIN_INFO` + `SAPISID`), the `stealth` profile leaves client
-    selection to yt-dlp's authenticated defaults (`tv_downgraded`, `web`) and skips PoToken
-    prefetching, matching PipePipe's observation that logged-in sessions are more stable on those
-    clients.
+  - `stealth` (default): first attempt defers to yt-dlp's current default client chain
+    (`tv_samsung` + `visionos` for logged-out requests, `tv_downgraded` + `web` with auth
+    cookies). Recovery attempts pin a single client and rotate: `visionos`, `tv_samsung`, `tv`,
+    `web_safari` (with WebView PoToken), `mweb` (with WebView PoToken), `ios_producer`, then
+    yt-dlp defaults again.
+  - `web`, `web_safari` and `mweb` need a GVS PoToken for HTTPS/DASH formats; the WebView
+    BotGuard streaming token is passed as `CLIENT.gvs+…`, the player token as
+    `CLIENT.player+…` with the matching `visitor_data`. `mweb` is dropped when no token is
+    available; PoToken-only rotation steps are skipped without a token.
+  - `visionos`, `tv`, `tv_samsung` and `ios_producer` work without a PoToken.
+  - With logged-in YouTube cookies (`LOGIN_INFO` + `SAPISID`/`PAPISID`), the `stealth` profile
+    leaves client selection to yt-dlp's authenticated defaults and skips PoToken prefetching,
+    matching PipePipe's observation that logged-in sessions are more stable on those clients.
+- **Shared cookies with NewPipeExtractor**: imported `cookies.txt` YouTube cookies are also sent
+  by `DownloaderImpl` on YouTube requests (merged with NewPipe's ReCaptcha/restricted-mode
+  cookies), so metadata and stream extraction use the same authenticated session as yt-dlp.
 - **WebView PoToken sharing**: `App.kt` registers a `YtDlpPoTokenSource` backed by NewPipe's
   existing BotGuard WebView (`PoTokenProviderImpl`). The streaming token is passed as
   `mweb.gvs+…`, the player token as `mweb.player+…` and the visitor data as `visitor_data=…`
@@ -164,8 +170,8 @@ yt-dlp has no SABR support, which is why PipePipe's MWEB/SABR default is not cop
 | --- | --- | --- |
 | `yt_dlp_enabled` | `true` | Enable yt-dlp integration |
 | `yt_dlp_download_before_watch` | `false` | Play/download buttons download with yt-dlp first, then play offline |
-| `yt_dlp_min_delay_seconds` | `2` | Minimum delay between two yt-dlp runs |
-| `yt_dlp_base_backoff_seconds` | `30` | First anti-ban pause |
+| `yt_dlp_min_delay_seconds` | `5` | Minimum delay between two yt-dlp runs |
+| `yt_dlp_base_backoff_seconds` | `60` | First anti-ban pause |
 | `yt_dlp_max_backoff_seconds` | `1800` | Backoff cap |
 | `yt_dlp_max_retries` | `3` | Automatic retries before `FAILED` |
 | `yt_dlp_update_channel` | `stable` | `stable` or `nightly` when updating the yt-dlp binary |
