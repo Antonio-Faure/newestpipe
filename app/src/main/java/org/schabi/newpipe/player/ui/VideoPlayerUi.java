@@ -1119,10 +1119,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
     @Nullable
     private String currentDownloadUrl() {
-        final PlayQueueItem item = player.getCurrentItem();
-        if (item != null && item.isOffline()) {
-            return null;
-        }
+        // Offline items keep the original http(s) URL in their StreamInfo, so the download
+        // controls also work while playing an already downloaded video (green check + delete).
         final String url = player.getVideoUrl();
         return url.startsWith("http") ? url : null;
     }
