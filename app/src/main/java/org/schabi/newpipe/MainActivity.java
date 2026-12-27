@@ -104,6 +104,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import net.newpipe.app.extensions.ContextKt;
+import net.newpipe.app.navigation.Destination;
+
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
     @SuppressWarnings("ConstantConditions")
@@ -125,6 +128,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int ITEM_ID_BOOKMARKS = -3;
     private static final int ITEM_ID_DOWNLOADS = -4;
     private static final int ITEM_ID_HISTORY = -5;
+    private static final int ITEM_ID_OFFLINE_LIBRARY = -6;
     private static final int ITEM_ID_SETTINGS = 0;
     private static final int ITEM_ID_DONATION = 1;
     private static final int ITEM_ID_ABOUT = 2;
@@ -289,6 +293,10 @@ public class MainActivity extends AppCompatActivity {
                 .add(R.id.menu_tabs_group, ITEM_ID_DOWNLOADS, ORDER, R.string.downloads)
                 .setIcon(R.drawable.ic_file_download);
         drawerLayoutBinding.navigation.getMenu()
+                .add(R.id.menu_tabs_group, ITEM_ID_OFFLINE_LIBRARY, ORDER,
+                        R.string.offline_library_title)
+                .setIcon(R.drawable.ic_playlist_play);
+        drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_HISTORY, ORDER, R.string.action_history)
                 .setIcon(R.drawable.ic_history);
 
@@ -364,6 +372,9 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case ITEM_ID_DOWNLOADS:
                 NavigationHelper.openDownloads(this);
+                break;
+            case ITEM_ID_OFFLINE_LIBRARY:
+                ContextKt.navigateTo(this, Destination.OfflineLibrary.INSTANCE);
                 break;
             case ITEM_ID_HISTORY:
                 NavigationHelper.openStatisticFragment(getSupportFragmentManager());

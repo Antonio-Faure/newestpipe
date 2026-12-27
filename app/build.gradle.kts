@@ -40,8 +40,9 @@ configure<ApplicationExtension> {
     namespace = NEWPIPE_APPLICATION_ID_OLD
 
     defaultConfig {
-        applicationId = NEWPIPE_APPLICATION_ID_OLD
-        resValue("string", "app_name", "NewPipe")
+        // Fork application id: NewestPipe installs alongside upstream NewPipe.
+        applicationId = NEWESTPIPE_APPLICATION_ID
+        resValue("string", "app_name", "NewestPipe")
         minSdk {
             version = release(NEWPIPE_VERSION_SDK_MIN)
         }
@@ -64,10 +65,10 @@ configure<ApplicationExtension> {
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
                 applicationIdSuffix = ".debug"
-                resValue("string", "app_name", "NewPipe Debug")
+                resValue("string", "app_name", "NewestPipe Debug")
             } else {
                 applicationIdSuffix = ".debug.$normalizedWorkingBranch"
-                resValue("string", "app_name", "NewPipe $workingBranch")
+                resValue("string", "app_name", "NewestPipe $workingBranch")
             }
         }
 
@@ -88,14 +89,16 @@ configure<ApplicationExtension> {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             isDefault = true
+            // Android library modules (e.g. :ytdlp) only declare debug/release variants.
+            matchingFallbacks += listOf("release")
 
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
                 applicationIdSuffix = ".continuous"
-                resValue("string", "app_name", "NewPipe Continuous")
+                resValue("string", "app_name", "NewestPipe Continuous")
             } else {
                 applicationIdSuffix = ".continuous.$normalizedWorkingBranch"
-                resValue("string", "app_name", "NewPipe $workingBranch")
+                resValue("string", "app_name", "NewestPipe $workingBranch")
             }
         }
     }
@@ -137,6 +140,11 @@ configure<ApplicationExtension> {
                 "META-INF/CHANGES",
                 "META-INF/COPYRIGHT" // "COPYRIGHT" belongs to RxJava...
             )
+        }
+        // youtubedl-android executes libpython/libqjs from nativeLibraryDir: natives must be
+        // extracted from the APK instead of being loaded directly from it.
+        jniLibs {
+            useLegacyPackaging = true
         }
     }
 }
@@ -221,6 +229,7 @@ dependencies {
 
     // NewPipe libraries
     implementation(projects.shared)
+    implementation(projects.ytdlp)
     implementation(libs.newpipe.nanojson)
     implementation(libs.newpipe.extractor)
     implementation(libs.newpipe.filepicker)

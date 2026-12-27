@@ -40,6 +40,7 @@ import org.schabi.newpipe.util.StateSaver
 import org.schabi.newpipe.util.image.ImageStrategy
 import org.schabi.newpipe.util.image.PreferredImageQuality
 import org.schabi.newpipe.util.potoken.PoTokenProviderImpl
+import org.schabi.newpipe.ytdlp.YtDlpDownloads
 
 /*
  * Copyright (C) Hans-Christoph Steiner 2016 <hans@eds.org>
@@ -124,6 +125,9 @@ open class App :
         configureRxJavaErrorHandler()
 
         YoutubeStreamExtractor.setPoTokenProvider(PoTokenProviderImpl)
+
+        // Warm up the yt-dlp Python runtime off the main thread when the engine is enabled.
+        YtDlpDownloads.preload(this)
     }
 
     override fun newImageLoader(context: Context): ImageLoader = ImageLoader

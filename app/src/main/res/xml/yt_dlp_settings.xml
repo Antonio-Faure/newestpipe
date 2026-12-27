@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 NewestPipe contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/ytdlp_settings_title">
+
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="yt_dlp_enabled"
+        android:summary="@string/ytdlp_settings_enabled_summary"
+        android:title="@string/ytdlp_settings_enabled_title"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="yt_dlp_download_before_watch"
+        android:summary="@string/ytdlp_settings_download_before_watch_summary"
+        android:title="@string/ytdlp_settings_download_before_watch_title"
+        app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="yt_dlp_update_binary"
+        android:title="@string/ytdlp_settings_update_title"
+        app:iconSpaceReserved="false" />
+
+    <ListPreference
+        android:defaultValue="stable"
+        android:entries="@array/yt_dlp_update_channel_entries"
+        android:entryValues="@array/yt_dlp_update_channel_values"
+        android:key="yt_dlp_update_channel"
+        android:summary="@string/ytdlp_settings_update_channel_summary"
+        android:title="@string/ytdlp_settings_update_channel_title"
+        app:iconSpaceReserved="false"
+        app:useSimpleSummaryProvider="true" />
+
+    <PreferenceCategory
+        android:title="@string/ytdlp_settings_pacing_title"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:defaultValue="2"
+            android:entries="@array/yt_dlp_min_delay_entries"
+            android:entryValues="@array/yt_dlp_min_delay_values"
+            android:key="yt_dlp_min_delay_seconds"
+            android:summary="@string/ytdlp_settings_min_delay_summary"
+            android:title="@string/ytdlp_settings_min_delay_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="30"
+            android:entries="@array/yt_dlp_backoff_entries"
+            android:entryValues="@array/yt_dlp_backoff_values"
+            android:key="yt_dlp_base_backoff_seconds"
+            android:summary="@string/ytdlp_settings_base_backoff_summary"
+            android:title="@string/ytdlp_settings_base_backoff_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="1800"
+            android:entries="@array/yt_dlp_max_backoff_entries"
+            android:entryValues="@array/yt_dlp_max_backoff_values"
+            android:key="yt_dlp_max_backoff_seconds"
+            android:summary="@string/ytdlp_settings_max_backoff_summary"
+            android:title="@string/ytdlp_settings_max_backoff_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="3"
+            android:entries="@array/yt_dlp_retry_entries"
+            android:entryValues="@array/yt_dlp_retry_values"
+            android:key="yt_dlp_max_retries"
+            android:summary="@string/ytdlp_settings_max_retries_summary"
+            android:title="@string/ytdlp_settings_max_retries_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+</PreferenceScreen>

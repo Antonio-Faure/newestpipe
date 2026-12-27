@@ -905,4 +905,40 @@
     <string name="api23_requirement_dialog_title">NewPipe is dropping support for Android 5</string>
     <string name="api23_requirement_dialog_message">Unfortunately NewPipe depends on a few libraries that dropped support for Android 5.0 and 5.1. The next NewPipe release will therefore only work on devices with Android 6 or higher, sadly. Read more in the blogpost.</string>
     <string name="api23_requirement_dialog_blogpost">Blogpost</string>
+
+    <!-- NewestPipe: yt-dlp and offline library -->
+    <string name="offline_library_title">Offline library</string>
+    <string name="offline_library_back">Back</string>
+    <string name="ytdlp_download_queued">Download queued — playback will start when finished</string>
+    <string name="ytdlp_download_queued_short">Added to the yt-dlp download queue</string>
+    <string name="ytdlp_download_failed">Download failed: %1$s</string>
+    <string name="ytdlp_missing_file">File not found</string>
+    <string name="ytdlp_playback_error">Unable to play this file</string>
+    <string name="ytdlp_settings_title">yt-dlp</string>
+    <string name="ytdlp_settings_enabled_title">Enable yt-dlp</string>
+    <string name="ytdlp_settings_enabled_summary">Use the embedded yt-dlp engine for downloads and to bypass YouTube extraction blocks</string>
+    <string name="ytdlp_settings_download_before_watch_title">Download before watching</string>
+    <string name="ytdlp_settings_download_before_watch_summary">Tapping play or download downloads the video with yt-dlp first, then plays it from the offline library</string>
+    <string name="ytdlp_settings_update_title">Update yt-dlp engine</string>
+    <string name="ytdlp_settings_version_summary">Version %1$s</string>
+    <string name="ytdlp_settings_version_bundled">Bundled version</string>
+    <string name="ytdlp_settings_updating">Updating…</string>
+    <string name="ytdlp_settings_updated">yt-dlp updated</string>
+    <string name="ytdlp_settings_up_to_date">yt-dlp is already up to date</string>
+    <string name="ytdlp_settings_update_failed">Update failed: %1$s</string>
+    <string name="ytdlp_settings_update_channel_title">Update channel</string>
+    <string name="ytdlp_settings_update_channel_summary">Release channel used when updating yt-dlp</string>
+    <string name="ytdlp_settings_channel_stable">Stable</string>
+    <string name="ytdlp_settings_channel_nightly">Nightly</string>
+    <string name="ytdlp_settings_pacing_title">Request pacing (anti-ban)</string>
+    <string name="ytdlp_settings_min_delay_title">Delay between downloads</string>
+    <string name="ytdlp_settings_min_delay_summary">Minimum pause between two yt-dlp runs</string>
+    <string name="ytdlp_settings_base_backoff_title">Initial anti-ban pause</string>
+    <string name="ytdlp_settings_base_backoff_summary">Delay after the first YouTube bot check; doubles after each new block</string>
+    <string name="ytdlp_settings_max_backoff_title">Maximum anti-ban pause</string>
+    <string name="ytdlp_settings_max_backoff_summary">Cap for the exponential backoff</string>
+    <string name="ytdlp_settings_max_retries_title">Maximum retries</string>
+    <string name="ytdlp_settings_max_retries_summary">Automatic retries before a download is marked as failed</string>
+    <string name="ytdlp_settings_seconds_none">None</string>
+    <string name="ytdlp_settings_retries_none">None</string>
 </resources>
