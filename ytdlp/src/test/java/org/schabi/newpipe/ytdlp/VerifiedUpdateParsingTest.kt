@@ -66,6 +66,24 @@ class VerifiedUpdateParsingTest {
     }
 
     @Test
+    fun `extracts release version from asset download urls`() {
+        assertEquals(
+            "2026.12.12",
+            VerifiedUpdateParsing.versionFromDownloadUrl(
+                "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp",
+            ),
+        )
+        assertEquals(
+            "2026.12.22.232701",
+            VerifiedUpdateParsing.versionFromDownloadUrl(
+                "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/download/2026.12.22.232701/yt-dlp",
+            ),
+        )
+        assertNull(VerifiedUpdateParsing.versionFromDownloadUrl(null))
+        assertNull(VerifiedUpdateParsing.versionFromDownloadUrl("https://github.com/yt-dlp/yt-dlp"))
+    }
+
+    @Test
     fun `verifies sha256 of downloaded bytes`() {
         val content = "print('hello')".toByteArray()
         val hash = VerifiedUpdateParsing.sha256Hex(content)

@@ -79,6 +79,16 @@ object VerifiedUpdateParsing {
         return null
     }
 
+    /**
+     * Extracts the release tag from a GitHub release asset download URL such as
+     * `https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp`.
+     */
+    fun versionFromDownloadUrl(url: String?): String? {
+        if (url.isNullOrBlank()) return null
+        return Regex("/releases/download/([^/?#]+)/").find(url)?.groupValues?.get(1)
+            ?.takeIf { it.isNotBlank() }
+    }
+
     fun sha256Hex(content: ByteArray): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(content)
         val builder = StringBuilder(digest.size * 2)
