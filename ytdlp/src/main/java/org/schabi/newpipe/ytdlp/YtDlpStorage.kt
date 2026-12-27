@@ -207,6 +207,7 @@ object YtDlpStorage {
                 existing.id == item.id || (item.videoId != null && existing.videoId == item.videoId)
             }
             store.save(state.copy(items = deduplicated + item))
+            OfflineLibrarySidecars.write(item)
             item
         }
 
@@ -221,6 +222,7 @@ object YtDlpStorage {
         if (PathSafety.isInside(downloadsDir(context), item.filePath)) {
             val file = File(item.filePath)
             if (file.exists()) file.delete()
+            OfflineLibrarySidecars.deleteFor(item.filePath)
         }
         item.thumbnailPath?.let { thumb ->
             if (PathSafety.isInside(thumbnailsDir(context), thumb)) {
@@ -230,6 +232,18 @@ object YtDlpStorage {
         }
         store.save(state.copy(items = state.items.filterNot { it.id == itemId }))
         true
+    }
+
+    /** Reconciles index, sidecars and partial files with the downloads directory. */
+    fun reconcileLibrary(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): OfflineLibraryMaintenance.ReconcileResult = synchronized(lock) {
+        OfflineLibraryMaintenance.reconcile(
+            downloadsDir = downloadsDir(context),
+            store = libraryStore(context),
+            nowMillis = nowMillis,
+        )
     }
 
     fun findLibraryItemByUrl(context: Context, url: String): OfflineMediaItem? =

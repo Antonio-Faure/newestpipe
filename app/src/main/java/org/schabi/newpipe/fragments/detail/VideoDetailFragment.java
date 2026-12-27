@@ -523,12 +523,6 @@ public final class VideoDetailFragment
                 openDownloadDialog();
             }
         });
-        binding.detailControlsDownload.setOnLongClickListener(v -> {
-            if (isYtDlpAvailableForCurrentVideo() && enqueueYtDlpDownloadThenPlay()) {
-                return true;
-            }
-            return false;
-        });
         binding.detailControlsShare.setOnClickListener(makeOnClickListener(info ->
                 ShareUtils.shareText(requireContext(), info.getName(), info.getUrl(),
                         info.getThumbnails())));
@@ -589,8 +583,12 @@ public final class VideoDetailFragment
         binding.detailControlsPopup.setOnLongClickListener(makeOnLongClickListener(info ->
             openPopupPlayer(true)
         ));
-        binding.detailControlsDownload.setOnLongClickListener(makeOnLongClickListener(info ->
-                NavigationHelper.openDownloads(activity)));
+        binding.detailControlsDownload.setOnLongClickListener(v -> {
+            if (isYtDlpAvailableForCurrentVideo() && enqueueYtDlpDownloadThenPlay()) {
+                return true;
+            }
+            return false;
+        });
 
         final View.OnLongClickListener overlayListener = makeOnLongClickListener(info ->
                 openChannel(info.getUploaderUrl(), info.getUploaderName()));
@@ -1081,6 +1079,9 @@ public final class VideoDetailFragment
     }
 
     private void openBackgroundPlayer(final boolean append) {
+        if (!append && shouldDownloadWithYtDlpBeforeWatch() && enqueueYtDlpDownloadThenPlay()) {
+            return;
+        }
         final boolean useExternalAudioPlayer = PreferenceManager
                 .getDefaultSharedPreferences(activity)
                 .getBoolean(activity.getString(R.string.use_external_audio_player_key), false);
@@ -1100,6 +1101,9 @@ public final class VideoDetailFragment
     }
 
     private void openPopupPlayer(final boolean append) {
+        if (!append && shouldDownloadWithYtDlpBeforeWatch() && enqueueYtDlpDownloadThenPlay()) {
+            return;
+        }
         if (!PermissionHelper.isPopupEnabledElseAsk(activity)) {
             return;
         }

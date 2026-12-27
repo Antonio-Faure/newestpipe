@@ -60,12 +60,16 @@ Sources : `assets/newestpipe_logo.svg`, `assets/newestpipe_icon.png`, `assets/ne
 | Anti-ban | File persistante à **un seul worker**, délai mini configurable, **backoff exponentiel avec jitter** sur bot check / HTTP 429 (pause de toute la file), backoff réseau plus court par tâche, plafond de tentatives, reprise après crash |
 | Furtivité | Profil **Furtif** : chaîne combinée `tv_samsung,web_safari,mweb,android_vr,web_embedded,ios_producer`, puis rotation de clients à chaque tentative ; `mweb` seulement avec **GVS PoToken** généré par la WebView BotGuard de NewPipe (`visitor_data` + `mweb.gvs` + `mweb.player`, `fetch_pot=never`) et invalidé après un rejet ; cookies NewPipe + `cookies.txt` importable ; cache yt-dlp persistant ; `--sleep-requests` ; retries internes yt-dlp à 1 |
 | Bibliothèque hors ligne | Écran dédié (menu latéral) : recherche, filtres Vidéo/Audio, vignettes locales, stockage utilisé, file d'attente (progression, compte à rebours anti-ban, réessayer/annuler/retirer), ajout par URL + format, suppression confirmée, lecteur ExoPlayer intégré |
+| Fiabilité / intégrité | Validation du fichier après téléchargement (MediaExtractor : conteneur lisible + piste audio/vidéo), suppression et nouvelle tentative automatique si corrompu/tronqué ; en cas d'échec de lecture, dialogue « Supprimer et retélécharger » ; index avec sauvegarde `.bak` + sidecar `.meta.json` par média pour reconstruire la bibliothèque ; réconciliation au démarrage (fichiers disparus, orphelins, `.part` périmés > 7 j) et purge des `.part` au Réessayer manuel |
 | Télécharger avant de visionner | Option dans *Paramètres → yt-dlp* : play/télécharger télécharge d'abord via yt-dlp puis lit le fichier local ; lecture immédiate si déjà hors ligne |
 | Sécurité | Releases signées (keystore dédié, certificat publié), cookies hors backups cloud (`noBackupFilesDir` + règles d'exclusion), receiver de fin de téléchargement non exporté + validation par index, chemins confinés au dossier de bibliothèque, validation stricte des URL http(s), actions GitHub épinglées par SHA, Dependabot security updates, audit red-team documenté dans [`docs/security.md`](docs/security.md) |
 | Identité | Nom, icône, splash, bannière TV, palette et nom de package `dev.newestpipe` propres au fork |
 | Dev / CI | CI (build, ktlint, checkstyle, tests, APK), release signée sur tag `v*`, labeler de PR, triage d'issues, veille upstream hebdomadaire, Dependabot, formulaires d'issue, modèles de PR |
 
 ### Réglages ajoutés (*Paramètres → yt-dlp*)
+
+Accès rapide : entrée **yt-dlp** dans le menu latéral (juste après *Bibliothèque hors ligne*) ou icône
+⚙ dans la barre supérieure de la bibliothèque hors ligne.
 
 - activer/désactiver yt-dlp et « Télécharger avant de visionner » ;
 - mettre à jour yt-dlp (stable/nightly) + auto-update quotidienne vérifiée ;
@@ -92,8 +96,7 @@ Sources : `assets/newestpipe_logo.svg`, `assets/newestpipe_icon.png`, `assets/ne
 - les téléchargements de l'onglet « Téléchargements » historique ne sont pas encore fusionnés dans la bibliothèque hors ligne (issue #7) ;
 - pas de playlists/tri/export dans la bibliothèque (issue #6), pas de lecture en arrière-plan depuis le lecteur hors ligne ;
 - le téléchargement automatique des abonnements (issue #8) et les pauses anti-ban longues via WorkManager (issue #10) restent à faire ;
-- les boutons popup/arrière-plan de l'écran vidéo ne passent pas encore par « télécharger avant de visionner » ;
-- pas de vérification d'intégrité média post-téléchargement ni de réparation automatique en cas de fichier corrompu (en cours de conception) ;
+- la lecture depuis le lecteur hors ligne ne gère pas encore l'arrière-plan ;
 - le PoToken WebView est généré dans le contexte `web` ; si YouTube généralise la liaison du token GVS à la vidéo, `mweb.gvs` peut être rejeté et la file bascule sur d'autres clients ;
 - la mise à jour yt-dlp vérifie le SHA-256 via le même canal GitHub que le binaire (protection contre corruption/MITM, pas contre une compromission du compte de release yt-dlp).
 
@@ -126,6 +129,7 @@ requis par la runtime Python embarquée).
 | `desktopApp/`, `iosApp/` | Cibles multiplateformes amont conservées pour la synchronisation upstream |
 | `docs/architecture/yt-dlp.md` | Architecture, flux de données, stratégie anti-ban et furtivité |
 | `docs/security.md` | Audit red-team, correctifs, signature des releases et risques résiduels |
+| `docs/reliability.md` | Validation des téléchargements, réparation à la lecture, résilience de l'index et réconciliation |
 | `assets/` | Logo (SVG/PNG), bannière TV et ressources de marque |
 
 ### Workflow GitHub

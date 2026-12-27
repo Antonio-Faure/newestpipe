@@ -914,6 +914,10 @@
     <string name="ytdlp_download_failed">Download failed: %1$s</string>
     <string name="ytdlp_missing_file">File not found</string>
     <string name="ytdlp_playback_error">Unable to play this file</string>
+    <string name="ytdlp_playback_corrupt_message">The file may be corrupted or incomplete. Delete it and download it again?</string>
+    <string name="ytdlp_playback_redownload">Delete and redownload</string>
+    <string name="ytdlp_playback_delete">Delete</string>
+    <string name="ytdlp_playback_cancel">Cancel</string>
     <string name="ytdlp_settings_title">yt-dlp</string>
     <string name="ytdlp_settings_enabled_title">Enable yt-dlp</string>
     <string name="ytdlp_settings_enabled_summary">Use the embedded yt-dlp engine for downloads and to bypass YouTube extraction blocks</string>

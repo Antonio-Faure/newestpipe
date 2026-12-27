@@ -68,6 +68,18 @@ object YtDlpDownloads {
 
     fun retry(context: Context, taskId: String): Boolean {
         val now = System.currentTimeMillis()
+        val before = YtDlpStorage.readQueue(context).find(taskId)
+        if (before != null && (before.status == TaskStatus.FAILED || before.status == TaskStatus.CANCELLED)) {
+            // A retry starts from a clean slate: drop partial files left by the failed attempt so
+            // yt-dlp does not resume a potentially corrupted .part file.
+            val videoId = before.videoId ?: YouTubeUrl.extractVideoId(before.url)
+            runCatching {
+                OfflineLibraryMaintenance.deletePartialFiles(
+                    YtDlpStorage.downloadsDir(context),
+                    videoId,
+                )
+            }
+        }
         val updated = YtDlpStorage.mutateQueue(context) { it.retryTask(taskId, now) }
         val task = updated.find(taskId)
         if (task?.status == TaskStatus.QUEUED) {
@@ -95,6 +107,19 @@ object YtDlpDownloads {
     fun deleteItem(context: Context, itemId: String): Boolean =
         YtDlpStorage.deleteLibraryItem(context, itemId)
 
+    /**
+     * Deletes an offline item (file + index) and enqueues a fresh download with the same URL and
+     * format. Used when playback detects a corrupted file.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun redownload(context: Context, itemId: String, playWhenReady: Boolean = true): EnqueueResult {
+        val item = findItemById(context, itemId)
+            ?: return EnqueueResult(taskId = null, errorMessage = "Item not found")
+        deleteItem(context, itemId)
+        return enqueue(context, item.url, YtDlpFormat.fromKey(item.formatKey), playWhenReady)
+    }
+
     @JvmStatic
     fun findItemByUrl(context: Context, url: String): OfflineMediaItem? =
         YtDlpStorage.findLibraryItemByUrl(context, url.trim())
@@ -104,6 +129,7 @@ object YtDlpDownloads {
         YtDlpStorage.readLibrary(context).items.firstOrNull { it.id == itemId }
 
     fun snapshot(context: Context): YtDlpSnapshot {
+        ensureReconciled(context)
         val library = YtDlpStorage.readLibrary(context).items
             .sortedByDescending { it.addedAtMillis }
         val queue = YtDlpStorage.readQueue(context).tasks
@@ -134,6 +160,18 @@ object YtDlpDownloads {
      * bundled binary in youtubedl-android may be several months old, while YouTube extraction
      * fixes land in yt-dlp almost every week.
      */
+    /**
+     * Runs the library reconciliation at most once per minute per process (restores missing
+     * index entries from sidecars, removes missing entries and stale partial files).
+     */
+    @Synchronized
+    fun ensureReconciled(context: Context) {
+        val now = System.currentTimeMillis()
+        if (now - lastReconcileAtMillis < RECONCILE_INTERVAL_MS) return
+        lastReconcileAtMillis = now
+        runCatching { YtDlpStorage.reconcileLibrary(context.applicationContext, now) }
+    }
+
     @Synchronized
     fun autoUpdateIfDue(context: Context) {
         val appContext = context.applicationContext
@@ -151,10 +189,15 @@ object YtDlpDownloads {
         if (!YtDlpStorage.isEnabled(context)) return
         val appContext = context.applicationContext
         Thread({
+            runCatching { ensureReconciled(appContext) }
             runCatching { YtDlpEngine.ensureInitialized(appContext) }
             runCatching { autoUpdateIfDue(appContext) }
         }, "ytdlp-preload").start()
     }
 
     private const val AUTO_UPDATE_INTERVAL_MS = 24L * 60L * 60L * 1000L
+    private const val RECONCILE_INTERVAL_MS = 60L * 1000L
+
+    @Volatile
+    private var lastReconcileAtMillis = 0L
 }

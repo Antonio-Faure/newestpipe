@@ -21,6 +21,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.yausername.youtubedl_android.YoutubeDL
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -91,6 +92,7 @@ class YtDlpDownloadService : Service() {
         try {
             if (!autoUpdateChecked) {
                 autoUpdateChecked = true
+                runCatching { YtDlpStorage.reconcileLibrary(this) }
                 runCatching { YtDlpDownloads.autoUpdateIfDue(this) }
             }
             while (true) {
@@ -270,6 +272,19 @@ class YtDlpDownloadService : Service() {
     }
 
     private fun onTaskCompleted(task: DownloadTask, format: YtDlpFormat, completed: CompletedDownload) {
+        val mediaFile = File(completed.filePath)
+        val validation = MediaFileValidator.validate(mediaFile)
+        if (!validation.valid) {
+            // Never index a truncated or corrupted file: remove it (and partial files) so the
+            // retry downloads a fresh copy, then let the queue backoff handle the retry.
+            val videoId = completed.videoId ?: task.videoId ?: YouTubeUrl.extractVideoId(task.url)
+            mediaFile.delete()
+            OfflineLibrarySidecars.deleteFor(completed.filePath)
+            OfflineLibraryMaintenance.deletePartialFiles(YtDlpStorage.downloadsDir(this), videoId)
+            throw IOException(
+                "Downloaded media failed validation (${validation.reason ?: "unreadable"})",
+            )
+        }
         val now = System.currentTimeMillis()
         val itemId = completed.videoId ?: task.videoId ?: task.id
         val title = completed.title ?: task.title ?: File(completed.filePath).nameWithoutExtension
