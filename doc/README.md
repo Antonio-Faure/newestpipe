@@ -25,7 +25,7 @@ stream requests, temporary IP blocks). NewestPipe tackles that problem directly:
 - **Controlled download queue** — a single foreground worker, one yt-dlp request at a time,
   configurable delay between downloads, and exponential backoff with jitter whenever YouTube asks
   for a bot check. No retry loops hammering YouTube.
-- **Stealth layer** — auto-updated yt-dlp binary (bundled version is from Nov 2025), combined
+- **Stealth layer** — SHA-256-verified auto-updated yt-dlp binary (bundled version is from Nov 2025), combined
   client chain (`tv_samsung,web_safari,mweb,android_vr,web_embedded,ios_producer`) with per-attempt
   rotation, WebView BotGuard PoToken sharing (`mweb.gvs` / `mweb.player`) with invalidation on
   rejection, cookie reuse (NewPipe ReCaptcha/restricted-mode cookies + optional imported
@@ -50,6 +50,7 @@ downloads of subscriptions.
 | `shared/` | Compose Multiplatform UI. Contains `OfflineLibraryScreen` and the platform abstraction `OfflineLibraryActions`. |
 | `desktopApp/`, `iosApp/` | Upstream NewPipe multiplatform targets, kept in sync with upstream. |
 | `docs/architecture/yt-dlp.md` | Architecture, data flow, anti-ban strategy and roadmap. |
+| `docs/security.md` | Red-team audit results, hardening fixes, release signing and residual risks. |
 
 ## Building
 
