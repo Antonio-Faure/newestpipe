@@ -748,6 +748,9 @@ public final class NavigationHelper {
         final Intent intent = new Intent(context, SettingsActivity.class);
         intent.putExtra(SettingsActivity.EXTRA_INITIAL_FRAGMENT,
                 YtDlpSettingsFragment.class.getName());
+        // May be called from a non-Activity context (e.g. the Compose offline library host,
+        // which only keeps the application context).
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(intent);
     }
 
