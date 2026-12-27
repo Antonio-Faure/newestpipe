@@ -70,7 +70,6 @@ public class StreamInfoItemHolder extends StreamMiniInfoItemHolder {
             DownloadCardControls.INSTANCE.bind(
                     itemView.getContext(),
                     downloadControls,
-                    itemView.<ImageView>findViewById(R.id.itemDownloadStatusIcon),
                     itemView.<ProgressBar>findViewById(R.id.itemDownloadProgress),
                     itemView.<ImageView>findViewById(R.id.itemDownloadActionButton),
                     item.getUrl(),

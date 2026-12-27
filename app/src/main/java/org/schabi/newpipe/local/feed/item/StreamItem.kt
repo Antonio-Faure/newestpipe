@@ -112,7 +112,6 @@ data class StreamItem(
         DownloadCardControls.bind(
             viewBinding.root.context,
             viewBinding.itemDownloadControls,
-            viewBinding.itemDownloadStatusIcon,
             viewBinding.itemDownloadProgress,
             viewBinding.itemDownloadActionButton,
             stream.url,
