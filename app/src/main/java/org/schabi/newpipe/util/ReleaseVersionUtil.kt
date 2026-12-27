@@ -11,9 +11,9 @@ import org.schabi.newpipe.error.ErrorUtil.Companion.createNotification
 import org.schabi.newpipe.error.UserAction
 
 object ReleaseVersionUtil {
-    // Public key of the certificate that is used in NewPipe release versions
+    // SHA-256 of the certificate used to sign NewestPipe release APKs
     private const val RELEASE_CERT_PUBLIC_KEY_SHA256 =
-        "cb84069bd68116bafae5ee4ee5b08a567aa6d898404e7cb12f9e756df5cf5cab"
+        "f55e12644adcf3685c52ee3c99641caf1beafc92e1c4b4cc314ad675a3aae18b"
 
     @OptIn(ExperimentalStdlibApi::class)
     val isReleaseApk by lazy {

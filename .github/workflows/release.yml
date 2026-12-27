@@ -50,13 +50,42 @@ jobs:
           printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           chmod 600 "$RUNNER_TEMP/release.keystore"
 
+      - name: Compute fork version from tag
+        env:
+          TAG_NAME: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag="${TAG_NAME}"
+          if [[ "$tag" =~ ^v?([0-9]+)\.([0-9]+)\.([0-9]+)(-newestpipe\.([0-9]+))?$ ]]; then
+            major="${BASH_REMATCH[1]}"
+            minor="${BASH_REMATCH[2]}"
+            patch="${BASH_REMATCH[3]}"
+            build="${BASH_REMATCH[5]:-0}"
+            version_name="${tag#v}"
+            version_code="$((major * 10000000 + minor * 100000 + patch * 1000 + build))"
+            echo "FORK_VERSION_NAME=${version_name}" >> "$GITHUB_ENV"
+            echo "FORK_VERSION_CODE=${version_code}" >> "$GITHUB_ENV"
+            echo "Release version: ${version_name} (${version_code})"
+          else
+            echo "::warning::Tag '${tag}' does not match the fork version scheme; using default version"
+          fi
+
       - name: Build signed release APK
         env:
           NEWESTPIPE_RELEASE_KEYSTORE: ${{ runner.temp }}/release.keystore
           NEWESTPIPE_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           NEWESTPIPE_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           NEWESTPIPE_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease -DskipFormatKtlint --console=plain --stacktrace
+        run: |
+          set -euo pipefail
+          gradle_args=()
+          if [[ -n "${FORK_VERSION_NAME:-}" && -n "${FORK_VERSION_CODE:-}" ]]; then
+            gradle_args+=(
+              "-DversionNameOverride=${FORK_VERSION_NAME}"
+              "-DversionCodeOverride=${FORK_VERSION_CODE}"
+            )
+          fi
+          ./gradlew :app:assembleRelease -DskipFormatKtlint --console=plain --stacktrace "${gradle_args[@]}"
 
       - name: Prepare release files
         run: |

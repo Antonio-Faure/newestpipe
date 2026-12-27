@@ -21,6 +21,7 @@ import com.grack.nanojson.JsonParserException
 import java.io.IOException
 import org.schabi.newpipe.extractor.downloader.Response
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
+import org.schabi.newpipe.util.ForkVersion
 import org.schabi.newpipe.util.ReleaseVersionUtil
 
 class NewVersionWorker(
@@ -124,15 +125,32 @@ class NewVersionWorker(
             }
         }
 
-        // Parse the json from the response.
+        // Parse the GitHub release JSON from the response.
         try {
-            val newpipeVersionInfo = JsonParser.`object`()
-                .from(response.responseBody()).getObject("flavors")
-                .getObject("newpipe")
-
-            val versionName = newpipeVersionInfo.getString("version")
-            val versionCode = newpipeVersionInfo.getInt("version_code")
-            val apkLocationUrl = newpipeVersionInfo.getString("apk")
+            val release = JsonParser.`object`().from(response.responseBody())
+            val versionName = ForkVersion.versionNameFromTag(release.getString("tag_name"))
+            val versionCode = ForkVersion.versionCodeFromTag(versionName)
+            val assets = release.getArray("assets")
+            var apkLocationUrl: String? = null
+            if (assets != null) {
+                for (index in 0 until assets.size) {
+                    val asset = assets.getObject(index)
+                    val assetName = asset.getString("name").orEmpty()
+                    if (assetName.endsWith(".apk")) {
+                        val url = asset.getString("browser_download_url")
+                        if (!url.isNullOrBlank()) {
+                            apkLocationUrl = url
+                            break
+                        }
+                    }
+                }
+            }
+            if (versionName == null || versionCode == null || apkLocationUrl == null) {
+                if (DEBUG) {
+                    Log.w(TAG, "NewestPipe release JSON is missing tag or APK asset")
+                }
+                return
+            }
             compareAppVersionAndShowNotification(versionName, apkLocationUrl, versionCode)
         } catch (e: JsonParserException) {
             // Most likely something is wrong in data received from NEWESTPIPE_RELEASES_API_URL.
