@@ -52,7 +52,7 @@ class ComposeContentHost(private val context: Context) : ContentHost {
 
     override fun applyContentLocalization() {
         NewPipe.setupLocalization(
-            Localization.getPreferredLocalization(context),
+            Localization.getExtractorLocalization(),
             Localization.getPreferredContentCountry(context)
         )
         PlayerHelper.resetFormat()

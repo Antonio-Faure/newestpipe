@@ -49,7 +49,6 @@ import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.MediaFormat;
-import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.localization.Localization;
 import org.schabi.newpipe.extractor.stream.AudioStream;
 import org.schabi.newpipe.extractor.stream.Stream;
@@ -703,7 +702,8 @@ public class DownloadDialog extends DialogFragment
     }
 
     private int getSubtitleIndexBy(@NonNull final List<SubtitlesStream> streams) {
-        final Localization preferredLocalization = NewPipe.getPreferredLocalization();
+        final Localization preferredLocalization = org.schabi.newpipe.util.Localization
+                .getPreferredLocalization(requireContext());
 
         int candidate = 0;
         for (int i = 0; i < streams.size(); i++) {

@@ -106,7 +106,7 @@ open class App :
 
         NewPipe.init(
             getDownloader(),
-            Localization.getPreferredLocalization(this),
+            Localization.getExtractorLocalization(),
             Localization.getPreferredContentCountry(this)
         )
         Localization.initPrettyTime(Localization.resolvePrettyTime())

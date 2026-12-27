@@ -5,8 +5,10 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.ocpsoft.prettytime.PrettyTime
+import org.schabi.newpipe.extractor.localization.TimeAgoPatternsManager
 
 class LocalizationTest {
     @Test(expected = NullPointerException::class)
@@ -24,5 +26,23 @@ class LocalizationTest {
         val actual = Localization.relativeTime(offset)
 
         assertEquals("5 days from now", actual)
+    }
+
+    @Test
+    fun `extractor localization keeps original metadata and parses time ago strings`() {
+        val localization = Localization.getExtractorLocalization()
+        assertEquals("fil", localization.localizationCode)
+        val parser = TimeAgoPatternsManager.getTimeAgoParserFor(localization)
+        assertNotNull(parser)
+        for (text in listOf(
+            "17 taon ang nakalipas",
+            "9 oras ang nakalipas",
+            "1 araw ang nakalipas",
+            "1 linggo ang nakalipas",
+            "1 buwan ang nakalipas",
+            "1 minuto ang nakalipas"
+        )) {
+            assertNotNull(parser?.parse(text))
+        }
     }
 }
