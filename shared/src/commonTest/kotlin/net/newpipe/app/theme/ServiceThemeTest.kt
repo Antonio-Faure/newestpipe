@@ -5,6 +5,7 @@
 
 package net.newpipe.app.theme
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.russhwolf.settings.MapSettings
@@ -18,6 +19,14 @@ import org.koin.dsl.module
 
 @OptIn(ExperimentalTestApi::class)
 class ServiceThemeTest {
+
+    @Test
+    fun testYouTubeThemeUsesNewestPipePalette() {
+        assertEquals(Color(0xFF0E7490), youTubeLightScheme.primaryContainer)
+        assertEquals(Color(0xFF155E75), youTubeDarkScheme.primaryContainer)
+        assertEquals(Color(0xFFFFFFFF), youTubeLightScheme.onPrimaryContainer)
+        assertEquals(Color(0xFFFFFFFF), youTubeDarkScheme.onPrimaryContainer)
+    }
 
     @Test
     fun testDefaultServiceIsYouTube() = runComposeUiTest {
