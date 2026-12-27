@@ -1,0 +1,61 @@
+name: Upstream watch
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    name: Check upstream NewPipe dev
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Compare upstream dev with .upstream-base
+        id: compare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          base="$(tr -d '[:space:]' < .upstream-base)"
+          ahead="$(gh api "repos/TeamNewPipe/NewPipe/compare/${base}...dev" --jq '.ahead_by')"
+          echo "base=${base}" >> "$GITHUB_OUTPUT"
+          echo "ahead=${ahead}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Upstream watch"
+            echo ""
+            echo "- Base: \`${base}\`"
+            echo "- Commits in upstream dev not yet merged: **${ahead}**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update upstream sync issue
+        if: steps.compare.outputs.ahead != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_AHEAD: ${{ steps.compare.outputs.ahead }}
+          GH_BASE: ${{ steps.compare.outputs.base }}
+        run: |
+          set -euo pipefail
+          body="$(cat <<EOF
+          Upstream \`TeamNewPipe/NewPipe@dev\` is **${GH_AHEAD} commits** ahead of the base recorded in \`.upstream-base\` (\`${GH_BASE}\`).
+
+          Compare: https://github.com/TeamNewPipe/NewPipe/compare/${GH_BASE}...dev
+
+          After merging upstream into \`dev\`, update \`.upstream-base\` with the new upstream \`dev\` SHA.
+          EOF
+          )"
+          existing="$(gh issue list --label upstream-sync --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create \
+              --title "Upstream sync: ${GH_AHEAD} new commits in TeamNewPipe/NewPipe" \
+              --label upstream-sync \
+              --body "$body"
+          fi
