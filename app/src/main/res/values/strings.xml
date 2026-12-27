@@ -922,6 +922,7 @@
     <string name="ytdlp_settings_update_title">Update yt-dlp engine</string>
     <string name="ytdlp_settings_version_summary">Version %1$s</string>
     <string name="ytdlp_settings_version_bundled">Bundled version</string>
+    <string name="ytdlp_settings_version_bundled_summary">Version %1$s (bundled, not updated yet)</string>
     <string name="ytdlp_settings_updating">Updating…</string>
     <string name="ytdlp_settings_updated">yt-dlp updated</string>
     <string name="ytdlp_settings_up_to_date">yt-dlp is already up to date</string>

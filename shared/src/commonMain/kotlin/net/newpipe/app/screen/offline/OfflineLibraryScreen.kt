@@ -269,7 +269,7 @@ fun OfflineLibraryScreen(
             submitting = submitting,
             onDismiss = { if (!submitting) showAddDialog = false },
             onConfirm = { url, formatKey ->
-                if (url.isBlank() || !url.contains("://")) {
+                if (!isSupportedHttpUrl(url)) {
                     showMessage(invalidUrlMessage)
                     return@AddUrlDialog
                 }
@@ -810,7 +810,7 @@ private fun AddUrlDialog(
                 enabled = !submitting,
                 onClick = {
                     val trimmed = url.trim()
-                    if (trimmed.isBlank() || !trimmed.contains("://")) {
+                    if (!isSupportedHttpUrl(trimmed)) {
                         showValidationError = true
                     } else {
                         onConfirm(trimmed, formatKey)

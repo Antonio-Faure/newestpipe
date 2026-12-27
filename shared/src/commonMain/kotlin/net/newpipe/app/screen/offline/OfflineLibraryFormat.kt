@@ -48,3 +48,16 @@ fun retryRemainingSeconds(nowMillis: Long, retryAtMillis: Long?): Long {
 
 /** Human readable percentage, clamped to `0..100`. */
 fun formatProgressPercent(progress: Int): Int = progress.coerceIn(0, 100)
+
+/** Mirrors the app-side URL validation: only plain http(s) URLs without whitespace are accepted. */
+fun isSupportedHttpUrl(value: String): Boolean {
+    val trimmed = value.trim()
+    if (trimmed.isEmpty() || trimmed.length > 2048) return false
+    if (trimmed.startsWith("-")) return false
+    if (trimmed.any { it.isWhitespace() || it.code < 0x20 || it.code == 0x7f }) return false
+    val lower = trimmed.lowercase()
+    if (!lower.startsWith("http://") && !lower.startsWith("https://")) return false
+    val afterScheme = trimmed.substringAfter("://")
+    val host = afterScheme.substringBefore('/').substringBefore('?').substringBefore('#')
+    return host.isNotBlank() && !host.contains('@')
+}

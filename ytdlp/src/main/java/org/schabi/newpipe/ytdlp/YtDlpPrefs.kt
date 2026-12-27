@@ -21,6 +21,11 @@ object YtDlpPrefs {
     const val KEY_USE_CACHE = "yt_dlp_use_cache"
     const val KEY_AUTO_UPDATE = "yt_dlp_auto_update"
     const val KEY_LAST_UPDATE_CHECK = "yt_dlp_last_update_check_ms"
+    const val KEY_INSTALLED_YTDLP_VERSION = "yt_dlp_installed_version"
+    const val KEY_INSTALLED_YTDLP_NAME = "yt_dlp_installed_name"
+
+    /** Version bundled in youtubedl-android 0.18.1 (res/raw/ytdlp). */
+    const val BUNDLED_YTDLP_VERSION = "2025.11.12"
 
     const val DEFAULT_ENABLED = true
     const val DEFAULT_DOWNLOAD_BEFORE_WATCH = false

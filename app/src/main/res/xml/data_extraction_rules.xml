@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 NewestPipe contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="ytdlp" />
+        <exclude domain="external" path="offline_library" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="ytdlp" />
+        <exclude domain="external" path="offline_library" />
+    </device-transfer>
+</data-extraction-rules>
