@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import org.schabi.newpipe.R
 import org.schabi.newpipe.ytdlp.YtDlpCookieStore
@@ -21,7 +20,7 @@ import org.schabi.newpipe.ytdlp.ytDlpUpdateChannel
 /**
  * Settings for the yt-dlp engine and its controlled download queue.
  */
-class YtDlpSettingsFragment : PreferenceFragmentCompat() {
+class YtDlpSettingsFragment : BasePreferenceFragment() {
     private var updateInProgress = false
 
     private val importCookiesLauncher =

@@ -27,6 +27,8 @@ interface OfflineLibraryHost {
     fun updateYtDlp(): OfflineActionResult
 
     fun play(itemId: String)
+
+    fun openYtDlpSettings()
 }
 
 internal fun offlineLibraryHost(context: Context): OfflineLibraryHost? =

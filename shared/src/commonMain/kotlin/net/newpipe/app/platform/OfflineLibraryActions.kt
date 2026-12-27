@@ -81,4 +81,7 @@ interface OfflineLibraryActions {
     suspend fun updateYtDlp(): OfflineActionResult
 
     fun play(itemId: String)
+
+    /** Opens the yt-dlp settings screen (engine, download-before-watch, stealth, pacing). */
+    fun openYtDlpSettings()
 }

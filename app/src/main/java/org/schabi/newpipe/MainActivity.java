@@ -129,6 +129,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int ITEM_ID_DOWNLOADS = -4;
     private static final int ITEM_ID_HISTORY = -5;
     private static final int ITEM_ID_OFFLINE_LIBRARY = -6;
+    private static final int ITEM_ID_YTDLP_SETTINGS = -7;
     private static final int ITEM_ID_SETTINGS = 0;
     private static final int ITEM_ID_DONATION = 1;
     private static final int ITEM_ID_ABOUT = 2;
@@ -297,6 +298,10 @@ public class MainActivity extends AppCompatActivity {
                         R.string.offline_library_title)
                 .setIcon(R.drawable.ic_playlist_play);
         drawerLayoutBinding.navigation.getMenu()
+                .add(R.id.menu_tabs_group, ITEM_ID_YTDLP_SETTINGS, ORDER,
+                        R.string.ytdlp_settings_title)
+                .setIcon(R.drawable.ic_cloud_download);
+        drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_HISTORY, ORDER, R.string.action_history)
                 .setIcon(R.drawable.ic_history);
 
@@ -375,6 +380,9 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case ITEM_ID_OFFLINE_LIBRARY:
                 ContextKt.navigateTo(this, Destination.OfflineLibrary.INSTANCE);
+                break;
+            case ITEM_ID_YTDLP_SETTINGS:
+                NavigationHelper.openYtDlpSettings(this);
                 break;
             case ITEM_ID_HISTORY:
                 NavigationHelper.openStatisticFragment(getSupportFragmentManager());

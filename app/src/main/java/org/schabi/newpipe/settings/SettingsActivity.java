@@ -68,6 +68,12 @@ public class SettingsActivity extends AppCompatActivity implements
     private static final String TAG = "SettingsActivity";
     private static final boolean DEBUG = MainActivity.DEBUG;
 
+    /**
+     * Optional fragment class name to show directly instead of the settings home screen.
+     * Only known fork fragments are accepted, see {@link #onCreate(Bundle)}.
+     */
+    public static final String EXTRA_INITIAL_FRAGMENT = "settings_initial_fragment";
+
     @IdRes
     private static final int FRAGMENT_HOLDER_ID = R.id.settings_fragment_holder;
 
@@ -109,8 +115,15 @@ public class SettingsActivity extends AppCompatActivity implements
                 }
             }
         } else {
+            final Fragment initialFragment;
+            if (YtDlpSettingsFragment.class.getName()
+                    .equals(getIntent().getStringExtra(EXTRA_INITIAL_FRAGMENT))) {
+                initialFragment = new YtDlpSettingsFragment();
+            } else {
+                initialFragment = new MainSettingsFragment();
+            }
             getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.settings_fragment_holder, new MainSettingsFragment())
+                    .replace(R.id.settings_fragment_holder, initialFragment)
                     .commit();
         }
 

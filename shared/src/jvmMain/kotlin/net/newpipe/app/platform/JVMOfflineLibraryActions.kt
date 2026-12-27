@@ -28,4 +28,6 @@ class JVMOfflineLibraryActions : OfflineLibraryActions {
     override suspend fun updateYtDlp(): OfflineActionResult = OfflineActionResult(success = false)
 
     override fun play(itemId: String) = Unit
+
+    override fun openYtDlpSettings() = Unit
 }
