@@ -104,7 +104,7 @@ public class ContentSettingsFragment extends BasePreferenceFragment {
 
         final Context context = requireContext();
         NewPipe.setupLocalization(
-            Localization.getPreferredLocalization(context),
+            Localization.getExtractorLocalization(),
             Localization.getPreferredContentCountry(context));
         PlayerHelper.resetFormat();
     }

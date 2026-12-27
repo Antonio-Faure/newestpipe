@@ -82,7 +82,7 @@ object PoTokenProviderImpl : PoTokenProvider {
 
                     webPoTokenVisitorData = YoutubeParsingHelper.getVisitorDataFromInnertube(
                         innertubeClientRequestInfo,
-                        NewPipe.getPreferredLocalization(),
+                        org.schabi.newpipe.util.Localization.getPreferredLocalization(App.instance),
                         NewPipe.getPreferredContentCountry(),
                         YoutubeParsingHelper.getYouTubeHeaders(),
                         YoutubeParsingHelper.YOUTUBEI_V1_URL,

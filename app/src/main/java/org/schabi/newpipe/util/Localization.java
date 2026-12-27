@@ -103,6 +103,32 @@ public final class Localization {
                 .fromLocale(getPreferredLocale(context));
     }
 
+    /**
+     * Localization passed to NewPipeExtractor for YouTube requests.
+     *
+     * <p>YouTube auto-translates video titles and descriptions according to the request's
+     * {@code hl} parameter when a translation exists for that language. NewestPipe wants the
+     * original metadata everywhere (feed, video detail and description), so extractor requests
+     * use a YouTube UI language for which YouTube does not apply automatic metadata translation.
+     * Filipino ({@code fil}) is used because:</p>
+     * <ul>
+     *     <li>YouTube returns original titles and descriptions for it;</li>
+     *     <li>view/subscriber counts use the {@code K/M/B} suffixes understood by the extractor;
+     *     </li>
+     *     <li>the extractor ships complete Filipino "time ago" patterns, so upload dates still
+     *     parse correctly.</li>
+     * </ul>
+     *
+     * <p>The user's content-language preference is still used for audio track selection and the
+     * app's own UI stays in the app language.</p>
+     *
+     * @return the extractor localization used for metadata extraction
+     */
+    public static org.schabi.newpipe.extractor.localization.Localization
+            getExtractorLocalization() {
+        return new org.schabi.newpipe.extractor.localization.Localization("fil");
+    }
+
     public static ContentCountry getPreferredContentCountry(@NonNull final Context context) {
         final String contentCountry = PreferenceManager.getDefaultSharedPreferences(context)
                 .getString(context.getString(R.string.content_country_key),

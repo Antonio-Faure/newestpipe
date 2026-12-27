@@ -164,6 +164,17 @@ the `html5_generate_content_po_token` experiment (GVS token bound to video ID in
 data), `mweb.gvs` may be rejected and the queue will rotate to non-PoToken clients. Stable
 yt-dlp has no SABR support, which is why PipePipe's MWEB/SABR default is not copied as-is.
 
+## Original metadata (no YouTube auto-translation)
+
+YouTube auto-translates video titles and descriptions according to the `hl` parameter of
+NewPipeExtractor requests when a translation exists. Since NewestPipe displays the original title
+on the video detail page (from the player response) but previously received translated feed items
+and descriptions, the extractor is initialized and reconfigured with the neutral `fil` localization
+(`Localization.getExtractorLocalization()`). YouTube does not auto-translate metadata to Filipino;
+view/subscriber counts use `K/M/B` suffixes and the extractor ships complete Filipino time-ago
+patterns, so parsing and date formatting keep working. The user's content-language preference is
+still used for audio track selection, and the app UI language is independent.
+
 ## Reliability and corruption handling
 
 - **Post-download validation** (`MediaFileValidator`): before indexing, the downloaded file is
