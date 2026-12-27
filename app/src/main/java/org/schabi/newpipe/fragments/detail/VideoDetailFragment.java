@@ -228,6 +228,7 @@ public final class VideoDetailFragment
     protected boolean autoPlayEnabled = true;
     private boolean forceFullscreen = false;
     private boolean forcePlayRequested = false;
+    private boolean pendingPlayOnResume = false;
     private boolean offlineErrorDialogShown = false;
 
     @Nullable
@@ -295,7 +296,11 @@ public final class VideoDetailFragment
                 && isAutoplayEnabled()
                 && playerUi.isEmpty())) {
             autoPlayEnabled = true; // forcefully start playing
-            openVideoPlayerAutoFullscreen();
+            if (canStartPlaybackNow()) {
+                openVideoPlayerAutoFullscreen();
+            } else {
+                pendingPlayOnResume = true;
+            }
         }
         updateOverlayPlayQueueButtonVisibility();
     }
@@ -411,6 +416,16 @@ public final class VideoDetailFragment
         if (wasLoading.getAndSet(false) && !wasCleared()) {
             startLoading(false);
         }
+
+        if (pendingPlayOnResume && currentInfo != null && !isLoading.get()
+                && canStartPlaybackNow()) {
+            pendingPlayOnResume = false;
+            openVideoPlayerAutoFullscreen();
+        }
+    }
+
+    private boolean canStartPlaybackNow() {
+        return isAdded() && activity != null && !activity.isFinishing() && isResumed();
     }
 
     @Override
@@ -1127,7 +1142,14 @@ public final class VideoDetailFragment
 
                         if (isAutoplayEnabled() || forceFullscreen || forcePlayRequested) {
                             forcePlayRequested = false;
-                            openVideoPlayerAutoFullscreen();
+                            if (canStartPlaybackNow()) {
+                                openVideoPlayerAutoFullscreen();
+                            } else {
+                                // The stream finished loading while the app was in the background:
+                                // defer playback until the fragment is resumed (Android 12+
+                                // forbids starting a foreground service from the background).
+                                pendingPlayOnResume = true;
+                            }
                         }
                     }
                 }, throwable -> showError(new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,
@@ -1345,7 +1367,9 @@ public final class VideoDetailFragment
 
         // See UI changes while remote playQueue changes
         if (!isPlayerAvailable()) {
-            playerHolder.startService(false, this);
+            if (!playerHolder.startService(false, this)) {
+                return;
+            }
         } else {
             // FIXME Workaround #7427
             player.setRecovery();
@@ -1370,6 +1394,10 @@ public final class VideoDetailFragment
      *                                       in landscape and screen orientation is locked
      */
     public void openVideoPlayer(final boolean directlyFullscreenIfApplicable) {
+        if (!canStartPlaybackNow()) {
+            pendingPlayOnResume = true;
+            return;
+        }
         if (shouldDownloadWithYtDlpBeforeWatch() && enqueueYtDlpDownloadThenPlay()) {
             return;
         }
@@ -1511,7 +1539,9 @@ public final class VideoDetailFragment
     private void openNormalBackgroundPlayer(final boolean append) {
         // See UI changes while remote playQueue changes
         if (!isPlayerAvailable()) {
-            playerHolder.startService(false, this);
+            if (!playerHolder.startService(false, this)) {
+                return;
+            }
         }
 
         final PlayQueue queue = setupPlayQueueForIntent(append);
@@ -1524,8 +1554,14 @@ public final class VideoDetailFragment
     }
 
     private void openMainPlayer() {
+        if (!canStartPlaybackNow()) {
+            pendingPlayOnResume = true;
+            return;
+        }
         if (!isPlayerServiceAvailable()) {
-            playerHolder.startService(autoPlayEnabled, this);
+            if (!playerHolder.startService(autoPlayEnabled, this)) {
+                pendingPlayOnResume = true;
+            }
             return;
         }
         if (currentInfo == null) {
@@ -1541,7 +1577,9 @@ public final class VideoDetailFragment
                                 PlayerIntentType.AllOthers)
                         .putExtra(Player.PLAY_WHEN_READY, autoPlayEnabled)
                         .putExtra(Player.RESUME_PLAYBACK, true);
-        ContextCompat.startForegroundService(activity, playerIntent);
+        if (!NavigationHelper.startPlayerForegroundService(activity, playerIntent)) {
+            pendingPlayOnResume = true;
+        }
     }
 
     /**

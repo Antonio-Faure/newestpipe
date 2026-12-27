@@ -8,7 +8,6 @@ import android.os.IBinder;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 
 import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.PlaybackParameters;
@@ -120,15 +119,15 @@ public final class PlayerHolder {
         return App.getInstance();
     }
 
-    public void startService(final boolean playAfterConnect,
-                             final PlayerServiceExtendedEventListener newListener) {
+    public boolean startService(final boolean playAfterConnect,
+                                final PlayerServiceExtendedEventListener newListener) {
         if (DEBUG) {
             Log.d(TAG, "startService() called with playAfterConnect=" + playAfterConnect);
         }
         final Context context = getCommonContext();
         setListener(newListener);
         if (bound) {
-            return;
+            return true;
         }
         // startService() can be called concurrently and it will give a random crashes
         // and NullPointerExceptions inside the service because the service will be
@@ -136,9 +135,12 @@ public final class PlayerHolder {
         unbind(context);
         final Intent intent = new Intent(context, PlayerService.class);
         intent.putExtra(PlayerService.SHOULD_START_FOREGROUND_EXTRA, true);
-        ContextCompat.startForegroundService(context, intent);
+        if (!NavigationHelper.startPlayerForegroundService(context, intent)) {
+            return false;
+        }
         serviceConnection.doPlayAfterConnect(playAfterConnect);
         bind(context);
+        return true;
     }
 
     public void stopService() {
