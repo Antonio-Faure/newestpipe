@@ -5,27 +5,11 @@
   -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="470dp"
-    android:height="470dp"
-    android:viewportWidth="512"
-    android:viewportHeight="512">
+    android:height="464dp"
+    android:viewportWidth="470"
+    android:viewportHeight="464">
     <path
-        android:fillAlpha="0.47"
-        android:fillColor="#FFFFFF"
-        android:pathData="M223.76,130.9 L223.76,289.3 L363.2,210 Z"
-        android:strokeWidth="38.7"
-        android:strokeAlpha="0.47"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M158,166 L158,346 L316.4,256 Z"
-        android:strokeWidth="44"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#312E81"
-        android:pathData="M248,320 a86,86 0 1,0 172,0 a86,86 0 1,0 -172,0 Z" />
-    <path
-        android:fillColor="#FBBF24"
-        android:pathData="M323,292 H345 V324 H371 L334,374 L297,324 H323 Z" />
+        android:pathData="M144.1,388.93L191.69,358.59L192.69,157.51L315.15,230.22L226.54,281.32V339.8L410.63,230.22L143.85,73.44L144.1,388.93Z"
+        android:fillColor="#ffffff"
+        android:fillType="evenOdd"/>
 </vector>
