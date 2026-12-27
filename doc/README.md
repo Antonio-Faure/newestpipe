@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/Antonio-Faure/newestpipe/actions/workflows/ci.yml"><img src="https://github.com/Antonio-Faure/newestpipe/actions/workflows/ci.yml/badge.svg?branch=dev&event=push" alt="CI"></a>
-  <a href="https://github.com/Antonio-Faure/newestpipe/releases"><img src="https://img.shields.io/badge/release-v0.1.24--newestpipe.1-0E7490" alt="Dernière release"></a>
+  <a href="https://github.com/Antonio-Faure/newestpipe/releases"><img src="https://img.shields.io/badge/release-v0.1.25--newestpipe.1-0E7490" alt="Dernière release"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-4338CA.svg" alt="Licence GPLv3"></a>
   <img src="https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-3B82F6.svg" alt="Android 7.0+">
   <img src="https://img.shields.io/badge/fork%20de-TeamNewPipe%2FNewPipe-FBBF24.svg" alt="Fork de NewPipe">
@@ -87,8 +87,8 @@ Accès : **Paramètres → yt-dlp** (ou icône ⚙ dans la barre supérieure de 
 
 ## Installation
 
-1. Télécharge l'APK de la dernière release : [`v0.1.24-newestpipe.1`](https://github.com/Antonio-Faure/newestpipe/releases/tag/v0.1.24-newestpipe.1)
-   (`NewestPipe-0.1.24-newestpipe.1-release.apk`, SHA-256 et empreinte du certificat joints).
+1. Télécharge l'APK de la dernière release : [`v0.1.25-newestpipe.1`](https://github.com/Antonio-Faure/newestpipe/releases/tag/v0.1.25-newestpipe.1)
+   (`NewestPipe-0.1.25-newestpipe.1-release.apk`, SHA-256 et empreinte du certificat joints).
 2. Vérifie la signature (certificat de release, SHA-256) :
    ```
    F5:5E:12:64:4A:DC:F3:68:5C:52:EE:3C:99:64:1C:AF:1B:EA:FC:92:E1:C4:B4:CC:31:4A:D6:75:A3:AA:E1:8B
