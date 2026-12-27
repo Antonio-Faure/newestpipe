@@ -7,6 +7,7 @@ package org.schabi.newpipe.ytdlp
 
 import java.io.File
 import java.util.Locale
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
 internal val YtDlpJson: Json = Json {
@@ -14,54 +15,85 @@ internal val YtDlpJson: Json = Json {
     encodeDefaults = true
 }
 
-/** File-backed queue state with atomic writes. */
-class QueueStore(private val file: File, private val json: Json = YtDlpJson) {
-    fun load(): QueueState {
-        if (!file.exists()) return QueueState()
-        return runCatching {
-            json.decodeFromString(QueueState.serializer(), file.readText())
-        }.getOrElse {
-            // Never crash the download service because of a corrupted state file: move it aside
-            // and start from a clean queue.
-            runCatching { file.renameTo(File(file.parentFile, "${file.name}.corrupt")) }
-            QueueState()
+/**
+ * Shared logic for the small JSON state files: atomic write (temp + rename) and a `.bak` copy of
+ * the last valid content. When the main file is corrupted, the backup is restored automatically
+ * and the corrupted file is kept as `.corrupt` for diagnostics.
+ */
+internal object JsonFileHelper {
+    fun <T> load(file: File, serializer: KSerializer<T>, empty: () -> T): T {
+        val backupFile = backupFile(file)
+        if (!file.exists()) {
+            return decode(backupFile, serializer) ?: empty()
         }
+        val parsed = decode(file, serializer)
+        if (parsed != null) return parsed
+
+        // Main file is corrupt: keep a copy for debugging, then try the backup.
+        runCatching {
+            file.copyTo(File(file.parentFile, "${file.name}.corrupt"), overwrite = true)
+        }
+        val fromBackup = decode(backupFile, serializer)
+        if (fromBackup != null) {
+            runCatching {
+                val temp = tempFile(file)
+                temp.writeText(YtDlpJson.encodeToString(serializer, fromBackup))
+                if (!temp.renameTo(file)) {
+                    file.writeText(YtDlpJson.encodeToString(serializer, fromBackup))
+                    temp.delete()
+                }
+            }
+            return fromBackup
+        }
+        return empty()
     }
 
-    fun save(state: QueueState) {
-        writeAtomically(json.encodeToString(QueueState.serializer(), state))
-    }
-
-    private fun writeAtomically(content: String) {
+    fun <T> save(file: File, serializer: KSerializer<T>, value: T) {
+        val content = YtDlpJson.encodeToString(serializer, value)
         file.parentFile?.mkdirs()
-        val temp = File(file.parentFile, "${file.name}.tmp")
+        val temp = tempFile(file)
         temp.writeText(content)
         if (!temp.renameTo(file)) {
             file.writeText(content)
             temp.delete()
         }
+        // Mirror the successfully written state into the backup file.
+        runCatching { file.copyTo(backupFile(file), overwrite = true) }
     }
+
+    private fun <T> decode(file: File, serializer: KSerializer<T>): T? {
+        if (!file.exists() || file.length() == 0L) return null
+        return runCatching {
+            YtDlpJson.decodeFromString(serializer, file.readText())
+        }.getOrNull()
+    }
+
+    private fun backupFile(file: File): File = File(file.parentFile, "${file.name}.bak")
+
+    private fun tempFile(file: File): File = File(file.parentFile, "${file.name}.tmp")
 }
 
-/** File-backed offline library index with atomic writes. */
-class OfflineLibraryStore(private val file: File, private val json: Json = YtDlpJson) {
-    fun load(): OfflineLibraryState {
-        if (!file.exists()) return OfflineLibraryState()
-        return runCatching {
-            json.decodeFromString(OfflineLibraryState.serializer(), file.readText())
-        }.getOrElse { OfflineLibraryState() }
-    }
+/** File-backed queue state with atomic writes, backup recovery and corrupt-file quarantine. */
+class QueueStore(private val file: File, private val json: Json = YtDlpJson) {
+    private val serializer = QueueState.serializer()
 
-    fun save(state: OfflineLibraryState) {
-        file.parentFile?.mkdirs()
-        val content = json.encodeToString(OfflineLibraryState.serializer(), state)
-        val temp = File(file.parentFile, "${file.name}.tmp")
-        temp.writeText(content)
-        if (!temp.renameTo(file)) {
-            file.writeText(content)
-            temp.delete()
-        }
-    }
+    fun load(): QueueState = JsonFileHelper.load(file, serializer) { QueueState() }
+
+    fun save(state: QueueState) = JsonFileHelper.save(file, serializer, state)
+}
+
+/**
+ * File-backed offline library index with atomic writes and `.bak` recovery. If both the index
+ * and its backup are lost or corrupted, [OfflineLibraryMaintenance.reconcile] can rebuild the
+ * library from the per-file metadata sidecars.
+ */
+class OfflineLibraryStore(private val file: File, private val json: Json = YtDlpJson) {
+    private val serializer = OfflineLibraryState.serializer()
+
+    fun load(): OfflineLibraryState =
+        JsonFileHelper.load(file, serializer) { OfflineLibraryState() }
+
+    fun save(state: OfflineLibraryState) = JsonFileHelper.save(file, serializer, state)
 
     fun addItem(item: OfflineMediaItem): OfflineLibraryState {
         val state = load()
@@ -89,7 +121,7 @@ class OfflineLibraryStore(private val file: File, private val json: Json = YtDlp
     /** Removes index entries whose backing file disappeared (e.g. cleared by the user). */
     fun pruneMissing(): OfflineLibraryState {
         val state = load()
-        val existing = state.items.filter { File(it.filePath).exists() }
+        val existing = state.items.filter { File(it.filePath).isFile }
         if (existing.size != state.items.size) {
             val updated = state.copy(items = existing)
             save(updated)

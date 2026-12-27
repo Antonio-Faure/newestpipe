@@ -54,9 +54,108 @@ class StoresTest {
         assertEquals(2, loaded.consecutiveBlocks)
         assertEquals(99L, loaded.nextAllowedAtMillis)
 
+        // A corrupted main file is quarantined and the last valid backup is restored.
         file.writeText("{not json")
-        assertEquals(QueueState(), store.load())
+        val recovered = store.load()
+        assertEquals(1, recovered.tasks.size)
+        assertEquals("https://youtu.be/a", recovered.tasks[0].url)
+        assertEquals(2, recovered.consecutiveBlocks)
         assertTrue(File(file.parentFile, "queue.json.corrupt").exists())
+        // The restored main file is valid again.
+        assertEquals(1, store.load().tasks.size)
+
+        // If both the main file and its backup are corrupted, an empty state is returned.
+        file.writeText("{not json")
+        File(file.parentFile, "queue.json.bak").writeText("also broken")
+        assertEquals(QueueState(), store.load())
+    }
+
+    @Test
+    fun `library store recovers from backup when its index is corrupted`() {
+        val dir = tempDir()
+        val store = OfflineLibraryStore(File(dir, "library_index.json"))
+        val first = File(dir, "a.mp4").apply { writeText("a") }
+        val second = File(dir, "b.mp4").apply { writeText("b") }
+        store.addItem(item("a").copy(filePath = first.absolutePath))
+        store.addItem(item("b").copy(filePath = second.absolutePath))
+
+        File(dir, "library_index.json").writeText("{broken")
+        val recovered = store.load()
+        assertEquals(setOf("a", "b"), recovered.items.map { it.id }.toSet())
+        assertTrue(File(dir, "library_index.json.corrupt").exists())
+    }
+
+    @Test
+    fun `sidecars round-trip and are ignored when media is missing`() {
+        val dir = tempDir()
+        val media = File(dir, "video [abc].mp4").apply { writeText("x") }
+        val mediaItem = item("abc").copy(filePath = media.absolutePath)
+        assertTrue(OfflineLibrarySidecars.write(mediaItem))
+        assertTrue(OfflineLibrarySidecars.sidecarFileFor(media.absolutePath).exists())
+
+        assertEquals(listOf("abc"), OfflineLibrarySidecars.readAll(dir).map { it.id })
+
+        val orphanMedia = File(dir, "gone.mp4")
+        assertTrue(OfflineLibrarySidecars.write(item("gone").copy(filePath = orphanMedia.absolutePath)))
+        assertEquals(listOf("abc"), OfflineLibrarySidecars.readAll(dir).map { it.id })
+
+        OfflineLibrarySidecars.deleteFor(media.absolutePath)
+        assertFalse(OfflineLibrarySidecars.sidecarFileFor(media.absolutePath).exists())
+    }
+
+    @Test
+    fun `reconcile restores index from sidecars and cleans missing and stale files`() {
+        val dir = tempDir()
+        val mediaA = File(dir, "Video A [aaa].mp4").apply { writeText("a") }
+        val mediaB = File(dir, "Video B [bbb].mp4").apply { writeText("b") }
+        val itemA = item("aaa", addedAt = 10L).copy(filePath = mediaA.absolutePath)
+        val itemB = item("bbb", addedAt = 20L).copy(filePath = mediaB.absolutePath)
+        // Sidecars exist for both files, but the index only knows about a missing entry.
+        assertTrue(OfflineLibrarySidecars.write(itemA))
+        assertTrue(OfflineLibrarySidecars.write(itemB))
+        val store = OfflineLibraryStore(File(dir, "library_index.json"))
+        val missingMedia = File(dir, "missing.mp4")
+        store.addItem(item("old").copy(filePath = missingMedia.absolutePath))
+
+        // Stale partials (older than 7 days) are removed; fresh ones are kept.
+        val stalePart = File(dir, "Video A [aaa].mp4.part").apply {
+            writeText("partial")
+            setLastModified(1_000L)
+        }
+        val now = 10L * 24L * 60L * 60L * 1000L
+        val freshPart = File(dir, "Video B [bbb].mp4.part").apply {
+            writeText("partial")
+            setLastModified(now - 1_000L)
+        }
+
+        val result = OfflineLibraryMaintenance.reconcile(dir, store, now)
+        assertEquals(1, result.removedMissing)
+        assertEquals(2, result.restoredFromSidecars)
+        assertEquals(1, result.removedStalePartials)
+        assertEquals(setOf("aaa", "bbb"), result.state.items.map { it.id }.toSet())
+        assertFalse(stalePart.exists())
+        assertTrue(freshPart.exists())
+        // The missing entry's orphan sidecar was also removed.
+        assertEquals(setOf("aaa", "bbb"), store.load().items.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `reconcile removes orphan sidecars and deletes partials for a video id`() {
+        val dir = tempDir()
+        val media = File(dir, "Video [xyz].mp4").apply { writeText("x") }
+        OfflineLibrarySidecars.write(item("xyz").copy(filePath = media.absolutePath))
+        val orphanSidecar = File(dir, "gone.mp4.meta.json").apply { writeText("{}") }
+        val store = OfflineLibraryStore(File(dir, "library_index.json"))
+        val result = OfflineLibraryMaintenance.reconcile(dir, store, nowMillis = 10_000L)
+        assertFalse(orphanSidecar.exists())
+        assertEquals(1, result.removedOrphanSidecars)
+
+        val partXyz = File(dir, "Video [xyz].mp4.part").apply { writeText("p") }
+        val partOther = File(dir, "Other [other].mp4.part").apply { writeText("p") }
+        assertEquals(1, OfflineLibraryMaintenance.deletePartialFiles(dir, "xyz"))
+        assertFalse(partXyz.exists())
+        assertTrue(partOther.exists())
+        assertEquals(0, OfflineLibraryMaintenance.deletePartialFiles(dir, null))
     }
 
     @Test

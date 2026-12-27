@@ -856,6 +856,10 @@
     <string name="ytdlp_download_failed">Échec du téléchargement : %1$s</string>
     <string name="ytdlp_missing_file">Fichier introuvable</string>
     <string name="ytdlp_playback_error">Lecture impossible</string>
+    <string name="ytdlp_playback_corrupt_message">Le fichier est peut-être corrompu ou incomplet. Le supprimer et le télécharger à nouveau ?</string>
+    <string name="ytdlp_playback_redownload">Supprimer et retélécharger</string>
+    <string name="ytdlp_playback_delete">Supprimer</string>
+    <string name="ytdlp_playback_cancel">Annuler</string>
     <string name="ytdlp_settings_title">yt-dlp</string>
     <string name="ytdlp_settings_enabled_title">Activer yt-dlp</string>
     <string name="ytdlp_settings_enabled_summary">Utiliser le moteur yt-dlp intégré pour les téléchargements et contourner les blocages d\'extraction YouTube</string>

@@ -134,6 +134,27 @@ the `html5_generate_content_po_token` experiment (GVS token bound to video ID in
 data), `mweb.gvs` may be rejected and the queue will rotate to non-PoToken clients. Stable
 yt-dlp has no SABR support, which is why PipePipe's MWEB/SABR default is not copied as-is.
 
+## Reliability and corruption handling
+
+- **Post-download validation** (`MediaFileValidator`): before indexing, the downloaded file is
+  opened with Android's `MediaExtractor` and must expose at least one audio/video track. A
+  truncated/corrupted file is deleted (with its sidecar and partial files) and the task fails with
+  a retryable error, so the controlled queue retries a fresh download with backoff; after
+  `maxRetries` the task is marked `FAILED`.
+- **Playback repair** (`OfflinePlayerActivity`): on ExoPlayer error, a dialog offers to delete
+  the file or delete and redownload it (`YtDlpDownloads.redownload`) with the stored URL/format
+  and `playWhenReady = true`.
+- **Index resilience** (`JsonFileHelper`): queue and library stores write atomically and keep a
+  `.bak` mirror of the last valid state; a corrupted main file is quarantined as `.corrupt` and
+  restored from `.bak`.
+- **Per-file sidecars** (`OfflineLibrarySidecars`): each library item is also written next to the
+  media file as `<file>.meta.json`. `OfflineLibraryMaintenance.reconcile()` runs once per service
+  start and at most once per minute when the UI snapshots: it removes entries whose file vanished,
+  restores entries from sidecars (rebuilding a lost index), deletes orphan sidecars and removes
+  stale `.part`/`.ytdl`/`.tmp` files older than 7 days.
+- **Manual retry**: `YtDlpDownloads.retry()` removes partial files matching the video id before
+  requeueing, so yt-dlp never resumes a corrupted `.part`.
+
 ## Settings
 
 | Key | Default | Meaning |
