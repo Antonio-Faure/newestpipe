@@ -1,1 +1,1 @@
-A free lightweight YouTube frontend for Android.
+NewPipe fork with embedded yt-dlp, offline library and anti-ban download queue.

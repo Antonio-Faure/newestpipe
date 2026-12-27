@@ -1,5 +1,11 @@
 # https://developer.android.com/build/shrink-code
 
+## R8 full mode currently miscompiles Compose Material3 1.5 / Foundation 1.12 style SAM
+## lambdas (empty synthetic Style class / devirtualization to Style$Companion), causing a
+## release-only ClassCastException in StyleOuterNode.resolveStyleAndInvalidate when
+## OutlinedTextField is composed. Keep shrinking but disable R8 optimizations.
+-dontoptimize
+
 ## Helps debug release versions
 -dontobfuscate
 
@@ -63,3 +69,14 @@
 -keep class com.yausername.youtubedl_common.** { *; }
 -keep class com.fasterxml.jackson.** { *; }
 -dontwarn com.fasterxml.jackson.**
+
+## Compose Foundation style API (used by Material3 1.5 OutlinedTextField and others).
+## Without these keeps, R8 full mode merges the Style SAM lambdas and devirtualizes
+## Style.applyStyle to Style.Companion, causing a release-only ClassCastException:
+## "OutlinedTextFieldDefaults$$ExternalSyntheticLambda0 cannot be cast to Style$Companion".
+-keep class androidx.compose.foundation.style.** { *; }
+-keep interface androidx.compose.foundation.style.** { *; }
+-keep class * implements androidx.compose.foundation.style.Style { *; }
+-keep class * implements androidx.compose.foundation.style.CustomStyle { *; }
+-keep class androidx.compose.material3.OutlinedTextFieldDefaults** { *; }
+-keep class androidx.compose.material3.OutlinedTextField** { *; }
