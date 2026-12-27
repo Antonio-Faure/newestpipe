@@ -1,0 +1,191 @@
+/*
+ * SPDX-FileCopyrightText: 2026 NewestPipe contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package org.schabi.newpipe.ytdlp
+
+import java.io.File
+import java.nio.file.Files
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class StoresTest {
+    private fun tempDir(): File = Files.createTempDirectory("newestpipe-test").toFile().also {
+        it.deleteOnExit()
+    }
+
+    private fun item(
+        id: String,
+        title: String = "Title $id",
+        uploader: String = "Uploader",
+        size: Long = 100L,
+        addedAt: Long = 1_000L,
+        audio: Boolean = false,
+    ) = OfflineMediaItem(
+        id = id,
+        url = "https://www.youtube.com/watch?v=$id",
+        videoId = id,
+        title = title,
+        uploader = uploader,
+        filePath = "/tmp/$id.mp4",
+        sizeBytes = size,
+        isAudio = audio,
+        addedAtMillis = addedAt,
+    )
+
+    @Test
+    fun `queue store round-trips and survives corrupted files`() {
+        val file = File(tempDir(), "queue.json")
+        val store = QueueStore(file)
+        assertEquals(QueueState(), store.load())
+
+        val state = QueueState()
+            .enqueue(DownloadTask(id = "a", url = "https://youtu.be/a", createdAtMillis = 10L))
+            .copy(consecutiveBlocks = 2, nextAllowedAtMillis = 99L)
+        store.save(state)
+        val loaded = store.load()
+        assertEquals(1, loaded.tasks.size)
+        assertEquals("https://youtu.be/a", loaded.tasks[0].url)
+        assertEquals(2, loaded.consecutiveBlocks)
+        assertEquals(99L, loaded.nextAllowedAtMillis)
+
+        file.writeText("{not json")
+        assertEquals(QueueState(), store.load())
+        assertTrue(File(file.parentFile, "queue.json.corrupt").exists())
+    }
+
+    @Test
+    fun `library store adds deduplicates and removes items`() {
+        val file = File(tempDir(), "index.json")
+        val store = OfflineLibraryStore(file)
+        store.addItem(item("a", title = "First"))
+        store.addItem(item("b", title = "Second"))
+        store.addItem(item("a", title = "First updated"))
+        val state = store.load()
+        assertEquals(2, state.items.size)
+        assertEquals("First updated", state.items.first { it.id == "a" }.title)
+        assertNotNull(store.findByUrl("https://www.youtube.com/watch?v=b"))
+        assertNotNull(store.findByVideoId("b"))
+
+        store.removeItem("a")
+        assertNull(store.findByUrl("https://www.youtube.com/watch?v=a"))
+        assertEquals(1, store.load().items.size)
+    }
+
+    @Test
+    fun `pruneMissing removes entries whose file disappeared`() {
+        val dir = tempDir()
+        val existing = File(dir, "present.mp4").apply { writeText("x") }
+        val store = OfflineLibraryStore(File(dir, "index.json"))
+        store.addItem(item("a").copy(filePath = existing.absolutePath, videoId = "a"))
+        store.addItem(item("b").copy(filePath = File(dir, "gone.mp4").absolutePath, videoId = "b"))
+        val pruned = store.pruneMissing()
+        assertEquals(listOf("a"), pruned.items.map { it.id })
+        assertEquals(1, store.load().items.size)
+    }
+
+    @Test
+    fun `query filters by type and search and sorts`() {
+        val items = listOf(
+            item("a", title = "Zebra music", uploader = "Chan A", size = 10L, addedAt = 100L, audio = true),
+            item("b", title = "Alpha clip", uploader = "Chan B", size = 30L, addedAt = 300L),
+            item("c", title = "Beta clip", uploader = "Chan A", size = 20L, addedAt = 200L),
+        )
+
+        assertEquals(listOf("b", "c", "a"), OfflineLibraryQuery.query(items).map { it.id })
+        assertEquals(listOf("b", "c"), OfflineLibraryQuery.query(items, filter = OfflineFilter.VIDEO).map { it.id })
+        assertEquals(listOf("a"), OfflineLibraryQuery.query(items, filter = OfflineFilter.AUDIO).map { it.id })
+        assertEquals(listOf("b", "c"), OfflineLibraryQuery.query(items, search = "clip", sort = OfflineSort.TITLE).map { it.id })
+        assertEquals(listOf("a"), OfflineLibraryQuery.query(items, search = "chan a", filter = OfflineFilter.AUDIO).map { it.id })
+        assertEquals(listOf("b", "c", "a"), OfflineLibraryQuery.query(items, sort = OfflineSort.SIZE).map { it.id })
+        assertEquals(60L, OfflineLibraryQuery.totalBytes(items))
+    }
+
+    @Test
+    fun `mime types are derived from the extension and media kind`() {
+        assertEquals("video/mp4", MimeTypes.forPath("/x/video.mp4", audioOnly = false))
+        assertEquals("audio/mp4", MimeTypes.forPath("/x/audio.m4a", audioOnly = true))
+        assertEquals("audio/webm", MimeTypes.forPath("/x/audio.webm", audioOnly = true))
+        assertEquals("video/webm", MimeTypes.forPath("/x/video.webm", audioOnly = false))
+        assertEquals("audio/mpeg", MimeTypes.forPath("/x/song.mp3", audioOnly = true))
+        assertEquals("video/*", MimeTypes.forPath("/x/file.unknownext", audioOnly = false))
+    }
+
+    @Test
+    fun `output parser reads metadata and file path lines`() {
+        val metadata = YtDlpOutputParser.parseMetadataLine(
+            "${YtDlpOutputParser.META_PREFIX}abc123\tMy title\tChannel name\t125.4\thttps://i.ytimg.com/x.jpg",
+        )
+        assertNotNull(metadata)
+        assertEquals("abc123", metadata?.videoId)
+        assertEquals("My title", metadata?.title)
+        assertEquals("Channel name", metadata?.uploader)
+        assertEquals(125L, metadata?.durationSeconds)
+        assertEquals("https://i.ytimg.com/x.jpg", metadata?.thumbnailUrl)
+
+        val missing = YtDlpOutputParser.parseMetadataLine(
+            "${YtDlpOutputParser.META_PREFIX}dQw4w9WgXcQ\tTitle\tNA\tNA\tNA",
+        )
+        assertNull(missing?.uploader)
+        assertEquals(0L, missing?.durationSeconds)
+        assertNull(missing?.thumbnailUrl)
+
+        assertNull(YtDlpOutputParser.parseMetadataLine("[download]  12.3% of 1.00MiB at 1.00MiB/s ETA 00:01"))
+        assertEquals(
+            "/storage/emulated/0/video.mp4",
+            YtDlpOutputParser.parseFilePathLine("${YtDlpOutputParser.FILE_PREFIX}/storage/emulated/0/video.mp4"),
+        )
+        assertNull(YtDlpOutputParser.parseFilePathLine("random line"))
+        assertFalse(YtDlpOutputParser.META_TEMPLATE.startsWith("after_move"))
+    }
+}
+
+class ErrorClassifierTest {
+    @Test
+    fun `classifies bot checks and rate limits`() {
+        assertEquals(
+            YtDlpErrorKind.BOT_CHECK,
+            YtDlpErrorClassifier.classify("ERROR: [youtube] abc: Sign in to confirm you're not a bot."),
+        )
+        assertEquals(
+            YtDlpErrorKind.BOT_CHECK,
+            YtDlpErrorClassifier.classify("ERROR: unable to download video data: HTTP Error 403: Forbidden (googlevideo.com)"),
+        )
+        assertEquals(
+            YtDlpErrorKind.RATE_LIMITED,
+            YtDlpErrorClassifier.classify("ERROR: HTTP Error 429: Too Many Requests"),
+        )
+        assertTrue(YtDlpErrorClassifier.isBotProtection(YtDlpErrorKind.BOT_CHECK))
+        assertTrue(YtDlpErrorClassifier.isBotProtection(YtDlpErrorKind.RATE_LIMITED))
+    }
+
+    @Test
+    fun `classifies network errors and permanent errors`() {
+        assertEquals(YtDlpErrorKind.NETWORK, YtDlpErrorClassifier.classify("ERROR: Read timed out"))
+        assertEquals(
+            YtDlpErrorKind.NETWORK,
+            YtDlpErrorClassifier.classify("ERROR: Unable to download webpage: connection refused"),
+        )
+        assertEquals(YtDlpErrorKind.UNSUPPORTED, YtDlpErrorClassifier.classify("ERROR: Unsupported URL"))
+        assertEquals(YtDlpErrorKind.LOGIN_REQUIRED, YtDlpErrorClassifier.classify("ERROR: This video is private"))
+        assertEquals(YtDlpErrorKind.STORAGE, YtDlpErrorClassifier.classify("OSError: [Errno 28] No space left on device"))
+        assertEquals(YtDlpErrorKind.UNKNOWN, YtDlpErrorClassifier.classify(null))
+        assertTrue(YtDlpErrorClassifier.isRetryable(YtDlpErrorKind.NETWORK))
+        assertFalse(YtDlpErrorClassifier.isRetryable(YtDlpErrorKind.LOGIN_REQUIRED))
+        assertFalse(YtDlpErrorClassifier.isRetryable(YtDlpErrorKind.STORAGE))
+    }
+
+    @Test
+    fun `format selectors avoid ffmpeg merging`() {
+        assertTrue(YtDlpFormat.VIDEO_BEST.selector.contains("acodec!=none"))
+        assertTrue(YtDlpFormat.VIDEO_720.selector.contains("height<=720"))
+        assertTrue(YtDlpFormat.AUDIO_BEST.audioOnly)
+        assertEquals(YtDlpFormat.AUDIO_BEST, YtDlpFormat.fromKey("audio_best"))
+        assertEquals(YtDlpFormat.VIDEO_BEST, YtDlpFormat.fromKey("does_not_exist"))
+    }
+}

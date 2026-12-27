@@ -1,0 +1,139 @@
+/*
+ * SPDX-FileCopyrightText: 2026 NewestPipe contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package org.schabi.newpipe.ytdlp
+
+import android.content.Context
+import java.util.UUID
+
+/**
+ * Public entry point used by the app for everything related to yt-dlp downloads and the offline
+ * library.
+ */
+object YtDlpDownloads {
+    /**
+     * Enqueues [url] in the controlled yt-dlp queue. If the URL is already available offline or
+     * already queued, no duplicate task is created and the existing id is returned.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun enqueue(
+        context: Context,
+        url: String,
+        format: YtDlpFormat = YtDlpFormat.VIDEO_BEST,
+        playWhenReady: Boolean = false,
+    ): EnqueueResult {
+        val trimmedUrl = url.trim()
+        if (trimmedUrl.isEmpty()) {
+            return EnqueueResult(taskId = null, errorMessage = "URL is empty")
+        }
+        val existingItem = YtDlpStorage.findLibraryItemByUrl(context, trimmedUrl)
+        if (existingItem != null) {
+            return EnqueueResult(taskId = null, existingItemId = existingItem.id)
+        }
+
+        val now = System.currentTimeMillis()
+        val newTask = DownloadTask(
+            id = UUID.randomUUID().toString(),
+            url = trimmedUrl,
+            formatKey = format.key,
+            createdAtMillis = now,
+            playWhenReady = playWhenReady,
+        )
+        val updated = YtDlpStorage.mutateQueue(context) { state ->
+            val active = state.tasks.firstOrNull { it.url == trimmedUrl && !it.isTerminal() }
+            if (active != null) {
+                if (playWhenReady && !active.playWhenReady) {
+                    state.withTask(active.id) {
+                        it.copy(playWhenReady = true, updatedAtMillis = now)
+                    }
+                } else {
+                    state
+                }
+            } else {
+                state.enqueue(newTask)
+            }
+        }
+        val task = updated.tasks.firstOrNull { it.url == trimmedUrl && !it.isTerminal() }
+        YtDlpDownloadService.start(context)
+        return EnqueueResult(taskId = task?.id)
+    }
+
+    fun cancel(context: Context, taskId: String) {
+        YtDlpDownloadService.requestCancel(context, taskId)
+    }
+
+    fun retry(context: Context, taskId: String): Boolean {
+        val now = System.currentTimeMillis()
+        val updated = YtDlpStorage.mutateQueue(context) { it.retryTask(taskId, now) }
+        val task = updated.find(taskId)
+        if (task?.status == TaskStatus.QUEUED) {
+            YtDlpDownloadService.start(context)
+            return true
+        }
+        return false
+    }
+
+    /** Removes a finished (failed, cancelled or completed) task from the persisted queue. */
+    fun removeTask(context: Context, taskId: String): Boolean {
+        var removed = false
+        YtDlpStorage.mutateQueue(context) { state ->
+            val task = state.find(taskId)
+            if (task != null && task.isTerminal()) {
+                removed = true
+                state.removeTask(taskId)
+            } else {
+                state
+            }
+        }
+        return removed
+    }
+
+    fun deleteItem(context: Context, itemId: String): Boolean =
+        YtDlpStorage.deleteLibraryItem(context, itemId)
+
+    @JvmStatic
+    fun findItemByUrl(context: Context, url: String): OfflineMediaItem? =
+        YtDlpStorage.findLibraryItemByUrl(context, url.trim())
+
+    @JvmStatic
+    fun findItemById(context: Context, itemId: String): OfflineMediaItem? =
+        YtDlpStorage.readLibrary(context).items.firstOrNull { it.id == itemId }
+
+    fun snapshot(context: Context): YtDlpSnapshot {
+        val library = YtDlpStorage.readLibrary(context).items
+            .sortedByDescending { it.addedAtMillis }
+        val queue = YtDlpStorage.readQueue(context).tasks
+            .filter { it.status != TaskStatus.COMPLETED }
+            .sortedBy { it.createdAtMillis }
+        return YtDlpSnapshot(
+            items = library,
+            tasks = queue,
+            ytDlpVersion = YtDlpEngine.version(context),
+        )
+    }
+
+    fun version(context: Context): String? = YtDlpEngine.version(context)
+
+    fun updateBinary(context: Context, channel: String): UpdateBinaryResult =
+        try {
+            YtDlpEngine.updateBinary(context, channel)
+        } catch (error: Throwable) {
+            UpdateBinaryResult(
+                updated = false,
+                versionName = YtDlpEngine.version(context),
+                errorMessage = error.message ?: error.javaClass.simpleName,
+            )
+        }
+
+    /** Warms up the Python runtime in the background (best effort). */
+    fun preload(context: Context) {
+        if (!YtDlpStorage.isEnabled(context)) return
+        val appContext = context.applicationContext
+        Thread({
+            runCatching { YtDlpEngine.ensureInitialized(appContext) }
+        }, "ytdlp-preload").start()
+    }
+}
