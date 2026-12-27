@@ -12,6 +12,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.net.UnknownHostException;
+
 import org.junit.Test;
 
 public class NetworkErrorRetryPolicyTest {
@@ -39,6 +41,15 @@ public class NetworkErrorRetryPolicyTest {
                 NetworkErrorRetryPolicy.MAX_SILENT_RETRIES + 1));
         assertFalse(NetworkErrorRetryPolicy.shouldNotifyUser(
                 NetworkErrorRetryPolicy.MAX_SILENT_RETRIES + 2));
+    }
+
+    @Test
+    public void testDetectsNestedNetworkExceptions() {
+        final Exception wrapped = new Exception(new Exception(
+                new UnknownHostException("Unable to resolve host \"www.youtube.com\"")));
+        assertTrue(NetworkErrorRetryPolicy.isNetworkRelatedFailure(wrapped));
+        assertFalse(NetworkErrorRetryPolicy.isNetworkRelatedFailure(
+                new IllegalStateException("not a network error")));
     }
 
     @Test

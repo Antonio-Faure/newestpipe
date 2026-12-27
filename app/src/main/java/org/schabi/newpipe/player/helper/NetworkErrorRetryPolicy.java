@@ -8,6 +8,12 @@ package org.schabi.newpipe.player.helper;
 import static com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED;
 import static com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT;
 
+import java.net.ConnectException;
+import java.net.NoRouteToHostException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+import java.net.UnknownServiceException;
+
 /**
  * Retry/backoff policy for transient network errors while playing a stream.
  *
@@ -42,6 +48,29 @@ public final class NetworkErrorRetryPolicy {
     public static boolean isRetryableNetworkError(final int errorCode) {
         return errorCode == ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
                 || errorCode == ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT;
+    }
+
+    /**
+     * Checks the whole cause chain for DNS/connectivity failures (for example
+     * {@link UnknownHostException} wrapped in a FailedMediaSource exception when the device has no
+     * network or DNS is temporarily unavailable).
+     *
+     * @param error the exception to inspect
+     * @return whether the failure comes from host resolution or a network connection problem
+     */
+    public static boolean isNetworkRelatedFailure(final Throwable error) {
+        Throwable cause = error;
+        while (cause != null) {
+            if (cause instanceof UnknownHostException
+                    || cause instanceof ConnectException
+                    || cause instanceof NoRouteToHostException
+                    || cause instanceof SocketTimeoutException
+                    || cause instanceof UnknownServiceException) {
+                return true;
+            }
+            cause = cause.getCause();
+        }
+        return false;
     }
 
     /**

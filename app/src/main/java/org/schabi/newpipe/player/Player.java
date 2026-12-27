@@ -30,6 +30,7 @@ import static com.google.android.exoplayer2.Player.REPEAT_MODE_ONE;
 import static com.google.android.exoplayer2.Player.RepeatMode;
 import static org.schabi.newpipe.extractor.ServiceList.YouTube;
 import static org.schabi.newpipe.extractor.utils.Utils.isNullOrEmpty;
+import static org.schabi.newpipe.player.helper.NetworkErrorRetryPolicy.isNetworkRelatedFailure;
 import static org.schabi.newpipe.player.helper.NetworkErrorRetryPolicy.retryDelayMillis;
 import static org.schabi.newpipe.player.helper.NetworkErrorRetryPolicy.shouldNotifyUser;
 import static org.schabi.newpipe.player.helper.NetworkErrorRetryPolicy.shouldRetryForbidden;
@@ -1638,11 +1639,22 @@ public final class Player implements PlaybackListener, Listener {
                 }
                 break;
             case ERROR_CODE_TIMEOUT:
-            case ERROR_CODE_IO_UNSPECIFIED:
             case ERROR_CODE_UNSPECIFIED:
                 // Reload playback on unexpected errors:
                 setRecovery();
                 reloadPlayQueueManager();
+                break;
+            case ERROR_CODE_IO_UNSPECIFIED:
+                if (isNetworkRelatedFailure(error)) {
+                    // DNS or connectivity dropped while extracting the stream: retry silently
+                    // with backoff until the network is back instead of alerting immediately.
+                    handleNetworkError();
+                    isCatchableException = true;
+                    notifyError = shouldNotifyUser(consecutiveNetworkErrors);
+                } else {
+                    setRecovery();
+                    reloadPlayQueueManager();
+                }
                 break;
             case ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
             case ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT:
