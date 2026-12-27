@@ -730,7 +730,7 @@ public final class VideoDetailFragment
                 activity.getApplicationContext(), downloadUrl);
         switch (status.getState()) {
             case DOWNLOADED:
-                setDetailDownloadState(R.drawable.ic_download_check_circle,
+                setDetailDownloadState(R.drawable.ic_delete,
                         R.color.download_status_downloaded,
                         R.string.ytdlp_action_delete,
                         getString(R.string.ytdlp_status_downloaded) + " — "
@@ -741,7 +741,7 @@ public final class VideoDetailFragment
                 setDetailDownloadLoading(status);
                 break;
             case FAILED:
-                setDetailDownloadState(R.drawable.ic_download_check_circle,
+                setDetailDownloadState(R.drawable.ic_file_download,
                         R.color.download_status_not_downloaded,
                         R.string.ytdlp_action_retry,
                         getString(R.string.ytdlp_status_failed) + " — "
@@ -749,7 +749,7 @@ public final class VideoDetailFragment
                 break;
             case NOT_DOWNLOADED:
             default:
-                setDetailDownloadState(R.drawable.ic_download_check_circle,
+                setDetailDownloadState(R.drawable.ic_file_download,
                         R.color.download_status_not_downloaded,
                         R.string.download,
                         getString(R.string.ytdlp_status_not_downloaded) + " — "

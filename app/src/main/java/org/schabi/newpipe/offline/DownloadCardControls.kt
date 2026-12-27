@@ -17,7 +17,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import org.schabi.newpipe.R
 import org.schabi.newpipe.extractor.Image
-import org.schabi.newpipe.util.ThemeHelper
 import org.schabi.newpipe.ytdlp.DownloadUiState
 import org.schabi.newpipe.ytdlp.YtDlpDownloads
 import org.schabi.newpipe.ytdlp.YtDlpExtras
@@ -25,8 +24,11 @@ import org.schabi.newpipe.ytdlp.YtDlpFormat
 import org.schabi.newpipe.ytdlp.YtDlpStorage
 
 /**
- * Binds the download status check and action button shown on the right side of video cards
- * (feed, channel, search and playlists).
+ * Binds the single download button shown on the right side of video cards
+ * (feed, channel, search and playlists):
+ * - not downloaded: red download icon (click to download, retry if failed)
+ * - queued/downloading: spinner (click to cancel)
+ * - downloaded: green trash icon (click to delete, long-press to play offline)
  */
 object DownloadCardControls {
     /** Picks the highest-resolution thumbnail URL from an extractor image list. */
@@ -44,7 +46,6 @@ object DownloadCardControls {
     fun bind(
         context: Context,
         controls: View,
-        icon: ImageView,
         progress: ProgressBar,
         button: ImageView,
         url: String?,
@@ -65,7 +66,7 @@ object DownloadCardControls {
         button.setOnClickListener {
             handleClick(
                 context,
-                icon,
+                controls,
                 progress,
                 button,
                 url,
@@ -80,64 +81,48 @@ object DownloadCardControls {
             handleLongClick(context, url)
             true
         }
-        render(context, icon, progress, button, url)
+        render(context, controls, progress, button, url)
     }
 
     private fun render(
         context: Context,
-        icon: ImageView,
+        controls: View,
         progress: ProgressBar,
         button: ImageView,
         url: String
     ) {
         val status = YtDlpDownloads.downloadStatus(context.applicationContext, url)
-        val actionTint = ThemeHelper.resolveColorFromAttr(
-            context,
-            android.R.attr.textColorPrimary
-        )
-        button.imageTintList = ColorStateList.valueOf(actionTint)
-        icon.visibility = View.VISIBLE
+        val green = ContextCompat.getColor(context, R.color.download_status_downloaded)
+        val red = ContextCompat.getColor(context, R.color.download_status_not_downloaded)
+        controls.visibility = View.VISIBLE
         progress.visibility = View.GONE
         when (status.state) {
             DownloadUiState.DOWNLOADED -> {
-                icon.setImageResource(R.drawable.ic_download_check_circle)
-                icon.imageTintList = ColorStateList.valueOf(
-                    ContextCompat.getColor(context, R.color.download_status_downloaded)
-                )
-                icon.contentDescription = context.getString(R.string.ytdlp_status_downloaded)
                 button.setImageResource(R.drawable.ic_delete)
+                button.imageTintList = ColorStateList.valueOf(green)
                 button.contentDescription = context.getString(R.string.ytdlp_action_delete)
             }
 
             DownloadUiState.QUEUED, DownloadUiState.DOWNLOADING -> {
-                icon.visibility = View.GONE
+                button.setImageDrawable(null)
+                button.contentDescription = context.getString(R.string.ytdlp_action_cancel)
                 progress.visibility = View.VISIBLE
-                icon.contentDescription = if (status.state == DownloadUiState.QUEUED) {
+                progress.contentDescription = if (status.state == DownloadUiState.QUEUED) {
                     context.getString(R.string.ytdlp_status_queued)
                 } else {
                     context.getString(R.string.ytdlp_status_downloading, status.progress)
                 }
-                button.setImageResource(R.drawable.ic_close)
-                button.contentDescription = context.getString(R.string.ytdlp_action_cancel)
             }
 
             DownloadUiState.FAILED -> {
-                icon.setImageResource(R.drawable.ic_download_check_circle)
-                icon.imageTintList = ColorStateList.valueOf(
-                    ContextCompat.getColor(context, R.color.download_status_not_downloaded)
-                )
-                icon.contentDescription = context.getString(R.string.ytdlp_status_failed)
-                button.setImageResource(R.drawable.ic_refresh)
+                button.setImageResource(R.drawable.ic_file_download)
+                button.imageTintList = ColorStateList.valueOf(red)
                 button.contentDescription = context.getString(R.string.ytdlp_action_retry)
             }
 
             DownloadUiState.NOT_DOWNLOADED -> {
-                icon.setImageResource(R.drawable.ic_download_check_circle)
-                icon.imageTintList = ColorStateList.valueOf(
-                    ContextCompat.getColor(context, R.color.download_status_not_downloaded)
-                )
-                icon.contentDescription = context.getString(R.string.ytdlp_status_not_downloaded)
                 button.setImageResource(R.drawable.ic_file_download)
+                button.imageTintList = ColorStateList.valueOf(red)
                 button.contentDescription = context.getString(R.string.download)
             }
         }
@@ -146,7 +131,7 @@ object DownloadCardControls {
     @Suppress("LongParameterList")
     private fun handleClick(
         context: Context,
-        icon: ImageView,
+        controls: View,
         progress: ProgressBar,
         button: ImageView,
         url: String,
@@ -161,7 +146,7 @@ object DownloadCardControls {
         when (status.state) {
             DownloadUiState.DOWNLOADED -> confirmDelete(
                 context,
-                icon,
+                controls,
                 progress,
                 button,
                 url,
@@ -174,7 +159,7 @@ object DownloadCardControls {
                     Toast.makeText(context, R.string.ytdlp_download_cancelled, Toast.LENGTH_SHORT)
                         .show()
                 }
-                refresh(context, icon, progress, button, url)
+                refresh(context, controls, progress, button, url)
             }
 
             DownloadUiState.FAILED -> {
@@ -187,7 +172,7 @@ object DownloadCardControls {
                         ).show()
                     }
                 }
-                refresh(context, icon, progress, button, url)
+                refresh(context, controls, progress, button, url)
             }
 
             DownloadUiState.NOT_DOWNLOADED -> {
@@ -219,14 +204,14 @@ object DownloadCardControls {
                         Toast.LENGTH_LONG
                     ).show()
                 }
-                refresh(context, icon, progress, button, url)
+                refresh(context, controls, progress, button, url)
             }
         }
     }
 
     private fun confirmDelete(
         context: Context,
-        icon: ImageView,
+        controls: View,
         progress: ProgressBar,
         button: ImageView,
         url: String,
@@ -240,7 +225,7 @@ object DownloadCardControls {
                 Toast.makeText(context, R.string.ytdlp_deleted, Toast.LENGTH_SHORT).show()
                 notifyQueueChanged(appContext)
             }
-            refresh(context, icon, progress, button, url)
+            refresh(context, controls, progress, button, url)
             return
         }
         val status = YtDlpDownloads.downloadStatus(appContext, url)
@@ -254,7 +239,7 @@ object DownloadCardControls {
                 YtDlpDownloads.deleteItem(appContext, itemId)
                 Toast.makeText(context, R.string.ytdlp_deleted, Toast.LENGTH_SHORT).show()
                 notifyQueueChanged(appContext)
-                refresh(context, icon, progress, button, url)
+                refresh(context, controls, progress, button, url)
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -269,13 +254,13 @@ object DownloadCardControls {
 
     private fun refresh(
         context: Context,
-        icon: ImageView,
+        controls: View,
         progress: ProgressBar,
         button: ImageView,
         url: String
     ) {
         notifyQueueChanged(context.applicationContext)
-        render(context, icon, progress, button, url)
+        render(context, controls, progress, button, url)
     }
 
     private fun notifyQueueChanged(context: Context) {

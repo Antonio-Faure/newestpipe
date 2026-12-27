@@ -91,46 +91,21 @@
         app:layout_constraintStart_toStartOf="@+id/itemThumbnailView"
         app:layout_constraintTop_toBottomOf="@+id/itemThumbnailView" />
 
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/itemDownloadControls"
         android:layout_width="44dp"
-        android:layout_height="0dp"
-        android:gravity="center"
-        android:orientation="vertical"
+        android:layout_height="44dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/itemThumbnailView"
         tools:visibility="visible">
 
-        <FrameLayout
-            android:layout_width="28dp"
-            android:layout_height="28dp">
-
-            <ImageView
-                android:id="@+id/itemDownloadStatusIcon"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="center"
-                android:contentDescription="@string/ytdlp_status_not_downloaded"
-                android:src="@drawable/ic_download_check_circle"
-                app:tint="@color/download_status_not_downloaded" />
-
-            <ProgressBar
-                android:id="@+id/itemDownloadProgress"
-                style="?android:attr/progressBarStyleSmall"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:indeterminate="true"
-                android:indeterminateTint="@color/download_status_loading"
-                android:visibility="gone" />
-        </FrameLayout>
-
         <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/itemDownloadActionButton"
             android:layout_width="40dp"
             android:layout_height="40dp"
+            android:layout_gravity="center"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="@string/download"
@@ -138,7 +113,17 @@
             android:padding="8dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_file_download"
-            app:tint="?android:attr/textColorPrimary" />
-    </LinearLayout>
+            app:tint="@color/download_status_not_downloaded" />
+
+        <ProgressBar
+            android:id="@+id/itemDownloadProgress"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/download_status_loading"
+            android:visibility="gone" />
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
