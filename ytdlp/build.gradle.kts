@@ -41,6 +41,7 @@ dependencies {
     implementation(libs.androidx.preference)
     implementation(libs.youtubedl.android.library)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.squareup.okhttp)
 
     testImplementation(libs.junit)
 }
