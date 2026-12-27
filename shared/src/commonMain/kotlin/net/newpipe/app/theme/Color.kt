@@ -8,8 +8,8 @@ package net.newpipe.app.theme
 
 import androidx.compose.ui.graphics.Color
 
-// NewestPipe brand: cyan -> indigo -> violet gradient with an amber download badge.
-val logoBackground = Color(0xFF312E81)
+// NewestPipe brand: classic play mark on the fork blue background.
+val logoBackground = Color(0xFF0E7490)
 
 val primaryLight = Color(0xFF0E7490)
 val onPrimaryLight = Color(0xFFFFFFFF)
