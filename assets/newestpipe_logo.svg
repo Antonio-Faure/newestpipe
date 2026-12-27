@@ -1,14 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NewestPipe logo">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#06B6D4"/>
-      <stop offset="0.5" stop-color="#3B82F6"/>
-      <stop offset="1" stop-color="#7C3AED"/>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E7490"/>
+      <stop offset="0.45" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#6D28D9"/>
     </linearGradient>
+    <radialGradient id="cyanGlow" cx="0.12" cy="0.05" r="0.85">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violetGlow" cx="0.95" cy="0.95" r="0.85">
+      <stop offset="0" stop-color="#8B5CF6" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FDE047"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <clipPath id="squircle">
+      <rect width="512" height="512" rx="116"/>
+    </clipPath>
+    <mask id="cutout">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="334" cy="320" r="86" fill="#000"/>
+    </mask>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <path d="M158 166 L158 346 L316.4 256 Z" fill="#ffffff" stroke="#ffffff" stroke-width="44" stroke-linejoin="round"/>
-  <circle cx="307" cy="321" r="74" fill="#0B1220"/>
-  <circle cx="307" cy="321" r="60" fill="#FBBF24"/>
-  <path d="M296 288 h22 v34 h26 l-37 46 l-37 -46 h26 z" fill="#0B1220"/>
+  <g clip-path="url(#squircle)">
+    <rect width="512" height="512" fill="url(#base)"/>
+    <rect width="512" height="512" fill="url(#cyanGlow)"/>
+    <rect width="512" height="512" fill="url(#violetGlow)"/>
+  </g>
+  <g mask="url(#cutout)">
+    <path d="M223.76 130.9 L223.76 289.3 L363.2 210 Z" fill="#ffffff" fill-opacity="0.47"
+          stroke="#ffffff" stroke-opacity="0.47" stroke-width="38.7" stroke-linejoin="round"/>
+    <path d="M158 166 L158 346 L316.4 256 Z" fill="#ffffff" stroke="#ffffff"
+          stroke-width="44" stroke-linejoin="round"/>
+  </g>
+  <path d="M323 292 H345 V324 H371 L334 374 L297 324 H323 Z" fill="url(#amber)"/>
 </svg>
