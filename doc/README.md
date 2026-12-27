@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/Antonio-Faure/newestpipe/actions/workflows/ci.yml"><img src="https://github.com/Antonio-Faure/newestpipe/actions/workflows/ci.yml/badge.svg?branch=dev&event=push" alt="CI"></a>
-  <a href="https://github.com/Antonio-Faure/newestpipe/releases"><img src="https://img.shields.io/badge/release-v0.1.2--newestpipe.1-0E7490" alt="Dernière release"></a>
+  <a href="https://github.com/Antonio-Faure/newestpipe/releases"><img src="https://img.shields.io/badge/release-v0.1.4--newestpipe.1-0E7490" alt="Dernière release"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-4338CA.svg" alt="Licence GPLv3"></a>
   <img src="https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-3B82F6.svg" alt="Android 7.0+">
   <img src="https://img.shields.io/badge/fork%20de-TeamNewPipe%2FNewPipe-FBBF24.svg" alt="Fork de NewPipe">
@@ -41,16 +41,22 @@ amont. NewestPipe garde l'application NewPipe comme base tout en ajoutant :
 
 ## Identité visuelle
 
-NewestPipe se distingue de NewPipe (rectangle rouge et triangle blanc) par :
+NewestPipe se distingue de NewPipe (rectangle rouge et triangle blanc) par une identité « aurora » :
 
-- un **dégradé cyan → bleu → violet** (`#06B6D4` → `#3B82F6` → `#7C3AED`) sur fond sombre `#0B1220` ;
-- un **badge ambré avec flèche de téléchargement** (`#FBBF24`) pour le côté « télécharger d'abord » ;
+- un **dégradé aurora cyan → bleu → violet** (`#0E7490` → `#2563EB` → `#6D28D9`) avec halos cyan/violet,
+  éclat supérieur et liseré lumineux ;
+- un **symbole à double couche de lecture** (deux triangles play empilés, la couche arrière translucide
+  évoquant le fork) dont le coin inférieur droit est **découpé en cercle** pour laisser apparaître la
+  flèche de téléchargement **ambre dégradée** (`#FDE047` → `#F59E0B`) ;
+- un **wordmark bicolore** « Newest**Pipe** » (blanc + ambre) sur la bannière Android TV et le README ;
 - une icône adaptative Android (fond dégradé, foreground avec zone de sécurité, icône monochrome pour les
   notifications), un splash screen assorti et une bannière Android TV « yt-dlp · offline library » ;
 - des couleurs d'application **teal/indigo** pour le thème NewPipe par défaut (barres d'outils, accents des
   réglages, thème Compose Material 3) à la place du rouge NewPipe.
 
 Sources : `assets/newestpipe_logo.svg`, `assets/newestpipe_icon.png`, `assets/newestpipe_tv_banner.png`.
+Les PNG (icônes, foreground adaptatif, marque monochrome, bannière TV, icône fastlane) sont générés de façon
+reproductible par [`scripts/generate_branding.py`](scripts/generate_branding.py) (Pillow + numpy).
 
 ## Nouveautés par rapport à NewPipe
 
@@ -79,7 +85,7 @@ Accès rapide : entrée **yt-dlp** dans le menu latéral (juste après *Biblioth
 
 ## Installation
 
-1. Télécharge l'APK de la dernière release : [`v0.1.2-newestpipe.1`](https://github.com/Antonio-Faure/newestpipe/releases/tag/v0.1.2-newestpipe.1)
+1. Télécharge l'APK de la dernière release : [`v0.1.4-newestpipe.1`](https://github.com/Antonio-Faure/newestpipe/releases/tag/v0.1.4-newestpipe.1)
    (`NewestPipe-0.29.3-release.apk`, SHA-256 et empreinte du certificat joints).
 2. Vérifie la signature (certificat de release, SHA-256) :
    ```
