@@ -1,1 +1,9 @@
-NewPipe does not use any Google framework libraries, or the YouTube API. It only parses the website in order to gain the information it needs. Therefore this app can be used on devices without Google Services installed. Also, you don't need a YouTube account to use NewPipe, and it's FLOSS.
+NewestPipe is an independent, unofficial fork of NewPipe focused on reliable YouTube downloads.
+
+It embeds yt-dlp (auto-updated with SHA-256 verification), a controlled single-worker download queue with exponential anti-ban backoff, stealth client profiles with WebView BotGuard PoTokens and cookie reuse, a clean offline library with an in-app ExoPlayer player, and an optional "download before watching" mode.
+
+Every download is validated after completion and can be repaired with one tap if a file becomes corrupted. Releases are signed with a dedicated key and published on GitHub.
+
+NewestPipe is not affiliated with or endorsed by NewPipe e.V. "NewPipe" is a trademark of its respective owner. NewestPipe uses its own package name (dev.newestpipe), icon and colors, and can be installed alongside upstream NewPipe.
+
+The app contains no ads, no trackers and no proprietary Google libraries.

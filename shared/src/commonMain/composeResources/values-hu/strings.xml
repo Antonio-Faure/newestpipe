@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">Vissza</string>
-    <string name="title_activity_about">A NewPipe névjegye</string>
+    <string name="title_activity_about">A NewestPipe névjegye</string>
     <string name="title_licenses">Harmadik féltől származó licencek</string>
     <string name="license">Szerző: %1$s · Licenc: %2$s</string>
     <string name="tab_about">Névjegy és GYIK</string>
@@ -11,15 +11,15 @@
     <string name="contribution_encouragement">Legyen szó fordításról, dizájnmódosításokról, kódtisztításról vagy komolyabb fejlesztésekről, minden segítséget szívesen fogadunk. Minél többen járulnak hozzá, annál jobb lesz a projekt!</string>
     <string name="view_on_github">Megtekintés a GitHubon</string>
     <string name="donation_title">Adakozás</string>
-    <string name="donation_encouragement">A NewPipe-ot önkéntesek fejlesztik a szabadidejükben, hogy a lehető legjobb felhasználói élményt nyújtsák. Támogatásával hozzájárulhat ahhoz, hogy a fejlesztők egy csésze kávé mellett még jobbá tehessék a NewPipe-ot.</string>
+    <string name="donation_encouragement">A NewestPipe-ot önkéntesek fejlesztik a szabadidejükben, hogy a lehető legjobb felhasználói élményt nyújtsák. Támogatásával hozzájárulhat ahhoz, hogy a fejlesztők egy csésze kávé mellett még jobbá tehessék a NewestPipe-ot.</string>
     <string name="give_back">Támogatás</string>
     <string name="website_title">Weboldal</string>
-    <string name="website_encouragement">Látogassa meg a NewPipe weboldalát további információkért és hírekért.</string>
-    <string name="privacy_policy_title">A NewPipe adatvédelmi irányelvei</string>
-    <string name="privacy_policy_encouragement">A NewPipe projekt kiemelten fontosnak tartja az Ön adatainak védelmét. Ezért az alkalmazás az Ön hozzájárulása nélkül semmilyen adatot nem gyűjt.\nA NewPipe adatvédelmi irányelvei részletesen ismertetik, hogy összeomlási jelentés küldésekor milyen adatok kerülnek továbbításra és tárolásra.</string>
+    <string name="website_encouragement">Látogassa meg a NewestPipe weboldalát további információkért és hírekért.</string>
+    <string name="privacy_policy_title">A NewestPipe adatvédelmi irányelvei</string>
+    <string name="privacy_policy_encouragement">A NewestPipe projekt kiemelten fontosnak tartja az Ön adatainak védelmét. Ezért az alkalmazás az Ön hozzájárulása nélkül semmilyen adatot nem gyűjt.\nA NewestPipe adatvédelmi irányelvei részletesen ismertetik, hogy összeomlási jelentés küldésekor milyen adatok kerülnek továbbításra és tárolásra.</string>
     <string name="read_privacy_policy">Adatvédelmi irányelvek megtekintése</string>
-    <string name="app_license_title">A NewPipe licence</string>
-    <string name="app_license">A NewPipe copyleft, szabad szoftver: Ön szabadon használhatja, tanulmányozhatja, megoszthatja és továbbfejlesztheti. Különösen jogosult arra, hogy a Free Software Foundation által közzétett GNU General Public License feltételei szerint terjessze és/vagy módosítsa, akár a licenc 3-as verziója, akár – saját belátása szerint – bármely későbbi verziója alapján.</string>
+    <string name="app_license_title">A NewestPipe licence</string>
+    <string name="app_license">A NewestPipe copyleft, szabad szoftver: Ön szabadon használhatja, tanulmányozhatja, megoszthatja és továbbfejlesztheti. Különösen jogosult arra, hogy a Free Software Foundation által közzétett GNU General Public License feltételei szerint terjessze és/vagy módosítsa, akár a licenc 3-as verziója, akár – saját belátása szerint – bármely későbbi verziója alapján.</string>
     <string name="read_full_license">Licenc megtekintése</string>
     <string name="faq_title">Gyakran ismételt kérdések</string>
     <string name="faq_description">Ha problémái adódnak az alkalmazás használata során, érdemes áttekintenie a gyakori kérdésekre adott válaszokat!</string>
@@ -217,7 +217,7 @@
     <string name="delete_search_history_alert">Törli a teljes keresési előzményt?</string>
     <string name="search_history_deleted">Keresési előzmények törölve</string>
     <string name="clear_cookie_title">reCAPTCHA-sütik törlése</string>
-    <string name="clear_cookie_summary">A reCAPTCHA megoldásakor a NewPipe által tárolt sütik törlése</string>
+    <string name="clear_cookie_summary">A reCAPTCHA megoldásakor a NewestPipe által tárolt sütik törlése</string>
     <string name="recaptcha_cookies_cleared">reCAPTCHA-sütik törölve</string>
     <string name="app_language_title">Alkalmazás nyelve</string>
     <string name="systems_language">Rendszer alapértelmezett</string>

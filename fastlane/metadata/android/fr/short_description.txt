@@ -1,1 +1,1 @@
-Une interface YouTube libre et légère pour Android.
+Fork de NewPipe avec yt-dlp embarqué, bibliothèque hors ligne et file anti-ban.

@@ -1,1 +1,9 @@
-NewPipe n’utilise aucune bibliothèque logicielle de Google ni l’API de YouTube. Il analyse seulement le site Web afin de récupérer les informations nécessaires. Par conséquent, cette application peut être utilisée sur les appareils sans les services Google. De plus, vous n’avez pas besoin d’un compte YouTube pour utiliser NewPipe, et c’est un logiciel libre.
+NewestPipe est un fork personnel et non officiel de NewPipe, axé sur des téléchargements YouTube fiables.
+
+Il embarque yt-dlp (mis à jour automatiquement avec vérification SHA-256), une file de téléchargement contrôlée à un seul worker avec backoff anti-ban exponentiel, des profils furtifs avec PoTokens WebView BotGuard et réutilisation des cookies, une bibliothèque hors ligne propre avec lecteur ExoPlayer intégré, et un mode « télécharger avant de visionner ».
+
+Chaque téléchargement est validé à l'arrivée et peut être réparé en un tap (supprimer et retélécharger) si un fichier devient corrompu. Les releases sont signées avec une clé dédiée et publiées sur GitHub.
+
+NewestPipe n'est ni affilié à NewPipe e.V. ni approuvé par l'équipe NewPipe. « NewPipe » est une marque déposée soumise à sa politique d'utilisation. NewestPipe utilise son propre identifiant (dev.newestpipe), son logo et ses couleurs, et s'installe à côté de NewPipe officiel.
+
+L'application ne contient ni publicité, ni tracker, ni bibliothèque propriétaire Google.

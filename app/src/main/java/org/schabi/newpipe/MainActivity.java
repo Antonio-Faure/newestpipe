@@ -131,7 +131,6 @@ public class MainActivity extends AppCompatActivity {
     private static final int ITEM_ID_OFFLINE_LIBRARY = -6;
     private static final int ITEM_ID_YTDLP_SETTINGS = -7;
     private static final int ITEM_ID_SETTINGS = 0;
-    private static final int ITEM_ID_DONATION = 1;
     private static final int ITEM_ID_ABOUT = 2;
 
     private static final int ORDER = 0;
@@ -324,10 +323,6 @@ public class MainActivity extends AppCompatActivity {
                 .add(R.id.menu_options_about_group, ITEM_ID_SETTINGS, ORDER, R.string.settings)
                 .setIcon(R.drawable.ic_settings);
         drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_options_about_group, ITEM_ID_DONATION, ORDER,
-                        R.string.donation_title)
-                .setIcon(R.drawable.volunteer_activism_ic);
-        drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_options_about_group, ITEM_ID_ABOUT, ORDER, R.string.tab_about)
                 .setIcon(R.drawable.ic_info_outline);
     }
@@ -408,9 +403,6 @@ public class MainActivity extends AppCompatActivity {
             case ITEM_ID_SETTINGS:
                 NavigationHelper.openSettings(this);
                 break;
-            case ITEM_ID_DONATION:
-                ShareUtils.openUrlInBrowser(this, getString(R.string.donation_url));
-                break;
             case ITEM_ID_ABOUT:
                 NavigationHelper.openAbout(this);
                 break;
@@ -420,7 +412,7 @@ public class MainActivity extends AppCompatActivity {
     private void setupDrawerHeader() {
         drawerHeaderBinding.drawerHeaderActionButton.setOnClickListener(view -> toggleServices());
 
-        // If the current app name is bigger than the default "NewPipe" (7 chars),
+        // If the current app name is bigger than the default "NewPipe" (7 chars) vs fork app name,
         // let the text view grow a little more as well.
         if (getString(R.string.app_name).length() > "NewPipe".length()) {
             final ViewGroup.LayoutParams layoutParams =
@@ -1069,7 +1061,8 @@ public class MainActivity extends AppCompatActivity {
 
         // If we use setNegativeButton, dialog will close after pressing the button,
         // but we want it to close only when positive button is pressed
-        final var blogpostUrl = "https://newpipe.net/blog/pinned/announcement/drop-android-5/";
+        final var blogpostUrl =
+                "https://github.com/Antonio-Faure/newestpipe/blob/dev/docs/troubleshooting.md";
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
                 .setOnClickListener(v -> ShareUtils.openUrlInBrowser(this, blogpostUrl));
     }

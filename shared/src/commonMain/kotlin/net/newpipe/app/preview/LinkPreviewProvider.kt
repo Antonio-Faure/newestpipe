@@ -16,10 +16,10 @@ class LinkPreviewProvider : PreviewParameterProvider<Link> {
     override val values: Sequence<Link>
         get() = sequenceOf(
             Link(
-                title = "About NewPipe e.V.",
-                description = "A non-profit association founded in Germany in 2022, mostly by TeamNewPipe members.",
-                action = "Join the association",
-                url = "https://newpipe-ev.de/join/"
+                title = "NewestPipe on GitHub",
+                description = "NewestPipe — a NewPipe fork with yt-dlp, an offline library and a stealth queue.",
+                action = "View on GitHub",
+                url = "https://github.com/Antonio-Faure/newestpipe"
             )
         )
 }

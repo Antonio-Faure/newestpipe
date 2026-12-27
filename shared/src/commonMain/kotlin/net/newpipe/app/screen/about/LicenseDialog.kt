@@ -91,8 +91,8 @@ fun LicenseDialog(
 private fun LicenseDialogPreview() {
     LicenseDialog(
         license = License(
-            name = "NewPipe",
-            website = "https://newpipe.net/",
+            name = "NewestPipe",
+            website = "https://github.com/Antonio-Faure/newestpipe",
             spdxID = "GPL-3.0-or-later"
         )
     )
