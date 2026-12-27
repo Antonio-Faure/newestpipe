@@ -68,4 +68,34 @@
         <item>3</item>
         <item>5</item>
     </string-array>
+
+    <string-array name="yt_dlp_client_profile_entries">
+        <item>@string/ytdlp_profile_auto</item>
+        <item>@string/ytdlp_profile_stealth</item>
+        <item>@string/ytdlp_profile_mweb</item>
+        <item>@string/ytdlp_profile_web_safari</item>
+        <item>@string/ytdlp_profile_android_vr</item>
+        <item>@string/ytdlp_profile_ios_producer</item>
+        <item>@string/ytdlp_profile_tv</item>
+    </string-array>
+    <string-array name="yt_dlp_client_profile_values">
+        <item>auto</item>
+        <item>stealth</item>
+        <item>mweb</item>
+        <item>web_safari</item>
+        <item>android_vr</item>
+        <item>ios_producer</item>
+        <item>tv</item>
+    </string-array>
+
+    <string-array name="yt_dlp_sleep_entries">
+        <item>@string/ytdlp_settings_seconds_none</item>
+        <item>1 s</item>
+        <item>2 s</item>
+    </string-array>
+    <string-array name="yt_dlp_sleep_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
 </resources>

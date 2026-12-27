@@ -36,6 +36,69 @@
         app:iconSpaceReserved="false"
         app:useSimpleSummaryProvider="true" />
 
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="yt_dlp_auto_update"
+        android:summary="@string/ytdlp_settings_auto_update_summary"
+        android:title="@string/ytdlp_settings_auto_update_title"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceCategory
+        android:title="@string/ytdlp_settings_stealth_title"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:defaultValue="stealth"
+            android:entries="@array/yt_dlp_client_profile_entries"
+            android:entryValues="@array/yt_dlp_client_profile_values"
+            android:key="yt_dlp_client_profile"
+            android:summary="@string/ytdlp_settings_client_profile_summary"
+            android:title="@string/ytdlp_settings_client_profile_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="1"
+            android:entries="@array/yt_dlp_sleep_entries"
+            android:entryValues="@array/yt_dlp_sleep_values"
+            android:key="yt_dlp_sleep_requests_seconds"
+            android:summary="@string/ytdlp_settings_sleep_requests_summary"
+            android:title="@string/ytdlp_settings_sleep_requests_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="yt_dlp_use_cookies"
+            android:summary="@string/ytdlp_settings_use_cookies_summary"
+            android:title="@string/ytdlp_settings_use_cookies_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="yt_dlp_import_cookies"
+            android:title="@string/ytdlp_settings_import_cookies_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="yt_dlp_clear_cookies"
+            android:title="@string/ytdlp_settings_clear_cookies_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="yt_dlp_use_web_potoken"
+            android:summary="@string/ytdlp_settings_use_potoken_summary"
+            android:title="@string/ytdlp_settings_use_potoken_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="yt_dlp_use_cache"
+            android:summary="@string/ytdlp_settings_use_cache_summary"
+            android:title="@string/ytdlp_settings_use_cache_title"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
     <PreferenceCategory
         android:title="@string/ytdlp_settings_pacing_title"
         app:iconSpaceReserved="false">

@@ -5,12 +5,15 @@
 
 package org.schabi.newpipe.settings
 
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import org.schabi.newpipe.R
+import org.schabi.newpipe.ytdlp.YtDlpCookieStore
 import org.schabi.newpipe.ytdlp.YtDlpDownloads
 import org.schabi.newpipe.ytdlp.YtDlpPrefs
 import org.schabi.newpipe.ytdlp.ytDlpUpdateChannel
@@ -20,6 +23,13 @@ import org.schabi.newpipe.ytdlp.ytDlpUpdateChannel
  */
 class YtDlpSettingsFragment : PreferenceFragmentCompat() {
     private var updateInProgress = false
+
+    private val importCookiesLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                importCookies(uri)
+            }
+        }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.yt_dlp_settings, rootKey)
@@ -45,11 +55,59 @@ class YtDlpSettingsFragment : PreferenceFragmentCompat() {
             startBinaryUpdate()
             true
         }
+
+        findPreference<Preference>(PREF_IMPORT_COOKIES)?.setOnPreferenceClickListener {
+            importCookiesLauncher.launch(arrayOf("*/*"))
+            true
+        }
+        findPreference<Preference>(PREF_CLEAR_COOKIES)?.setOnPreferenceClickListener {
+            YtDlpCookieStore.clearCookies(requireContext())
+            updateCookiesSummary()
+            Toast.makeText(requireContext(), R.string.ytdlp_settings_cookies_cleared, Toast.LENGTH_SHORT).show()
+            true
+        }
     }
 
     override fun onResume() {
         super.onResume()
         updateVersionSummary()
+        updateCookiesSummary()
+    }
+
+    private fun importCookies(uri: Uri) {
+        val appContext = requireContext().applicationContext
+        Thread({
+            val content = runCatching {
+                appContext.contentResolver.openInputStream(uri)
+                    ?.bufferedReader()
+                    ?.use { it.readText() }
+            }.getOrNull()
+            val saved = content != null &&
+                content.length <= MAX_COOKIES_FILE_BYTES &&
+                YtDlpCookieStore.saveUserCookies(appContext, content)
+            activity?.runOnUiThread {
+                if (!isAdded) return@runOnUiThread
+                updateCookiesSummary()
+                val message = if (saved) {
+                    R.string.ytdlp_settings_cookies_imported_toast
+                } else {
+                    R.string.ytdlp_settings_cookies_import_failed
+                }
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+            }
+        }, "ytdlp-cookies-import").start()
+    }
+
+    private fun updateCookiesSummary() {
+        if (!isAdded) return
+        val importPreference = findPreference<Preference>(PREF_IMPORT_COOKIES) ?: return
+        val hasUserCookies = YtDlpCookieStore.hasUserCookies(requireContext())
+        importPreference.summary = if (hasUserCookies) {
+            getString(R.string.ytdlp_settings_cookies_imported, COOKIES_FILE_NAME)
+        } else {
+            getString(R.string.ytdlp_settings_no_cookies_imported)
+        }
+        findPreference<Preference>(PREF_CLEAR_COOKIES)?.isEnabled = hasUserCookies
     }
 
     private fun startBinaryUpdate() {
@@ -95,5 +153,9 @@ class YtDlpSettingsFragment : PreferenceFragmentCompat() {
 
     companion object {
         private const val PREF_UPDATE_BINARY = "yt_dlp_update_binary"
+        private const val PREF_IMPORT_COOKIES = "yt_dlp_import_cookies"
+        private const val PREF_CLEAR_COOKIES = "yt_dlp_clear_cookies"
+        private const val COOKIES_FILE_NAME = "cookies.txt"
+        private const val MAX_COOKIES_FILE_BYTES = 2_000_000
     }
 }

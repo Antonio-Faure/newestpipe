@@ -24,12 +24,15 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.SocketException
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.acra.ACRA.init
 import org.acra.ACRA.isACRASenderServiceProcess
 import org.acra.config.CoreConfigurationBuilder
 import org.schabi.newpipe.error.ReCaptchaActivity
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.downloader.Downloader
+import org.schabi.newpipe.extractor.services.youtube.PoTokenResult
 import org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor
 import org.schabi.newpipe.ktx.hasAssignableCause
 import org.schabi.newpipe.settings.NewPipeSettings
@@ -41,6 +44,9 @@ import org.schabi.newpipe.util.image.ImageStrategy
 import org.schabi.newpipe.util.image.PreferredImageQuality
 import org.schabi.newpipe.util.potoken.PoTokenProviderImpl
 import org.schabi.newpipe.ytdlp.YtDlpDownloads
+import org.schabi.newpipe.ytdlp.YtDlpPoToken
+import org.schabi.newpipe.ytdlp.YtDlpPoTokenSource
+import org.schabi.newpipe.ytdlp.YtDlpStealth
 
 /*
  * Copyright (C) Hans-Christoph Steiner 2016 <hans@eds.org>
@@ -126,8 +132,42 @@ open class App :
 
         YoutubeStreamExtractor.setPoTokenProvider(PoTokenProviderImpl)
 
+        // Share NewPipe's WebView BotGuard PoTokens with the yt-dlp engine (best effort).
+        YtDlpStealth.poTokenSource = object : YtDlpPoTokenSource {
+            override fun obtain(videoId: String): YtDlpPoToken? = obtainWebPoToken(videoId)
+
+            override fun invalidate() {
+                PoTokenProviderImpl.invalidateWebClientPoToken()
+            }
+        }
+
         // Warm up the yt-dlp Python runtime off the main thread when the engine is enabled.
         YtDlpDownloads.preload(this)
+    }
+
+    private fun obtainWebPoToken(videoId: String): YtDlpPoToken? {
+        val executor = Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "ytdlp-potoken").apply { isDaemon = true }
+        }
+        val future = executor.submit<PoTokenResult?> {
+            PoTokenProviderImpl.getWebClientPoToken(videoId)
+        }
+        return try {
+            val result = future.get(PO_TOKEN_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            result?.let {
+                YtDlpPoToken(
+                    visitorData = it.visitorData,
+                    playerRequestToken = it.playerRequestPoToken,
+                    streamingDataToken = it.streamingDataPoToken
+                )
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not obtain WebView PoToken for $videoId", e)
+            future.cancel(true)
+            null
+        } finally {
+            executor.shutdownNow()
+        }
     }
 
     override fun newImageLoader(context: Context): ImageLoader = ImageLoader
@@ -288,6 +328,7 @@ open class App :
 
     companion object {
         const val PACKAGE_NAME: String = BuildConfig.APPLICATION_ID
+        private const val PO_TOKEN_TIMEOUT_SECONDS = 20L
         private val TAG = App::class.java.toString()
 
         @JvmStatic

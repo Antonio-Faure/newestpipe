@@ -69,27 +69,21 @@ object YtDlpEngine {
     fun execute(
         context: Context,
         task: DownloadTask,
-        format: YtDlpFormat,
+        requestConfig: YtDlpRequestConfig,
         onMetadata: (DownloadMetadata) -> Unit,
         onProgress: (Float, Long, String) -> Unit,
     ): CompletedDownload {
         ensureInitialized(context)
         val downloadsDir = YtDlpStorage.downloadsDir(context)
-        val outputTemplate = File(downloadsDir, "%(title).120B [%(id)s].%(ext)s").absolutePath
         val request = YoutubeDLRequest(task.url)
-            .addOption("--no-playlist")
-            .addOption("--no-mtime")
-            .addOption("--newline")
-            .addOption("--progress")
-            .addOption("--no-warnings")
-            .addOption("--socket-timeout", "15")
-            .addOption("--retries", "3")
-            .addOption("--fragment-retries", "3")
-            .addOption("--continue")
-            .addOption("-f", format.selector)
-            .addOption("-o", outputTemplate)
-            .addOption("--print", YtDlpOutputParser.META_TEMPLATE)
-            .addOption("--print", YtDlpOutputParser.FILE_TEMPLATE)
+        YtDlpArgsBuilder.buildConfig(requestConfig).forEach { option ->
+            val value = option.value
+            if (value == null) {
+                request.addOption(option.name)
+            } else {
+                request.addOption(option.name, value)
+            }
+        }
 
         var streamedMetadata: DownloadMetadata? = null
         var streamedFilePath: String? = null

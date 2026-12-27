@@ -22,6 +22,22 @@ object PoTokenProviderImpl : PoTokenProvider {
     private var webPoTokenStreamingPot: String? = null
     private var webPoTokenGenerator: PoTokenGenerator? = null
 
+    /**
+     * Discards the current BotGuard minter and visitor data so the next call to
+     * [getWebClientPoToken] mints a fresh WebPoToken with a new generator. Used by the yt-dlp
+     * stealth integration after YouTube rejected a session (PipePipe-style invalidation).
+     */
+    fun invalidateWebClientPoToken() {
+        synchronized(WebPoTokenGenLock) {
+            webPoTokenGenerator?.let { generator ->
+                Handler(Looper.getMainLooper()).post { generator.close() }
+            }
+            webPoTokenGenerator = null
+            webPoTokenVisitorData = null
+            webPoTokenStreamingPot = null
+        }
+    }
+
     override fun getWebClientPoToken(videoId: String): PoTokenResult? {
         if (!webViewSupported || webViewBadImpl) {
             return null
