@@ -44,7 +44,10 @@ lifecycle = "2.11.0"
 localbroadcastmanager = "1.1.0"
 markwon = "4.6.2"
 material = "1.11.0" # TODO: update to newer version after bug is fixed. See https://github.com/TeamNewPipe/NewPipe/pull/13018
-material3 = "1.11.0-alpha07"
+# Keep aligned with Compose Multiplatform / AndroidX foundation 1.12:
+# 1.11.0-alpha07 resolves to material3 1.5.0-alpha17 (built against foundation 1.11),
+# which crashes OutlinedTextField with AbstractMethodError CustomStyle.applyStyle.
+material3 = "1.12.0-alpha03"
 media = "1.7.1" # Keep at 1.7.1 for compatibility with exoplayer
 mockitoCore = "5.24.0"
 multiplatform = "1.12.2"
