@@ -30,6 +30,8 @@ import static com.google.android.exoplayer2.Player.REPEAT_MODE_ONE;
 import static com.google.android.exoplayer2.Player.RepeatMode;
 import static org.schabi.newpipe.extractor.ServiceList.YouTube;
 import static org.schabi.newpipe.extractor.utils.Utils.isNullOrEmpty;
+import static org.schabi.newpipe.player.helper.NetworkErrorRetryPolicy.retryDelayMillis;
+import static org.schabi.newpipe.player.helper.NetworkErrorRetryPolicy.shouldNotifyUser;
 import static org.schabi.newpipe.player.helper.PlayerHelper.retrievePlaybackParametersFromPrefs;
 import static org.schabi.newpipe.player.helper.PlayerHelper.retrieveSeekDurationFromPreferences;
 import static org.schabi.newpipe.player.helper.PlayerHelper.savePlaybackParametersToPrefs;
@@ -55,6 +57,8 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.media.AudioManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -121,6 +125,7 @@ import org.schabi.newpipe.player.ui.PopupPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.ExtractorHelper;
+import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.ListHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.SerializedCache;
@@ -238,6 +243,19 @@ public final class Player implements PlaybackListener, Listener {
      */
     private boolean isAudioOnly = false;
     private boolean isPrepared = false;
+
+    private int consecutiveNetworkErrors = 0;
+    @Nullable
+    private String networkErrorItemUrl;
+    @NonNull
+    private final Handler networkRetryHandler = new Handler(Looper.getMainLooper());
+    @NonNull
+    private final Runnable networkRetryRunnable = () -> {
+        if (exoPlayerIsNull() || playQueue == null) {
+            return;
+        }
+        reloadPlayQueueManager();
+    };
 
     /*//////////////////////////////////////////////////////////////////////////
     // UIs, listeners and disposables
@@ -606,6 +624,7 @@ public final class Player implements PlaybackListener, Listener {
     private void initPlayback(@NonNull final PlayQueue queue,
                               final boolean playOnReady) {
         destroyPlayer();
+        resetNetworkErrorRetries();
         initPlayer(playOnReady);
         final boolean playbackSkipSilence = getPrefs().getBoolean(getContext().getString(
                 R.string.playback_skip_silence_key), getPlaybackSkipSilence());
@@ -673,6 +692,7 @@ public final class Player implements PlaybackListener, Listener {
         if (DEBUG) {
             Log.d(TAG, "destroyPlayer() called");
         }
+        resetNetworkErrorRetries();
         UIs.call(PlayerUi::destroyPlayer);
 
         if (!exoPlayerIsNull()) {
@@ -1506,6 +1526,7 @@ public final class Player implements PlaybackListener, Listener {
      */
     public void onPrepare() {
         if (!exoPlayerIsNull()) {
+            resetNetworkErrorRetries();
             simpleExoPlayer.prepare();
         }
     }
@@ -1531,11 +1552,15 @@ public final class Player implements PlaybackListener, Listener {
      * {@link PlaybackException#ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED UNSUPPORTED_FORMATS}:
      * If the stream source is validated by the extractor but not recognized by the player,
      * then we can try to recover playback by signaling an error on the {@link PlayQueue}.</li>
-     * <li>For {@link PlaybackException#ERROR_CODE_TIMEOUT PLAYER_TIMEOUT},
-     * {@link PlaybackException#ERROR_CODE_IO_UNSPECIFIED MEDIA_SOURCE_RESOLVER_TIMEOUT} and
-     * {@link PlaybackException#ERROR_CODE_IO_NETWORK_CONNECTION_FAILED NO_NETWORK}:
+     * <li>For {@link PlaybackException#ERROR_CODE_TIMEOUT PLAYER_TIMEOUT} and
+     * {@link PlaybackException#ERROR_CODE_IO_UNSPECIFIED MEDIA_SOURCE_RESOLVER_TIMEOUT}:
      * We can keep set the recovery record and keep to player at the current state until
      * it is ready to play by restarting the {@link MediaSourceManager}.</li>
+     * <li>For {@link PlaybackException#ERROR_CODE_IO_NETWORK_CONNECTION_FAILED NO_NETWORK}
+     * and {@link PlaybackException#ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT}:
+     * the cached stream info is invalidated and the playback is retried with backoff, so a
+     * fresh CDN host can be resolved. The user is only notified once if retries keep failing,
+     * and the player stays visible instead of being hidden.</li>
      * <li>On any ExoPlayer specific issue internal to its device interaction, such as
      * {@link PlaybackException#ERROR_CODE_DECODER_INIT_FAILED DECODER_ERROR}:
      * We terminate the playback.</li>
@@ -1557,10 +1582,12 @@ public final class Player implements PlaybackListener, Listener {
 
         saveStreamProgressState();
         boolean isCatchableException = false;
+        boolean notifyError = true;
 
         switch (error.errorCode) {
             case ERROR_CODE_BEHIND_LIVE_WINDOW:
                 isCatchableException = true;
+                notifyError = false;
                 simpleExoPlayer.seekToDefaultPosition();
                 simpleExoPlayer.prepare();
                 // Inform the user that we are reloading the stream by
@@ -1584,12 +1611,16 @@ public final class Player implements PlaybackListener, Listener {
                 break;
             case ERROR_CODE_TIMEOUT:
             case ERROR_CODE_IO_UNSPECIFIED:
-            case ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
-            case ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT:
             case ERROR_CODE_UNSPECIFIED:
                 // Reload playback on unexpected errors:
                 setRecovery();
                 reloadPlayQueueManager();
+                break;
+            case ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
+            case ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT:
+                handleNetworkError();
+                isCatchableException = true;
+                notifyError = shouldNotifyUser(consecutiveNetworkErrors);
                 break;
             default:
                 // API, remote and renderer errors belong here:
@@ -1597,13 +1628,49 @@ public final class Player implements PlaybackListener, Listener {
                 break;
         }
 
-        if (!isCatchableException) {
+        if (notifyError) {
             createErrorNotification(error);
         }
 
         if (fragmentListener != null) {
             fragmentListener.onPlayerError(error, isCatchableException);
         }
+    }
+
+    private void handleNetworkError() {
+        setRecovery();
+        final PlayQueueItem item = playQueue != null ? playQueue.getItem() : null;
+        final String itemUrl = item != null ? item.getUrl() : null;
+        if (itemUrl != null && !itemUrl.equals(networkErrorItemUrl)) {
+            consecutiveNetworkErrors = 0;
+            networkErrorItemUrl = itemUrl;
+        }
+        // The cached stream info may point to an unreachable/expired googlevideo host:
+        // refresh it on retry so a fresh set of stream URLs gets resolved.
+        invalidateCurrentStreamCache();
+        consecutiveNetworkErrors++;
+        networkRetryHandler.removeCallbacks(networkRetryRunnable);
+        networkRetryHandler.postDelayed(networkRetryRunnable,
+                retryDelayMillis(consecutiveNetworkErrors));
+        // Keep the player visible and silently retry while the network recovers.
+        onBuffering();
+    }
+
+    private void invalidateCurrentStreamCache() {
+        if (playQueue == null) {
+            return;
+        }
+        final PlayQueueItem item = playQueue.getItem();
+        if (item != null) {
+            InfoCache.getInstance().removeInfo(item.getServiceId(), item.getUrl(),
+                    InfoCache.Type.STREAM);
+        }
+    }
+
+    private void resetNetworkErrorRetries() {
+        consecutiveNetworkErrors = 0;
+        networkErrorItemUrl = null;
+        networkRetryHandler.removeCallbacks(networkRetryRunnable);
     }
 
     private void createErrorNotification(@NonNull final PlaybackException error) {
