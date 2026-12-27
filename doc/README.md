@@ -1,103 +1,148 @@
-<p align="center"><a href="https://github.com/Antonio-Faure/newestpipe"><img src="/assets/new_pipe_icon_5.png" width="150"></a></p>
+<p align="center">
+  <img src="/assets/newestpipe_icon.png" width="132" alt="NewestPipe logo">
+</p>
 
-<h2 align="center"><b>NewestPipe</b></h2>
-<h4 align="center">A personal fork of NewPipe with an embedded yt-dlp engine and a clean offline library.</h4>
+<h1 align="center">NewestPipe</h1>
+
+<p align="center"><b>Fork indépendant de NewPipe</b> — moteur <b>yt-dlp</b> embarqué, file de téléchargement <b>anti-ban</b> et <b>bibliothèque hors ligne</b> moderne.</p>
 
 <p align="center">
-<a href="https://github.com/Antonio-Faure/newestpipe/actions/workflows/ci.yml"><img src="https://github.com/Antonio-Faure/newestpipe/actions/workflows/ci.yml/badge.svg?branch=dev&event=push" alt="CI"></a>
-<a href="https://www.gnu.org/licenses/gpl-3.0" alt="License: GPLv3"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg"></a>
+  <a href="https://github.com/Antonio-Faure/newestpipe/actions/workflows/ci.yml"><img src="https://github.com/Antonio-Faure/newestpipe/actions/workflows/ci.yml/badge.svg?branch=dev&event=push" alt="CI"></a>
+  <a href="https://github.com/Antonio-Faure/newestpipe/releases"><img src="https://img.shields.io/badge/release-v0.1.2--newestpipe.1-0E7490" alt="Dernière release"></a>
+  <a href="https://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-4338CA.svg" alt="Licence GPLv3"></a>
+  <img src="https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-3B82F6.svg" alt="Android 7.0+">
+  <img src="https://img.shields.io/badge/fork%20de-TeamNewPipe%2FNewPipe-FBBF24.svg" alt="Fork de NewPipe">
+</p>
+
+<p align="center">
+  <img src="/assets/newestpipe_tv_banner.png" width="420" alt="NewestPipe banner">
 </p>
 
 > [!warning]
-> NewestPipe is a personal, unofficial fork of [TeamNewPipe/NewPipe](https://github.com/TeamNewPipe/NewPipe).
-> It is not affiliated with or endorsed by NewPipe e.V. “NewPipe” is a registered word mark subject to
-> [its trademark policy](https://newpipe-ev.de/policy/trademark/). The app ships under its own
-> application id (`dev.newestpipe`) and can be installed alongside upstream NewPipe.
+> **NewestPipe est un fork personnel et non officiel** de [TeamNewPipe/NewPipe](https://github.com/TeamNewPipe/NewPipe).
+> Il n'est ni affilié à NewPipe e.V. ni approuvé par l'équipe NewPipe. « NewPipe » est une marque déposée soumise à
+> [sa politique d'utilisation](https://newpipe-ev.de/policy/trademark/). NewestPipe utilise son propre identifiant
+> d'application (`dev.newestpipe`), son propre logo et sa propre palette pour éviter toute confusion, et s'installe
+> à côté de NewPipe officiel.
 
-## What is NewestPipe?
+## Pourquoi ce fork ?
 
-NewPipe regularly hits YouTube anti-bot checks (`Sign in to confirm you're not a bot`, HTTP 403 on
-stream requests, temporary IP blocks). NewestPipe tackles that problem directly:
+NewPipe se heurte régulièrement aux protections anti-bot de YouTube (`Sign in to confirm you're not a bot`,
+HTTP 403 sur les flux, blocages d'IP temporaires) et son extraction dépend fortement du rythme de maintenance
+amont. NewestPipe garde l'application NewPipe comme base tout en ajoutant :
 
-- **Embedded yt-dlp engine** ([`ytdlp/`](ytdlp)) — powered by
-  [youtubedl-android](https://github.com/yausername/youtubedl-android) (GPL-3.0), with the bundled
-  Python runtime and QuickJS. yt-dlp can be updated from the app (stable / nightly channel).
-- **Controlled download queue** — a single foreground worker, one yt-dlp request at a time,
-  configurable delay between downloads, and exponential backoff with jitter whenever YouTube asks
-  for a bot check. No retry loops hammering YouTube.
-- **Stealth layer** — SHA-256-verified auto-updated yt-dlp binary (bundled version is from Nov 2025), combined
-  client chain (`tv_samsung,web_safari,mweb,android_vr,web_embedded,ios_producer`) with per-attempt
-  rotation, WebView BotGuard PoToken sharing (`mweb.gvs` / `mweb.player`) with invalidation on
-  rejection, cookie reuse (NewPipe ReCaptcha/restricted-mode cookies + optional imported
-  `cookies.txt`), persistent yt-dlp cache, in-process `--sleep-requests` pacing and no inner retry
-  loops. See [docs/architecture/yt-dlp.md](docs/architecture/yt-dlp.md#stealth--anti-ban-layer).
-- **Download before watching** — when enabled, tapping play or download on a video fetches it with
-  yt-dlp first, then plays the local file in the in-app offline player. Tapping play on an already
-  downloaded video opens it immediately.
-- **Offline library** — a dedicated Compose Multiplatform screen (drawer → *Offline library*):
-  search, video/audio filters, local thumbnails, storage usage, queue status with retry/cancel, and
-  deletion. A minimal in-app player plays downloaded files without touching the network.
+- un **moteur yt-dlp embarqué** (Python 3.12 + QuickJS via `youtubedl-android`) qui contourne les blocages
+  d'extraction et se met à jour tout seul ;
+- une **file de téléchargement contrôlée** qui respecte YouTube au lieu de le marteler ;
+- une **bibliothèque hors ligne** dédiée (Compose Multiplatform) avec lecteur intégré ;
+- un mode **« télécharger avant de visionner »** activable dans les réglages ;
+- une **couche de furtivité** inspirée de PipePipe et de yt-dlp 2026 (profils de clients, PoToken WebView,
+  cookies, cache, pacing).
 
-Out of scope for now: estimated dislikes (Return YouTube Dislike) and automatic background
-downloads of subscriptions.
+## Identité visuelle
 
-## Project layout
+NewestPipe se distingue de NewPipe (rectangle rouge et triangle blanc) par :
 
-| Path | Content |
+- un **dégradé cyan → bleu → violet** (`#06B6D4` → `#3B82F6` → `#7C3AED`) sur fond sombre `#0B1220` ;
+- un **badge ambré avec flèche de téléchargement** (`#FBBF24`) pour le côté « télécharger d'abord » ;
+- une icône adaptative Android (fond dégradé, foreground avec zone de sécurité, icône monochrome pour les
+  notifications), un splash screen assorti et une bannière Android TV « yt-dlp · offline library » ;
+- des couleurs d'application **teal/indigo** pour le thème NewPipe par défaut (barres d'outils, accents des
+  réglages, thème Compose Material 3) à la place du rouge NewPipe.
+
+Sources : `assets/newestpipe_logo.svg`, `assets/newestpipe_icon.png`, `assets/newestpipe_tv_banner.png`.
+
+## Nouveautés par rapport à NewPipe
+
+| Domaine | NewestPipe |
 | --- | --- |
-| `ytdlp/` | NewestPipe Android library: yt-dlp wrapper, queue state machine, backoff policy, offline library index, download foreground service. Pure-JVM testable core in `ytdlp/src/main/java/org/schabi/newpipe/ytdlp` and tests in `ytdlp/src/test`. |
-| `app/` | Legacy Android app: yt-dlp settings screen, download-before-watch hooks in `VideoDetailFragment`, offline host and `OfflinePlayerActivity`. |
-| `shared/` | Compose Multiplatform UI. Contains `OfflineLibraryScreen` and the platform abstraction `OfflineLibraryActions`. |
-| `desktopApp/`, `iosApp/` | Upstream NewPipe multiplatform targets, kept in sync with upstream. |
-| `docs/architecture/yt-dlp.md` | Architecture, data flow, anti-ban strategy and roadmap. |
-| `docs/security.md` | Red-team audit results, hardening fixes, release signing and residual risks. |
+| Extraction / téléchargement YouTube | yt-dlp embarqué, **auto-mis à jour** (stable/nightly) avec vérification **SHA-256** contre `SHA2-256SUMS` avant installation |
+| Anti-ban | File persistante à **un seul worker**, délai mini configurable, **backoff exponentiel avec jitter** sur bot check / HTTP 429 (pause de toute la file), backoff réseau plus court par tâche, plafond de tentatives, reprise après crash |
+| Furtivité | Profil **Furtif** : chaîne combinée `tv_samsung,web_safari,mweb,android_vr,web_embedded,ios_producer`, puis rotation de clients à chaque tentative ; `mweb` seulement avec **GVS PoToken** généré par la WebView BotGuard de NewPipe (`visitor_data` + `mweb.gvs` + `mweb.player`, `fetch_pot=never`) et invalidé après un rejet ; cookies NewPipe + `cookies.txt` importable ; cache yt-dlp persistant ; `--sleep-requests` ; retries internes yt-dlp à 1 |
+| Bibliothèque hors ligne | Écran dédié (menu latéral) : recherche, filtres Vidéo/Audio, vignettes locales, stockage utilisé, file d'attente (progression, compte à rebours anti-ban, réessayer/annuler/retirer), ajout par URL + format, suppression confirmée, lecteur ExoPlayer intégré |
+| Télécharger avant de visionner | Option dans *Paramètres → yt-dlp* : play/télécharger télécharge d'abord via yt-dlp puis lit le fichier local ; lecture immédiate si déjà hors ligne |
+| Sécurité | Releases signées (keystore dédié, certificat publié), cookies hors backups cloud (`noBackupFilesDir` + règles d'exclusion), receiver de fin de téléchargement non exporté + validation par index, chemins confinés au dossier de bibliothèque, validation stricte des URL http(s), actions GitHub épinglées par SHA, Dependabot security updates, audit red-team documenté dans [`docs/security.md`](docs/security.md) |
+| Identité | Nom, icône, splash, bannière TV, palette et nom de package `dev.newestpipe` propres au fork |
+| Dev / CI | CI (build, ktlint, checkstyle, tests, APK), release signée sur tag `v*`, labeler de PR, triage d'issues, veille upstream hebdomadaire, Dependabot, formulaires d'issue, modèles de PR |
 
-## Building
+### Réglages ajoutés (*Paramètres → yt-dlp*)
 
-Requirements:
+- activer/désactiver yt-dlp et « Télécharger avant de visionner » ;
+- mettre à jour yt-dlp (stable/nightly) + auto-update quotidienne vérifiée ;
+- **profil d'extraction** : Furtif (défaut), Auto (défauts yt-dlp), MWEB (SABR), Web Safari, Android VR, iOS Producer, TV ;
+- délai entre requêtes yt-dlp, pause anti-ban initiale/maximale, nombre de tentatives ;
+- cookies (activer, importer un `cookies.txt`, supprimer), partage du PoToken WebView, cache yt-dlp.
 
-- JDK 21
-- Android SDK with platform `android-37.0` and build-tools `37.0.0`
-- Android 7.0+ device (API 24) — required by the embedded Python runtime
+## Installation
+
+1. Télécharge l'APK de la dernière release : [`v0.1.2-newestpipe.1`](https://github.com/Antonio-Faure/newestpipe/releases/tag/v0.1.2-newestpipe.1)
+   (`NewestPipe-0.29.3-release.apk`, SHA-256 et empreinte du certificat joints).
+2. Vérifie la signature (certificat de release, SHA-256) :
+   ```
+   F5:5E:12:64:4A:DC:F3:68:5C:52:EE:3C:99:64:1C:AF:1B:EA:FC:92:E1:C4:B4:CC:31:4A:D6:75:A3:AA:E1:8B
+   ```
+3. Installe l'APK : le package `dev.newestpipe` cohabite avec NewPipe officiel (`org.schabi.newpipe`).
+
+> Les builds `debug`/`continuous` utilisent la clé debug et ne doivent pas être diffusés comme releases.
+> Le keystore de release est conservé hors dépôt ; sans lui, les mises à jour d'APK ne sont plus possibles.
+
+## Limites connues
+
+- Formats **progressifs uniquement** pour l'instant (pas de fusion vidéo+audio séparés 1080p+, pas d'extraction MP3) ;
+- les téléchargements de l'onglet « Téléchargements » historique ne sont pas encore fusionnés dans la bibliothèque hors ligne (issue #7) ;
+- pas de playlists/tri/export dans la bibliothèque (issue #6), pas de lecture en arrière-plan depuis le lecteur hors ligne ;
+- le téléchargement automatique des abonnements (issue #8) et les pauses anti-ban longues via WorkManager (issue #10) restent à faire ;
+- les boutons popup/arrière-plan de l'écran vidéo ne passent pas encore par « télécharger avant de visionner » ;
+- pas de vérification d'intégrité média post-téléchargement ni de réparation automatique en cas de fichier corrompu (en cours de conception) ;
+- le PoToken WebView est généré dans le contexte `web` ; si YouTube généralise la liaison du token GVS à la vidéo, `mweb.gvs` peut être rejeté et la file bascule sur d'autres clients ;
+- la mise à jour yt-dlp vérifie le SHA-256 via le même canal GitHub que le binaire (protection contre corruption/MITM, pas contre une compromission du compte de release yt-dlp).
+
+Roadmap et issues : https://github.com/Antonio-Faure/newestpipe/issues
+
+## Développement
+
+Prérequis : JDK 21, Android SDK platform `android-37.0` + build-tools `37.0.0`, appareil Android 7.0+ (API 24,
+requis par la runtime Python embarquée).
 
 ```bash
-# Debug APK (applicationId: dev.newestpipe.debug)
+# APK debug (applicationId dev.newestpipe.debug)
 ./gradlew :app:assembleDebug -DskipFormatKtlint
 
-# Continuous APK (installable, debug-signed release build)
-./gradlew :app:assembleContinuous -DskipFormatKtlint
-
-# Unit tests (yt-dlp core + shared formatting)
+# Tests unitaires (yt-dlp core + shared)
 ./gradlew :ytdlp:testDebugUnitTest :shared:jvmTest
 
-# Formatting and static analysis (run automatically by app builds)
-./gradlew :app:formatKtlint :app:runKtlint :app:runCheckstyle :app:checkDependenciesOrder
+# Analyse statique / formatage
+./gradlew :app:runCheckstyle :app:runKtlint :app:checkDependenciesOrder :app:formatKtlint
+
+# Build release signé (variables NEWESTPIPE_RELEASE_* ou secrets GitHub)
+./gradlew :app:assembleRelease -DskipFormatKtlint
 ```
 
-The universal APK embeds the Python/QuickJS runtimes for all ABIs and is therefore larger than
-upstream NewPipe; use App Bundles or ABI splits when distributing widely.
+| Chemin | Contenu |
+| --- | --- |
+| `ytdlp/` | Bibliothèque Android : moteur yt-dlp, mise à jour vérifiée SHA-256, file contrôlée, profils furtifs, PoToken/cookies, bibliothèque hors ligne, service foreground, validation des chemins/URL — tests JVM dans `ytdlp/src/test` |
+| `app/` | Application Android : écran de réglages yt-dlp, intégration « télécharger avant de visionner », hôte Compose de la bibliothèque, lecteur hors ligne, icône/splash/thèmes |
+| `shared/` | UI Compose Multiplatform : écran Bibliothèque hors ligne, réglages, thème Material 3 (palette NewestPipe), actions plateforme |
+| `desktopApp/`, `iosApp/` | Cibles multiplateformes amont conservées pour la synchronisation upstream |
+| `docs/architecture/yt-dlp.md` | Architecture, flux de données, stratégie anti-ban et furtivité |
+| `docs/security.md` | Audit red-team, correctifs, signature des releases et risques résiduels |
+| `assets/` | Logo (SVG/PNG), bannière TV et ressources de marque |
 
-## GitHub workflow
+### Workflow GitHub
 
-- **CI** (`.github/workflows/ci.yml`): push/PR → Gradle build, ktlint/checkstyle, unit tests, debug
-  APK artifact.
-- **Release** (`.github/workflows/release.yml`): push tag `v*` → continuous APK attached to a
-  GitHub Release with SHA-256 checksum.
-- **PR labeler** (`.github/workflows/pr-labeler.yml`): applies `area/*` labels based on touched
-  paths.
-- **Issue triage** (`.github/workflows/triage.yml`): adds `needs-triage` to new issues.
-- **Upstream watch** (`.github/workflows/upstream-watch.yml`): weekly check of upstream NewPipe
-  `dev` compared to `.upstream-base`; opens a single `upstream-sync` issue when upstream moved.
-- **Dependabot** (`.github/dependabot.yml`): weekly Gradle and GitHub Actions updates.
+- **CI** : push/PR → build debug, ktlint/checkstyle, tests, APK en artefact.
+- **Release** : tag `v*` → APK release signé + `.sha256` + `.cert.txt` sur la GitHub Release.
+- **PR labeler** (`area:*`), **triage** d'issues (`needs-triage`), **Dependabot** (Gradle + Actions, security updates).
+- **Upstream watch** : vérification hebdomadaire de `TeamNewPipe/NewPipe@dev` par rapport à `.upstream-base`.
+- **Branche `dev` protégée** : PR + check CI requis ; toutes les actions GitHub sont épinglées par SHA.
 
-Issue forms, the PR template, labels and milestones are documented in
-[`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
+Contribution : voir [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 
-## License
+## Licence et crédits
 
-NewestPipe inherits the GNU General Public License v3.0 or later from NewPipe (`LICENSE`).
-yt-dlp is released under the Unlicense; youtubedl-android is GPL-3.0. Upstream credits and
-copyright notices are kept in every modified file.
+NewestPipe hérite de la licence **GNU GPL v3.0 ou ultérieure** de NewPipe (`LICENSE`). yt-dlp est sous
+Unlicense ; youtubedl-android est sous GPL-3.0. Les avis de copyright et crédits amont sont conservés dans
+chaque fichier modifié. Merci à l'équipe NewPipe et aux contributeurs de NewPipeExtractor, ainsi qu'aux
+projets PipePipe et yt-dlp pour leurs travaux sur l'extraction YouTube.
 
-Upstream NewPipe resources: [website](https://newpipe.net) · [blog](https://newpipe.net/blog/) ·
-[FAQ](https://newpipe.net/FAQ/).
+Ressources amont : [newpipe.net](https://newpipe.net) · [blog](https://newpipe.net/blog/) · [FAQ](https://newpipe.net/FAQ/)
