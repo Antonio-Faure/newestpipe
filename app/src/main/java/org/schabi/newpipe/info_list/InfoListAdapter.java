@@ -31,6 +31,7 @@ import org.schabi.newpipe.info_list.holder.StreamCardInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamGridInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamMiniInfoItemHolder;
+import org.schabi.newpipe.local.HeaderFooterHolder;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.util.FallbackViewHolder;
 import org.schabi.newpipe.util.OnClickGesture;
@@ -284,16 +285,14 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     + "parent = [" + parent + "], type = [" + type + "]");
         }
         switch (type) {
-            // #4475 and #3368
-            // Always create a new instance otherwise the same instance
-            // is sometimes reused which causes a crash
+            // Always create a new holder instance otherwise the same view instance is sometimes
+            // reused while still attached, which causes a crash (see issue #4475)
             case HEADER_TYPE:
-                return new HFHolder(headerSupplier.get());
+                return createHeaderFooterHolder(parent, headerSupplier.get());
             case FOOTER_TYPE:
-                return new HFHolder(PignateFooterBinding
+                return createHeaderFooterHolder(parent, PignateFooterBinding
                         .inflate(layoutInflater, parent, false)
-                        .getRoot()
-                );
+                        .getRoot());
             case MINI_STREAM_HOLDER_TYPE:
                 return new StreamMiniInfoItemHolder(infoItemBuilder, parent);
             case STREAM_HOLDER_TYPE:
@@ -333,11 +332,23 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     + "holder = [" + holder.getClass().getSimpleName() + "], "
                     + "position = [" + position + "]");
         }
-        if (holder instanceof InfoItemHolder) {
+        if (holder instanceof HeaderFooterHolder) {
+            if (position == 0 && hasHeader()) {
+                ((HeaderFooterHolder) holder).bind(headerSupplier.get());
+            }
+        } else if (holder instanceof InfoItemHolder) {
             ((InfoItemHolder) holder).updateFromItem(
                     // If header is present, offset the items by -1
                     infoItemList.get(hasHeader() ? position - 1 : position), recordManager);
         }
+    }
+
+    @NonNull
+    private static HeaderFooterHolder createHeaderFooterHolder(@NonNull final ViewGroup parent,
+                                                               @Nullable final View view) {
+        final HeaderFooterHolder holder = new HeaderFooterHolder(parent.getContext());
+        holder.bind(view);
+        return holder;
     }
 
     public GridLayoutManager.SpanSizeLookup getSpanSizeLookup(final int spanCount) {
@@ -350,9 +361,4 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         };
     }
 
-    static class HFHolder extends RecyclerView.ViewHolder {
-        HFHolder(final View v) {
-            super(v);
-        }
-    }
 }

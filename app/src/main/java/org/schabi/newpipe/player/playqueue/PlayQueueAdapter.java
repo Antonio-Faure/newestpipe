@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.local.HeaderFooterHolder;
 import org.schabi.newpipe.player.playqueue.PlayQueueEvent.AppendEvent;
 import org.schabi.newpipe.player.playqueue.PlayQueueEvent.ErrorEvent;
 import org.schabi.newpipe.player.playqueue.PlayQueueEvent.MoveEvent;
@@ -168,7 +169,7 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                                                       final int type) {
         switch (type) {
             case FOOTER_VIEW_TYPE_ID:
-                return new HFHolder(footer);
+                return createFooterHolder(parent);
             case ITEM_VIEW_TYPE_ID:
                 return new PlayQueueItemHolder(LayoutInflater.from(parent.getContext())
                         .inflate(R.layout.play_queue_item, parent, false));
@@ -176,6 +177,13 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 Log.e(TAG, "Attempting to create view holder with undefined type: " + type);
                 return new FallbackViewHolder(new View(parent.getContext()));
         }
+    }
+
+    @NonNull
+    private HeaderFooterHolder createFooterHolder(@NonNull final ViewGroup parent) {
+        final HeaderFooterHolder holder = new HeaderFooterHolder(parent.getContext());
+        holder.bind(footer);
+        return holder;
     }
 
     @Override
@@ -191,18 +199,9 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
             // Check if the current item should be selected/highlighted
             final boolean isSelected = playQueue.getIndex() == position;
             itemHolder.itemView.setSelected(isSelected);
-        } else if (holder instanceof HFHolder && position == playQueue.getStreams().size()
+        } else if (holder instanceof HeaderFooterHolder && position == playQueue.getStreams().size()
                 && footer != null && showFooter) {
-            ((HFHolder) holder).view = footer;
-        }
-    }
-
-    public static class HFHolder extends RecyclerView.ViewHolder {
-        public View view;
-
-        public HFHolder(final View v) {
-            super(v);
-            view = v;
+            ((HeaderFooterHolder) holder).bind(footer);
         }
     }
 }

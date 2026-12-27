@@ -328,9 +328,9 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
         switch (type) {
             case HEADER_TYPE:
-                return new HeaderFooterHolder(headerSupplier.get());
+                return createHeaderFooterHolder(parent, headerSupplier.get());
             case FOOTER_TYPE:
-                return new HeaderFooterHolder(footer);
+                return createHeaderFooterHolder(parent, footer);
             case LOCAL_PLAYLIST_HOLDER_TYPE:
                 return new LocalPlaylistItemHolder(localItemBuilder, parent);
             case LOCAL_PLAYLIST_GRID_HOLDER_TYPE:
@@ -365,6 +365,14 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
     }
 
+    @NonNull
+    private static HeaderFooterHolder createHeaderFooterHolder(@NonNull final ViewGroup parent,
+                                                               @Nullable final View view) {
+        final HeaderFooterHolder holder = new HeaderFooterHolder(parent.getContext());
+        holder.bind(view);
+        return holder;
+    }
+
     @SuppressWarnings("FinalParameters")
     @Override
     public void onBindViewHolder(@NonNull final RecyclerView.ViewHolder holder, int position) {
@@ -383,10 +391,10 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
             ((LocalItemHolder) holder)
                     .updateFromItem(localItems.get(position), recordManager, dateTimeFormatter);
         } else if (holder instanceof HeaderFooterHolder && position == 0 && hasHeader()) {
-            ((HeaderFooterHolder) holder).view = headerSupplier.get();
+            ((HeaderFooterHolder) holder).bind(headerSupplier.get());
         } else if (holder instanceof HeaderFooterHolder && position == sizeConsideringHeader()
                 && footer != null && showFooter) {
-            ((HeaderFooterHolder) holder).view = footer;
+            ((HeaderFooterHolder) holder).bind(footer);
         }
     }
 
