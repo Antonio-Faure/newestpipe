@@ -36,6 +36,7 @@ import kotlin.random.Random
 class YtDlpDownloadService : Service() {
     private val workerLock = Any()
     private var worker: Thread? = null
+    private var autoUpdateChecked = false
 
     @Volatile
     private var isForeground = false
@@ -88,6 +89,10 @@ class YtDlpDownloadService : Service() {
 
     private fun runLoop() {
         try {
+            if (!autoUpdateChecked) {
+                autoUpdateChecked = true
+                runCatching { YtDlpDownloads.autoUpdateIfDue(this) }
+            }
             while (true) {
                 val now = System.currentTimeMillis()
                 val state = YtDlpStorage.mutateQueue(this) { it.recoverInterrupted(now) }
@@ -165,10 +170,11 @@ class YtDlpDownloadService : Service() {
 
         try {
             val format = YtDlpFormat.fromKey(task.formatKey)
+            val requestConfig = buildRequestConfig(task, format)
             val completed = YtDlpEngine.execute(
                 context = this,
                 task = task,
-                format = format,
+                requestConfig = requestConfig,
                 onMetadata = { parsed ->
                     metadata = parsed
                     val time = System.currentTimeMillis()
@@ -225,6 +231,44 @@ class YtDlpDownloadService : Service() {
         }
     }
 
+    private fun buildRequestConfig(task: DownloadTask, format: YtDlpFormat): YtDlpRequestConfig {
+        val profile = YtDlpStorage.clientProfile(this)
+        val videoId = task.videoId ?: YouTubeUrl.extractVideoId(task.url)
+        val currentStep = profile.steps.getOrNull(task.attempts.coerceIn(0, profile.steps.lastIndex))
+        val preparedCookies = runCatching { YtDlpCookieStore.prepareCookies(this) }.getOrNull()
+        val authDefaultsApply =
+            preparedCookies?.hasAuthCookies == true && profile == YtDlpClientProfile.STEALTH
+        val wantsWebPoToken = YtDlpStorage.useWebPoToken(this) && videoId != null &&
+            !authDefaultsApply &&
+            (profile.prefetchesWebPoToken || currentStep?.requiresWebPoToken == true)
+        val poToken = if (wantsWebPoToken) obtainPoToken(videoId) else null
+        val cacheDir = if (YtDlpStorage.useCache(this)) {
+            YtDlpStorage.cacheDir(this).absolutePath
+        } else {
+            null
+        }
+        val outputTemplate = File(
+            YtDlpStorage.downloadsDir(this),
+            "%(title).120B [%(id)s].%(ext)s",
+        ).absolutePath
+        return YtDlpRequestConfig(
+            outputTemplate = outputTemplate,
+            format = format,
+            profile = profile,
+            attempt = task.attempts,
+            poToken = poToken,
+            cookiesFile = preparedCookies?.filePath,
+            hasAuthCookies = preparedCookies?.hasAuthCookies == true,
+            cacheDir = cacheDir,
+            sleepRequestsSeconds = YtDlpStorage.sleepRequestsSeconds(this),
+        )
+    }
+
+    private fun obtainPoToken(videoId: String): YtDlpPoToken? {
+        val source = YtDlpStealth.poTokenSource ?: return null
+        return runCatching { source.obtain(videoId) }.getOrNull()
+    }
+
     private fun onTaskCompleted(task: DownloadTask, format: YtDlpFormat, completed: CompletedDownload) {
         val now = System.currentTimeMillis()
         val itemId = completed.videoId ?: task.videoId ?: task.id
@@ -265,6 +309,10 @@ class YtDlpDownloadService : Service() {
         val message = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
         Log.w(TAG, "yt-dlp task ${task.id} failed: $message")
         val kind = YtDlpErrorClassifier.classify(message)
+        if (YtDlpErrorClassifier.isBotProtection(kind)) {
+            // A rejected session/PoToken should not be reused for the next attempt.
+            runCatching { YtDlpStealth.poTokenSource?.invalidate() }
+        }
         val policy = YtDlpStorage.policy(this)
         val updatedState = YtDlpStorage.mutateQueue(this) { state ->
             val current = state.find(task.id)

@@ -128,12 +128,32 @@ object YtDlpDownloads {
             )
         }
 
-    /** Warms up the Python runtime in the background (best effort). */
+    /**
+     * Updates the yt-dlp binary at most once per day when automatic updates are enabled. The
+     * bundled binary in youtubedl-android may be several months old, while YouTube extraction
+     * fixes land in yt-dlp almost every week.
+     */
+    @Synchronized
+    fun autoUpdateIfDue(context: Context) {
+        val appContext = context.applicationContext
+        if (!YtDlpStorage.isEnabled(appContext) || !YtDlpStorage.autoUpdate(appContext)) return
+        val now = System.currentTimeMillis()
+        if (now - YtDlpStorage.lastUpdateCheckMillis(appContext) < AUTO_UPDATE_INTERVAL_MS) return
+        // Record the attempt first so a broken network does not trigger an update on every task.
+        YtDlpStorage.markUpdateChecked(appContext, now)
+        val channel = appContext.ytDlpDefaultPrefs().ytDlpUpdateChannel()
+        runCatching { YtDlpEngine.updateBinary(appContext, channel) }
+    }
+
+    /** Warms up the Python runtime and updates yt-dlp in the background (best effort). */
     fun preload(context: Context) {
         if (!YtDlpStorage.isEnabled(context)) return
         val appContext = context.applicationContext
         Thread({
             runCatching { YtDlpEngine.ensureInitialized(appContext) }
+            runCatching { autoUpdateIfDue(appContext) }
         }, "ytdlp-preload").start()
     }
+
+    private const val AUTO_UPDATE_INTERVAL_MS = 24L * 60L * 60L * 1000L
 }

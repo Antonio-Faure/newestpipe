@@ -181,6 +181,37 @@ class ErrorClassifierTest {
     }
 
     @Test
+    fun `YouTube format and PoToken failures are retried as bot checks`() {
+        assertEquals(
+            YtDlpErrorKind.BOT_CHECK,
+            YtDlpErrorClassifier.classify(
+                "ERROR: [youtube] dQw4w9WgXcQ: Requested format is not available.",
+            ),
+        )
+        assertEquals(
+            YtDlpErrorKind.BOT_CHECK,
+            YtDlpErrorClassifier.classify(
+                "ERROR: [youtube] dQw4w9WgXcQ: Only images are available for download.",
+            ),
+        )
+        assertEquals(
+            YtDlpErrorKind.BOT_CHECK,
+            YtDlpErrorClassifier.classify(
+                "ERROR: [youtube] dQw4w9WgXcQ: Unable to extract player response; PO Token required",
+            ),
+        )
+        // The same format error on a non-YouTube extractor is not treated as a bot check.
+        assertEquals(
+            YtDlpErrorKind.UNSUPPORTED,
+            YtDlpErrorClassifier.classify("ERROR: [vimeo] 123: Requested format is not available"),
+        )
+        assertEquals(
+            YtDlpErrorKind.LOGIN_REQUIRED,
+            YtDlpErrorClassifier.classify("ERROR: Sign in to confirm your age"),
+        )
+    }
+
+    @Test
     fun `format selectors avoid ffmpeg merging`() {
         assertTrue(YtDlpFormat.VIDEO_BEST.selector.contains("acodec!=none"))
         assertTrue(YtDlpFormat.VIDEO_720.selector.contains("height<=720"))

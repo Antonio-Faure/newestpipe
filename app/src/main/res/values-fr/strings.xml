@@ -883,4 +883,33 @@
     <string name="ytdlp_settings_max_retries_summary">Tentatives automatiques avant de marquer un téléchargement comme échoué</string>
     <string name="ytdlp_settings_seconds_none">Aucun</string>
     <string name="ytdlp_settings_retries_none">Aucune</string>
+
+    <!-- NewestPipe : réglages furtifs -->
+    <string name="ytdlp_settings_auto_update_title">Mises à jour automatiques de yt-dlp</string>
+    <string name="ytdlp_settings_auto_update_summary">Chercher un binaire yt-dlp plus récent une fois par jour en arrière-plan (la version intégrée peut avoir plusieurs mois de retard)</string>
+    <string name="ytdlp_settings_stealth_title">Furtivité (anti-ban)</string>
+    <string name="ytdlp_settings_client_profile_title">Profil d\'extraction YouTube</string>
+    <string name="ytdlp_settings_client_profile_summary">Client joueur utilisé par yt-dlp. « Furtif » essaie une chaîne de clients combinée, puis change de client après chaque tentative bloquée.</string>
+    <string name="ytdlp_profile_auto">Auto (défauts yt-dlp)</string>
+    <string name="ytdlp_profile_stealth">Furtif (rotation de clients)</string>
+    <string name="ytdlp_profile_mweb">MWEB (SABR)</string>
+    <string name="ytdlp_profile_web_safari">Web Safari</string>
+    <string name="ytdlp_profile_android_vr">Android VR</string>
+    <string name="ytdlp_profile_ios_producer">iOS Producer</string>
+    <string name="ytdlp_profile_tv">TV (Samsung)</string>
+    <string name="ytdlp_settings_sleep_requests_title">Délai entre les requêtes HTTP yt-dlp</string>
+    <string name="ytdlp_settings_sleep_requests_summary">Pause insérée entre chaque requête de yt-dlp pendant l\'extraction d\'une vidéo</string>
+    <string name="ytdlp_settings_use_cookies_title">Utiliser les cookies</string>
+    <string name="ytdlp_settings_use_cookies_summary">Réutiliser les cookies de session NewPipe (ReCaptcha/mode restreint) et le cookies.txt importé pour yt-dlp</string>
+    <string name="ytdlp_settings_import_cookies_title">Importer un fichier cookies.txt</string>
+    <string name="ytdlp_settings_clear_cookies_title">Supprimer les cookies importés</string>
+    <string name="ytdlp_settings_cookies_imported">Fichier importé : %1$s</string>
+    <string name="ytdlp_settings_no_cookies_imported">Aucun cookies.txt importé</string>
+    <string name="ytdlp_settings_cookies_imported_toast">cookies.txt importé</string>
+    <string name="ytdlp_settings_cookies_import_failed">Fichier cookies.txt invalide (format Netscape attendu)</string>
+    <string name="ytdlp_settings_cookies_cleared">Cookies importés supprimés</string>
+    <string name="ytdlp_settings_use_potoken_title">Partager le PoToken WebView avec yt-dlp</string>
+    <string name="ytdlp_settings_use_potoken_summary">Générer un PoToken BotGuard dans la WebView de NewPipe et le transmettre à yt-dlp pour le client Web</string>
+    <string name="ytdlp_settings_use_cache_title">Conserver le cache yt-dlp</string>
+    <string name="ytdlp_settings_use_cache_summary">Conserver entre les téléchargements le cache joueur/n-param et le visitor data au lieu de le désactiver</string>
 </resources>

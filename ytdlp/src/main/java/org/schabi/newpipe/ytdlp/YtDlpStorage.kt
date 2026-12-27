@@ -78,6 +78,44 @@ object YtDlpStorage {
             YtDlpPrefs.DEFAULT_DOWNLOAD_BEFORE_WATCH,
         )
 
+    fun clientProfile(context: Context): YtDlpClientProfile = YtDlpClientProfile.fromKey(
+        prefs(context).getString(
+            YtDlpPrefs.KEY_CLIENT_PROFILE,
+            YtDlpPrefs.DEFAULT_CLIENT_PROFILE,
+        ),
+    )
+
+    fun sleepRequestsSeconds(context: Context): Double =
+        prefs(context).getString(
+            YtDlpPrefs.KEY_SLEEP_REQUESTS_SECONDS,
+            YtDlpPrefs.DEFAULT_SLEEP_REQUESTS_SECONDS,
+        )?.toDoubleOrNull() ?: YtDlpPrefs.DEFAULT_SLEEP_REQUESTS_SECONDS.toDouble()
+
+    fun useWebPoToken(context: Context): Boolean = prefs(context).getBoolean(
+        YtDlpPrefs.KEY_USE_WEB_PO_TOKEN,
+        YtDlpPrefs.DEFAULT_USE_WEB_PO_TOKEN,
+    )
+
+    fun useCache(context: Context): Boolean = prefs(context).getBoolean(
+        YtDlpPrefs.KEY_USE_CACHE,
+        YtDlpPrefs.DEFAULT_USE_CACHE,
+    )
+
+    fun autoUpdate(context: Context): Boolean = prefs(context).getBoolean(
+        YtDlpPrefs.KEY_AUTO_UPDATE,
+        YtDlpPrefs.DEFAULT_AUTO_UPDATE,
+    )
+
+    fun cacheDir(context: Context): File =
+        File(File(context.applicationContext.filesDir, "ytdlp"), "cache").apply { mkdirs() }
+
+    fun lastUpdateCheckMillis(context: Context): Long =
+        prefs(context).getLong(YtDlpPrefs.KEY_LAST_UPDATE_CHECK, 0L)
+
+    fun markUpdateChecked(context: Context, nowMillis: Long) {
+        prefs(context).edit().putLong(YtDlpPrefs.KEY_LAST_UPDATE_CHECK, nowMillis).apply()
+    }
+
     fun policy(context: Context): QueuePolicy {
         val preferences = prefs(context)
         val minDelay = preferences.intValue(

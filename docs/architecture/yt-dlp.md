@@ -21,10 +21,14 @@ ytdlp/  (Android library, org.schabi.newpipe.ytdlp)
 ├─ QueuePolicy            min delay, bot backoff, network backoff, max retries
 ├─ DownloadQueue.kt        pure state machine: enqueue/resolve/download/complete/retry/cancel
 ├─ YtDlpErrorClassifier    classifies yt-dlp stderr into BOT_CHECK / NETWORK / ...
+├─ YtDlpArgsBuilder.kt     pure yt-dlp option builder (profiles, PoToken, cookies, pacing)
+├─ YtDlpPrefs.kt           prefs keys, client profiles & PoToken bridge types
+├─ NetscapeCookies.kt      pure cookie header/Netscape conversion + auth detection
 ├─ Stores.kt               atomic JSON stores (queue.json, index.json) + query helpers
 ├─ YtDlpOutputParser       parses `@@NEWESTPIPE_META@@` and `@@NEWESTPIPE_FILE@@` print lines
 ├─ YtDlpEngine.kt          wrapper around youtubedl-android (init, execute, update, cancel)
 ├─ YtDlpStorage.kt         file layout + synchronized state mutations + prefs helpers
+├─ YtDlpCookieStore.kt     exports NewPipe/imported cookies as Netscape cookies.txt
 ├─ YtDlpDownloadService.kt single foreground worker running the queue
 ├─ ThumbnailFetcher.kt     stores thumbnails locally for offline display
 └─ YtDlpDownloads.kt       public API used by the app (enqueue/snapshot/delete/update)
@@ -79,6 +83,55 @@ tests in `ytdlp/src/test`.
 The queue sleeps in one-second slices while an anti-ban pause is active so it picks up newly
 enqueued tasks or cancellations quickly without polling yt-dlp.
 
+## Stealth / anti-ban layer
+
+Inspired by PipePipe's client/PoToken work and yt-dlp's 2026.12 YouTube extractor:
+
+- **Auto-updating yt-dlp**: youtubedl-android 0.18.1 bundles yt-dlp **2025.11.12** (13 months
+  old). When the engine starts, `YtDlpDownloads.autoUpdateIfDue()` fetches the latest yt-dlp
+  release once per day (channel configurable, stable by default) before running tasks. The
+  bundled Python 3.12 runtime satisfies yt-dlp's `>= 3.11` requirement, and the official zipimport
+  binary bundles `yt-dlp-ejs`, so no extra `--remote-components` download is needed.
+- **Client profiles with fallback chain** (`YtDlpClientProfile`):
+  - `stealth` (default): first attempt lets yt-dlp try several clients in one process:
+    `tv_samsung,web_safari,mweb,android_vr,web_embedded,ios_producer`. Recovery attempts pin
+    `web_safari`, `mweb` (only with a GVS PoToken), `android_vr`, `ios_producer`, then yt-dlp
+    defaults.
+  - `mweb` requires a GVS PoToken and is dropped from the combined list when no token could be
+    obtained. `web` is not offered because stable yt-dlp cannot download its SABR-only formats.
+  - With logged-in YouTube cookies (`LOGIN_INFO` + `SAPISID`), the `stealth` profile leaves client
+    selection to yt-dlp's authenticated defaults (`tv_downgraded`, `web`) and skips PoToken
+    prefetching, matching PipePipe's observation that logged-in sessions are more stable on those
+    clients.
+- **WebView PoToken sharing**: `App.kt` registers a `YtDlpPoTokenSource` backed by NewPipe's
+  existing BotGuard WebView (`PoTokenProviderImpl`). The streaming token is passed as
+  `mweb.gvs+…`, the player token as `mweb.player+…` and the visitor data as `visitor_data=…`
+  (with `fetch_pot=never`, since no external POT provider exists in the Android runtime). When a
+  bot check or format/PoToken failure happens, the service calls `invalidate()`, which discards
+  the BotGuard generator/visitor data so the next attempt mints a fresh token
+  (PipePipe's `SabrAttestationRetryHandler` pattern).
+- **Cookies**: `YtDlpCookieStore` exports NewPipe's ReCaptcha/restricted-mode cookie header
+  (and a user-imported `cookies.txt`) as a Netscape file, merged with `#HttpOnly_` support and
+  deduplication. `--cookies` is only passed when the feature is enabled and cookies exist.
+- **Cache persistence**: youtubedl-android forces `--no-cache-dir` unless the request already has
+  `--cache-dir`. NewestPipe passes `--cache-dir <filesDir>/ytdlp/cache` so player JS, n/sig data,
+  EJS scripts and visitor data are reused between downloads.
+- **In-process pacing**: `--sleep-requests` (default 1 s) pauses between the HTTP requests made by
+  one yt-dlp invocation; `--retries`, `--fragment-retries` and `--extractor-retries` are set to 1
+  so the controlled queue and its exponential anti-ban backoff own all retries instead of yt-dlp
+  looping internally.
+- **Error classification**: YouTube format/PoToken errors (`Requested format is not available`,
+  `Only images are available`, `PO Token`, `Unable to extract…`) are classified as `BOT_CHECK` and
+  therefore rotate to the next client, while age-restriction errors are `LOGIN_REQUIRED`.
+- **No UA spoofing / impersonation**: each yt-dlp client sends its own user agent/context; the
+  bundled Python runtime has no `curl_cffi`, so `--impersonate` is not usable and custom
+  `--user-agent` is deliberately not passed.
+
+Known limits: NewPipe's WebView token is minted for the `web` client context; if YouTube enables
+the `html5_generate_content_po_token` experiment (GVS token bound to video ID instead of visitor
+data), `mweb.gvs` may be rejected and the queue will rotate to non-PoToken clients. Stable
+yt-dlp has no SABR support, which is why PipePipe's MWEB/SABR default is not copied as-is.
+
 ## Settings
 
 | Key | Default | Meaning |
@@ -90,6 +143,12 @@ enqueued tasks or cancellations quickly without polling yt-dlp.
 | `yt_dlp_max_backoff_seconds` | `1800` | Backoff cap |
 | `yt_dlp_max_retries` | `3` | Automatic retries before `FAILED` |
 | `yt_dlp_update_channel` | `stable` | `stable` or `nightly` when updating the yt-dlp binary |
+| `yt_dlp_auto_update` | `true` | Check for a newer yt-dlp binary once per day |
+| `yt_dlp_client_profile` | `stealth` | Client profile: `auto`, `stealth`, `mweb`, `web_safari`, `android_vr`, `ios_producer`, `tv` |
+| `yt_dlp_sleep_requests_seconds` | `1` | `--sleep-requests` value between yt-dlp HTTP requests |
+| `yt_dlp_use_cookies` | `true` | Reuse NewPipe session cookies and imported `cookies.txt` |
+| `yt_dlp_use_web_potoken` | `true` | Share WebView BotGuard PoToken with `mweb` |
+| `yt_dlp_use_cache` | `true` | Persist yt-dlp cache directory between downloads |
 
 ## Storage layout
 

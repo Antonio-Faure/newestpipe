@@ -40,8 +40,19 @@ object YtDlpErrorClassifier {
 
     private val unsupportedMarkers = listOf(
         "unsupported url",
-        "no video formats found",
+    )
+
+    /**
+     * Failures that usually mean YouTube rejected the current client/PoToken rather than the URL
+     * being unsupported. Retrying with the next stealth client (and a fresh PoToken) can fix them.
+     */
+    private val formatOrTokenMarkers = listOf(
+        "po_token",
+        "po token",
+        "missing formats",
+        "only images are available",
         "requested format is not available",
+        "no video formats found",
         "unable to extract",
     )
 
@@ -51,6 +62,9 @@ object YtDlpErrorClassifier {
         "members-only",
         "private video",
         "video is private",
+        "confirm your age",
+        "age-restricted",
+        "age restricted",
         "this video is available to this channel's members",
     )
 
@@ -66,6 +80,11 @@ object YtDlpErrorClassifier {
         if (text.isBlank()) return YtDlpErrorKind.UNKNOWN
 
         return when {
+            // Age-gated videos also say "Sign in to confirm…" but are a login problem, not a bot check.
+            "confirm your age" in text || "age-restricted" in text || "age restricted" in text -> {
+                YtDlpErrorKind.LOGIN_REQUIRED
+            }
+
             botCheckMarkers.any { it in text } -> YtDlpErrorKind.BOT_CHECK
             // yt-dlp reports 403 on YouTube when a stream request is rejected by the anti-bot
             // layer. A bare 403 on another site is not treated as a bot check.
@@ -76,6 +95,14 @@ object YtDlpErrorClassifier {
             rateLimitMarkers.any { it in text } -> YtDlpErrorKind.RATE_LIMITED
             storageMarkers.any { it in text } -> YtDlpErrorKind.STORAGE
             loginMarkers.any { it in text } -> YtDlpErrorKind.LOGIN_REQUIRED
+            formatOrTokenMarkers.any { it in text } -> {
+                if ("youtube" in text || "googlevideo" in text) {
+                    YtDlpErrorKind.BOT_CHECK
+                } else {
+                    YtDlpErrorKind.UNSUPPORTED
+                }
+            }
+
             unsupportedMarkers.any { it in text } -> YtDlpErrorKind.UNSUPPORTED
             networkMarkers.any { it in text } -> YtDlpErrorKind.NETWORK
             else -> YtDlpErrorKind.UNKNOWN
