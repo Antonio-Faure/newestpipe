@@ -7,6 +7,7 @@ import org.schabi.newpipe.extractor.Image;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.stream.StreamType;
+import org.schabi.newpipe.offline.OfflineStreamInfo;
 import org.schabi.newpipe.util.ExtractorHelper;
 
 import java.io.Serializable;
@@ -33,6 +34,9 @@ public class PlayQueueItem implements Serializable {
     @NonNull
     private final StreamType streamType;
 
+    @Nullable
+    private StreamInfo localStreamInfo;
+
     private boolean isAutoQueued;
 
     private long recoveryPosition;
@@ -42,6 +46,7 @@ public class PlayQueueItem implements Serializable {
         this(info.getName(), info.getUrl(), info.getServiceId(), info.getDuration(),
                 info.getThumbnails(), info.getUploaderName(),
                 info.getUploaderUrl(), info.getStreamType());
+        this.localStreamInfo = info instanceof OfflineStreamInfo ? info : null;
 
         if (info.getStartPosition() > 0) {
             setRecoveryPosition(info.getStartPosition() * 1000);
@@ -67,6 +72,7 @@ public class PlayQueueItem implements Serializable {
         this.uploader = uploader != null ? uploader : EMPTY_STRING;
         this.uploaderUrl = uploaderUrl;
         this.streamType = streamType;
+        this.localStreamInfo = null;
 
         this.recoveryPosition = RECOVERY_UNSET;
     }
@@ -137,8 +143,34 @@ public class PlayQueueItem implements Serializable {
         return error;
     }
 
+    /**
+     * @return whether this item is backed by a downloaded file played through the regular player
+     */
+    public boolean isOffline() {
+        return localStreamInfo instanceof OfflineStreamInfo;
+    }
+
+    /**
+     * @return the offline library item id backing this queue item, or {@code null}
+     */
+    @Nullable
+    public String getOfflineItemId() {
+        return localStreamInfo instanceof OfflineStreamInfo
+                ? ((OfflineStreamInfo) localStreamInfo).getOfflineItemId() : null;
+    }
+
+    @Nullable
+    public StreamInfo getLocalStreamInfo() {
+        return localStreamInfo;
+    }
+
     @NonNull
     public Single<StreamInfo> getStream() {
+        if (localStreamInfo != null) {
+            return Single.fromCallable(() -> localStreamInfo)
+                    .subscribeOn(Schedulers.io())
+                    .doOnError(throwable -> error = throwable);
+        }
         return ExtractorHelper.getStreamInfo(this.serviceId, this.url, false)
                 .subscribeOn(Schedulers.io())
                 .doOnError(throwable -> error = throwable);

@@ -138,13 +138,6 @@
             android:label="@string/app_name"
             android:launchMode="singleTask" />
 
-        <!-- NewestPipe: offline playback of yt-dlp downloads -->
-        <activity
-            android:name=".offline.OfflinePlayerActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-            android:exported="false"
-            android:label="@string/offline_library_title" />
-
         <service android:name="us.shandian.giga.service.DownloadManagerService"
             android:foregroundServiceType="dataSync" />
 

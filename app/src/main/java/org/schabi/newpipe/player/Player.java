@@ -103,7 +103,7 @@ import org.schabi.newpipe.extractor.stream.StreamType;
 import org.schabi.newpipe.extractor.stream.VideoStream;
 import org.schabi.newpipe.fragments.detail.VideoDetailFragment;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
-import org.schabi.newpipe.offline.OfflinePlayerActivity;
+import org.schabi.newpipe.offline.OfflinePlayback;
 import org.schabi.newpipe.player.event.PlayerEventListener;
 import org.schabi.newpipe.player.event.PlayerServiceEventListener;
 import org.schabi.newpipe.player.helper.AudioReactor;
@@ -140,6 +140,7 @@ import org.schabi.newpipe.util.potoken.PoTokenProviderImpl;
 import org.schabi.newpipe.ytdlp.EnqueueResult;
 import org.schabi.newpipe.ytdlp.OfflineMediaItem;
 import org.schabi.newpipe.ytdlp.YtDlpDownloads;
+import org.schabi.newpipe.ytdlp.YtDlpExtras;
 import org.schabi.newpipe.ytdlp.YtDlpFormat;
 import org.schabi.newpipe.ytdlp.YtDlpStorage;
 
@@ -843,6 +844,8 @@ public final class Player implements PlaybackListener, Listener {
         intentFilter.addAction(Intent.ACTION_SCREEN_ON);
         intentFilter.addAction(Intent.ACTION_SCREEN_OFF);
         intentFilter.addAction(Intent.ACTION_HEADSET_PLUG);
+        intentFilter.addAction(YtDlpExtras.ACTION_QUEUE_CHANGED);
+        intentFilter.addAction(YtDlpExtras.ACTION_TASK_FINISHED);
     }
 
     private void onBroadcastReceived(final Intent intent) {
@@ -1785,7 +1788,7 @@ public final class Player implements PlaybackListener, Listener {
 
     private static void launchOfflinePlayer(@NonNull final Context context,
                                             @NonNull final OfflineMediaItem item) {
-        OfflinePlayerActivity.launch(context, item.getFilePath(), item.getTitle(), item.getId());
+        OfflinePlayback.launch(context, item);
     }
 
     private void invalidateCurrentStreamCache() {

@@ -26,6 +26,11 @@
         android:title="@string/ytdlp_settings_update_title"
         app:iconSpaceReserved="false" />
 
+    <Preference
+        android:key="yt_dlp_download_folder"
+        android:title="@string/ytdlp_settings_download_folder_title"
+        app:iconSpaceReserved="false" />
+
     <ListPreference
         android:defaultValue="stable"
         android:entries="@array/yt_dlp_update_channel_entries"

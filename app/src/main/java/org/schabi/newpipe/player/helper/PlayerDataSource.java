@@ -161,6 +161,17 @@ public class PlayerDataSource {
                 .setContinueLoadingCheckIntervalBytes(progressiveLoadIntervalBytes);
     }
 
+    /**
+     * Factory for local downloaded files (`file://` and `content://` URIs). It does not use the
+     * HTTP cache data source, since ExoPlayer's cache would duplicate the local media.
+     *
+     * @return a progressive media source factory backed by the default (local) data source
+     */
+    public ProgressiveMediaSource.Factory getLocalProgressiveMediaSourceFactory() {
+        return new ProgressiveMediaSource.Factory(cachelessDataSourceFactory)
+                .setContinueLoadingCheckIntervalBytes(progressiveLoadIntervalBytes);
+    }
+
     public SsMediaSource.Factory getSSMediaSourceFactory() {
         return new SsMediaSource.Factory(
                 new DefaultSsChunkSource.Factory(cachelessDataSourceFactory),

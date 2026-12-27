@@ -13,11 +13,30 @@ import java.io.File
  */
 object OfflineLibrarySidecars {
     const val SUFFIX = ".meta.json"
+    private const val MANAGED_SIDECAR_DIR = ".sidecars"
 
     fun sidecarFileFor(mediaFilePath: String): File = File(mediaFilePath + SUFFIX)
 
-    fun write(item: OfflineMediaItem): Boolean = runCatching {
-        val file = sidecarFileFor(item.filePath)
+    /** Sidecar location for items published to shared storage (no sibling file on disk). */
+    fun managedSidecarFile(downloadsDir: File, itemId: String): File {
+        val dir = File(downloadsDir, MANAGED_SIDECAR_DIR).apply { mkdirs() }
+        val safeId = itemId.replace(Regex("[^A-Za-z0-9._-]"), "_").take(120)
+        return File(dir, "$safeId$SUFFIX")
+    }
+
+    private fun isContentPath(path: String): Boolean = path.startsWith("content://")
+
+    fun write(item: OfflineMediaItem, downloadsDir: File? = null): Boolean = runCatching {
+        val file = if (isContentPath(item.filePath)) {
+            val dir = downloadsDir ?: return false
+            managedSidecarFile(dir, item.id)
+        } else {
+            sidecarFileFor(item.filePath)
+        }
+        writeSidecar(file, item)
+    }.getOrDefault(false)
+
+    private fun writeSidecar(file: File, item: OfflineMediaItem): Boolean {
         val content = YtDlpJson.encodeToString(OfflineMediaItem.serializer(), item)
         val temp = File(file.parentFile, "${file.name}.tmp")
         temp.writeText(content)
@@ -25,36 +44,54 @@ object OfflineLibrarySidecars {
             file.writeText(content)
             temp.delete()
         }
-        true
-    }.getOrDefault(false)
+        return true
+    }
 
     fun deleteFor(mediaFilePath: String) {
         runCatching { sidecarFileFor(mediaFilePath).delete() }
+    }
+
+    fun deleteManaged(downloadsDir: File, itemId: String) {
+        runCatching { managedSidecarFile(downloadsDir, itemId).delete() }
     }
 
     fun decode(content: String): OfflineMediaItem? = runCatching {
         YtDlpJson.decodeFromString(OfflineMediaItem.serializer(), content)
     }.getOrNull()
 
-    /** Reads valid sidecars whose media file still exists inside [downloadsDir]. */
-    fun readAll(downloadsDir: File): List<OfflineMediaItem> {
+    /** Reads valid sidecars whose media file still exists inside [downloadsDir] or in storage. */
+    fun readAll(
+        downloadsDir: File,
+        mediaExists: (String) -> Boolean = { File(it).isFile },
+    ): List<OfflineMediaItem> {
         val files = downloadsDir.listFiles() ?: return emptyList()
-        return files.asSequence()
+        val legacy = files.asSequence()
             .filter { it.isFile && it.name.endsWith(SUFFIX) }
             .mapNotNull { sidecar ->
                 val item = runCatching { decode(sidecar.readText()) }.getOrNull()
                     ?: return@mapNotNull null
                 if (item.filePath.isBlank() ||
+                    isContentPath(item.filePath) ||
                     !PathSafety.isInside(downloadsDir, item.filePath) ||
-                    !File(item.filePath).isFile
+                    !mediaExists(item.filePath)
                 ) {
                     null
                 } else {
                     item
                 }
             }
-            .distinctBy { it.id }
-            .toList()
+        val managed = File(downloadsDir, MANAGED_SIDECAR_DIR).listFiles().orEmpty().asSequence()
+            .filter { it.isFile && it.name.endsWith(SUFFIX) }
+            .mapNotNull { sidecar ->
+                val item = runCatching { decode(sidecar.readText()) }.getOrNull()
+                    ?: return@mapNotNull null
+                if (!isContentPath(item.filePath) || !mediaExists(item.filePath)) {
+                    null
+                } else {
+                    item
+                }
+            }
+        return (legacy + managed).distinctBy { it.id }.toList()
     }
 }
 
@@ -82,14 +119,20 @@ object OfflineLibraryMaintenance {
         store: OfflineLibraryStore,
         nowMillis: Long,
         stalePartialAgeMs: Long = STALE_PARTIAL_AGE_MS,
+        mediaExists: (String) -> Boolean = { File(it).isFile },
     ): ReconcileResult {
         val state = store.load()
         val existing = state.items.filter { item ->
-            PathSafety.isInside(downloadsDir, item.filePath) && File(item.filePath).isFile
+            val path = item.filePath
+            if (path.startsWith("content://")) {
+                mediaExists(path)
+            } else {
+                PathSafety.isInside(downloadsDir, path) && mediaExists(path)
+            }
         }
         val removedMissing = state.items.size - existing.size
         val existingIds = existing.map { it.id }.toSet()
-        val restored = OfflineLibrarySidecars.readAll(downloadsDir)
+        val restored = OfflineLibrarySidecars.readAll(downloadsDir, mediaExists)
             .filter { it.id !in existingIds }
         val merged = (existing + restored)
             .distinctBy { it.id }
@@ -101,7 +144,17 @@ object OfflineLibraryMaintenance {
             .filter { it.isFile && it.name.endsWith(OfflineLibrarySidecars.SUFFIX) }
             .forEach { sidecar ->
                 val mediaPath = sidecar.absolutePath.removeSuffix(OfflineLibrarySidecars.SUFFIX)
-                if (!PathSafety.isInside(downloadsDir, mediaPath) || !File(mediaPath).isFile) {
+                if (!PathSafety.isInside(downloadsDir, mediaPath) || !mediaExists(mediaPath)) {
+                    if (sidecar.delete()) removedOrphanSidecars++
+                }
+            }
+        File(downloadsDir, ".sidecars").listFiles().orEmpty().asSequence()
+            .filter { it.isFile && it.name.endsWith(OfflineLibrarySidecars.SUFFIX) }
+            .forEach { sidecar ->
+                val item = runCatching { OfflineLibrarySidecars.decode(sidecar.readText()) }.getOrNull()
+                if (item == null || !item.filePath.startsWith("content://") ||
+                    !mediaExists(item.filePath)
+                ) {
                     if (sidecar.delete()) removedOrphanSidecars++
                 }
             }

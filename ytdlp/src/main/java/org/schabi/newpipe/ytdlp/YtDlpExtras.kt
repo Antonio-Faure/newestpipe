@@ -7,7 +7,7 @@ package org.schabi.newpipe.ytdlp
 
 /** Intent extras and broadcast actions shared between the module and the app. */
 object YtDlpExtras {
-    const val PLAYER_ACTIVITY_CLASS = "org.schabi.newpipe.offline.OfflinePlayerActivity"
+    const val MAIN_ACTIVITY_CLASS = "org.schabi.newpipe.MainActivity"
     const val EXTRA_FILE_PATH = "ytdlp_file_path"
     const val EXTRA_TITLE = "ytdlp_title"
     const val EXTRA_ITEM_ID = "ytdlp_item_id"

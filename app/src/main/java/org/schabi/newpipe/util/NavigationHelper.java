@@ -414,10 +414,39 @@ public final class NavigationHelper {
                                                @NonNull final String title,
                                                @Nullable final PlayQueue playQueue,
                                                final boolean switchingPlayers) {
+        openVideoDetailFragment(context, fragmentManager, serviceId, url, title, playQueue,
+                switchingPlayers, false);
+    }
+
+    /**
+     * Opens the video detail fragment in the player holder. When {@code forceAutoPlay} is true
+     * (for example when the user taps a downloaded video in the offline library), playback starts
+     * immediately even if autoplay is disabled in the settings.
+     *
+     * @param context           the context used to resolve player settings and open the fragment
+     * @param fragmentManager   the fragment manager hosting the player fragment
+     * @param serviceId         the streaming service id
+     * @param url               the stream URL
+     * @param title             the stream title
+     * @param playQueue         the play queue to play, or {@code null} to extract it
+     * @param switchingPlayers  whether the player is being switched to the main player
+     * @param forceAutoPlay     whether to start playback regardless of the autoplay setting
+     */
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public static void openVideoDetailFragment(@NonNull final Context context,
+                                               @NonNull final FragmentManager fragmentManager,
+                                               final int serviceId,
+                                               @Nullable final String url,
+                                               @NonNull final String title,
+                                               @Nullable final PlayQueue playQueue,
+                                               final boolean switchingPlayers,
+                                               final boolean forceAutoPlay) {
 
         final boolean autoPlay;
         @Nullable final PlayerType playerType = PlayerHolder.getInstance().getType();
-        if (playerType == null) {
+        if (forceAutoPlay) {
+            autoPlay = true;
+        } else if (playerType == null) {
             // no player open
             autoPlay = PlayerHelper.isAutoplayAllowedByUser(context);
         } else if (switchingPlayers) {
@@ -434,6 +463,7 @@ public final class NavigationHelper {
         final RunnableWithVideoDetailFragment onVideoDetailFragmentReady = detailFragment -> {
             expandMainPlayer(detailFragment.requireActivity());
             detailFragment.setAutoPlay(autoPlay);
+            detailFragment.setForcePlayOnLoad(forceAutoPlay);
             if (switchingPlayers && TextUtils.equals(detailFragment.getUrl(), url)) {
                 // Situation when user switches from players to main player. All needed data is
                 // here, we can start watching (assuming newQueue equals playQueue).

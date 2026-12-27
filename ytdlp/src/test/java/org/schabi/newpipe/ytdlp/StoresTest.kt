@@ -242,6 +242,63 @@ class StoresTest {
         assertNull(YtDlpOutputParser.parseFilePathLine("random line"))
         assertFalse(YtDlpOutputParser.META_TEMPLATE.startsWith("after_move"))
     }
+
+    @Test
+    fun `info json parser extracts title and full multi-line description`() {
+        val description = "Line 1\nLine 2\twith a tab"
+        val json = """
+            {
+              "id": "abc123",
+              "title": "My title",
+              "uploader": "Channel",
+              "duration": 125.4,
+              "thumbnail": "https://i.ytimg.com/x.jpg",
+              "description": "Line 1\nLine 2\twith a tab"
+            }
+        """.trimIndent()
+        val metadata = YtDlpOutputParser.parseInfoJson(json)
+        assertNotNull(metadata)
+        assertEquals("abc123", metadata?.videoId)
+        assertEquals("My title", metadata?.title)
+        assertEquals("Channel", metadata?.uploader)
+        assertEquals(125L, metadata?.durationSeconds)
+        assertEquals(description, metadata?.description)
+
+        val merged = YtDlpOutputParser.mergeMetadata(
+            metadata,
+            DownloadMetadata(title = "Fallback title", uploader = "Fallback channel"),
+        )
+        assertEquals("My title", merged.title)
+        assertEquals("Channel", merged.uploader)
+        assertEquals(description, merged.description)
+        assertNull(YtDlpOutputParser.parseInfoJson("not json"))
+    }
+
+    @Test
+    fun `managed sidecars persist shared-storage items and reconcile with media callback`() {
+        val dir = tempDir()
+        val uri = "content://media/external/downloads/42"
+        val shared = item("shared").copy(
+            filePath = uri,
+            description = "Saved description",
+            sharedUris = listOf("content://media/external/downloads/43"),
+        )
+        assertTrue(OfflineLibrarySidecars.write(shared, dir))
+        val restored = OfflineLibrarySidecars.readAll(dir) { it == uri }
+        assertEquals(listOf("shared"), restored.map { it.id })
+        assertEquals("Saved description", restored.first().description)
+        assertEquals(emptyList<OfflineMediaItem>(), OfflineLibrarySidecars.readAll(dir) { false })
+
+        val store = OfflineLibraryStore(File(dir, "index.json"))
+        val result = OfflineLibraryMaintenance.reconcile(
+            dir,
+            store,
+            nowMillis = 10_000L,
+            mediaExists = { it == uri },
+        )
+        assertEquals(1, result.restoredFromSidecars)
+        assertEquals(uri, result.state.items.single().filePath)
+    }
 }
 
 class ErrorClassifierTest {

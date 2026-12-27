@@ -262,6 +262,14 @@ public interface PlaybackResolver extends Resolver<StreamInfo, MediaSource> {
                                         final StreamInfo streamInfo,
                                         final String cacheKey,
                                         final MediaItemTag metadata) throws ResolverException {
+        if (stream.isUrl() && isLocalUri(stream.getContent())) {
+            throwResolverExceptionIfUrlNullOrEmpty(stream.getContent());
+            return dataSource.getLocalProgressiveMediaSourceFactory().createMediaSource(
+                    new MediaItem.Builder()
+                            .setTag(metadata)
+                            .setUri(Uri.parse(stream.getContent()))
+                            .build());
+        }
         if (streamInfo.getService() == ServiceList.YouTube) {
             return createYoutubeMediaSource(stream, streamInfo, dataSource, cacheKey, metadata);
         }
@@ -537,6 +545,14 @@ public interface PlaybackResolver extends Resolver<StreamInfo, MediaSource> {
 
 
     //region Utils
+    private static boolean isLocalUri(@Nullable final String url) {
+        if (url == null) {
+            return false;
+        }
+        final String lower = url.toLowerCase(java.util.Locale.ROOT);
+        return lower.startsWith("file://") || lower.startsWith("content://");
+    }
+
     private static Uri manifestUrlToUri(final String manifestUrl) {
         return Uri.parse(Objects.requireNonNullElse(manifestUrl, ""));
     }

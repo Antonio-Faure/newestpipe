@@ -12,6 +12,7 @@ import static org.schabi.newpipe.util.ExtractorHelper.showMetaInfoInTextView;
 import static org.schabi.newpipe.util.ListHelper.getUrlAndNonTorrentStreams;
 import static org.schabi.newpipe.util.NavigationHelper.openPlayQueue;
 
+import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -21,9 +22,12 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.content.res.ColorStateList;
 import android.database.ContentObserver;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RotateDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -45,6 +49,8 @@ import android.widget.RelativeLayout;
 import android.widget.Toast;
 
 import androidx.annotation.AttrRes;
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -119,7 +125,9 @@ import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.image.CoilHelper;
-import org.schabi.newpipe.offline.OfflinePlayerActivity;
+import org.schabi.newpipe.offline.OfflinePlayback;
+import org.schabi.newpipe.ytdlp.DownloadStatus;
+import org.schabi.newpipe.ytdlp.DownloadUiState;
 import org.schabi.newpipe.ytdlp.EnqueueResult;
 import org.schabi.newpipe.ytdlp.OfflineMediaItem;
 import org.schabi.newpipe.ytdlp.YtDlpDownloads;
@@ -138,6 +146,7 @@ import java.util.function.Consumer;
 
 import coil3.util.CoilUtils;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
@@ -204,8 +213,13 @@ public final class VideoDetailFragment
     @State
     @Nullable
     protected String url = null;
+    @State
+    @Nullable
+    protected String offlineItemId = null;
     @Nullable
     protected PlayQueue playQueue = null;
+    @Nullable
+    private ObjectAnimator downloadSpinnerAnimator = null;
     @State
     int bottomSheetState = BottomSheetBehavior.STATE_EXPANDED;
     @State
@@ -213,6 +227,8 @@ public final class VideoDetailFragment
     @State
     protected boolean autoPlayEnabled = true;
     private boolean forceFullscreen = false;
+    private boolean forcePlayRequested = false;
+    private boolean offlineErrorDialogShown = false;
 
     @Nullable
     private StreamInfo currentInfo = null;
@@ -379,6 +395,7 @@ public final class VideoDetailFragment
         activity.sendBroadcast(new Intent(ACTION_VIDEO_FRAGMENT_RESUMED));
 
         updateOverlayPlayQueueButtonVisibility();
+        updateDownloadControl();
 
         setupBrightness();
 
@@ -425,6 +442,10 @@ public final class VideoDetailFragment
         }
         activity.getContentResolver().unregisterContentObserver(settingsContentObserver);
 
+        if (downloadSpinnerAnimator != null) {
+            downloadSpinnerAnimator.cancel();
+            downloadSpinnerAnimator = null;
+        }
         if (positionSubscriber != null) {
             positionSubscriber.dispose();
         }
@@ -514,15 +535,7 @@ public final class VideoDetailFragment
                         dialog -> dialog.show(getParentFragmentManager(), TAG)));
             }
         }));
-        binding.detailControlsDownload.setOnClickListener(v -> {
-            if (shouldDownloadWithYtDlpBeforeWatch() && enqueueYtDlpDownloadThenPlay()) {
-                return;
-            }
-            if (PermissionHelper.checkStoragePermissions(activity,
-                    PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE)) {
-                openDownloadDialog();
-            }
-        });
+        binding.detailControlsDownload.setOnClickListener(v -> handleDownloadActionClick());
         binding.detailControlsShare.setOnClickListener(makeOnClickListener(info ->
                 ShareUtils.shareText(requireContext(), info.getName(), info.getUrl(),
                         info.getThumbnails())));
@@ -557,6 +570,206 @@ public final class VideoDetailFragment
         });
     }
 
+    @Nullable
+    private String currentDownloadUrl() {
+        if (currentInfo == null) {
+            return null;
+        }
+        final String originalUrl = currentInfo.getOriginalUrl();
+        if (!isEmpty(originalUrl) && originalUrl.startsWith("http")) {
+            return originalUrl;
+        }
+        return currentInfo.getUrl();
+    }
+
+    private void handleDownloadActionClick() {
+        if (activity == null || currentInfo == null) {
+            return;
+        }
+        final String downloadUrl = currentDownloadUrl();
+        if (isEmpty(downloadUrl) || !YtDlpStorage.isEnabled(activity)) {
+            if (PermissionHelper.checkStoragePermissions(activity,
+                    PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE)) {
+                openDownloadDialog();
+            }
+            return;
+        }
+        final Context ctx = activity.getApplicationContext();
+        final DownloadStatus status = YtDlpDownloads.downloadStatus(ctx, downloadUrl);
+        switch (status.getState()) {
+            case DOWNLOADED:
+                confirmDeleteDownload(status.getItemId());
+                break;
+            case QUEUED:
+            case DOWNLOADING:
+                if (status.getTaskId() != null) {
+                    YtDlpDownloads.cancel(ctx, status.getTaskId());
+                    Toast.makeText(activity, R.string.ytdlp_download_cancelled,
+                            Toast.LENGTH_SHORT).show();
+                }
+                updateDownloadControl();
+                break;
+            case FAILED:
+                if (status.getTaskId() != null && YtDlpDownloads.retry(ctx, status.getTaskId())) {
+                    Toast.makeText(activity, R.string.ytdlp_download_queued_short,
+                            Toast.LENGTH_SHORT).show();
+                }
+                updateDownloadControl();
+                break;
+            case NOT_DOWNLOADED:
+            default:
+                final EnqueueResult result = YtDlpDownloads.enqueue(ctx, downloadUrl,
+                        YtDlpFormat.VIDEO_BEST, false);
+                if (result.getTaskId() != null) {
+                    Toast.makeText(activity, R.string.ytdlp_download_queued_short,
+                            Toast.LENGTH_SHORT).show();
+                } else if (result.getExistingItemId() != null) {
+                    OfflinePlayback.launch(ctx, result.getExistingItemId());
+                } else {
+                    final String error = result.getErrorMessage() != null
+                            ? result.getErrorMessage() : getString(R.string.general_error);
+                    Toast.makeText(activity, getString(R.string.ytdlp_download_failed, error),
+                            Toast.LENGTH_LONG).show();
+                }
+                updateDownloadControl();
+                break;
+        }
+    }
+
+    private boolean handleDownloadActionLongClick() {
+        if (activity == null) {
+            return false;
+        }
+        final String downloadUrl = currentDownloadUrl();
+        if (!isEmpty(downloadUrl) && YtDlpStorage.isEnabled(activity)) {
+            final DownloadStatus status = YtDlpDownloads.downloadStatus(
+                    activity.getApplicationContext(), downloadUrl);
+            if (status.getState() == DownloadUiState.DOWNLOADED && status.getItemId() != null) {
+                OfflinePlayback.launch(activity, status.getItemId());
+                return true;
+            }
+        }
+        return isYtDlpAvailableForCurrentVideo() && enqueueYtDlpDownloadThenPlay();
+    }
+
+    private void confirmDeleteDownload(@Nullable final String itemId) {
+        if (activity == null || isEmpty(itemId) || currentInfo == null) {
+            return;
+        }
+        final String videoTitle = currentInfo.getName();
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.ytdlp_delete_title)
+                .setMessage(getString(R.string.ytdlp_delete_message, videoTitle))
+                .setPositiveButton(R.string.ytdlp_playback_delete, (dialog, which) -> {
+                    if (activity == null || itemId == null) {
+                        return;
+                    }
+                    YtDlpDownloads.deleteItem(activity.getApplicationContext(), itemId);
+                    Toast.makeText(activity, R.string.ytdlp_deleted, Toast.LENGTH_SHORT).show();
+                    updateDownloadControl();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /**
+     * Updates the detail-page download control: red check when not downloaded, rotating loading
+     * indicator while queued/downloading, green check when downloaded, and a contextual action
+     * (download / cancel / delete / retry).
+     */
+    private void updateDownloadControl() {
+        if (binding == null || activity == null || currentInfo == null) {
+            return;
+        }
+        if (downloadSpinnerAnimator != null) {
+            downloadSpinnerAnimator.cancel();
+            downloadSpinnerAnimator = null;
+        }
+        final boolean live = StreamTypeUtil.isLiveStream(currentInfo.getStreamType());
+        if (live) {
+            binding.detailControlsDownload.setVisibility(View.GONE);
+            return;
+        }
+        final String downloadUrl = currentDownloadUrl();
+        final boolean ytDlpEnabled = YtDlpStorage.isEnabled(activity)
+                && !isEmpty(downloadUrl) && downloadUrl.startsWith("http");
+        if (!ytDlpEnabled) {
+            binding.detailControlsDownload.setVisibility(View.VISIBLE);
+            binding.detailControlsDownload.setCompoundDrawablesWithIntrinsicBounds(
+                    null, AppCompatResources.getDrawable(requireContext(),
+                            R.drawable.ic_file_download), null, null);
+            binding.detailControlsDownload.setCompoundDrawableTintList(null);
+            binding.detailControlsDownload.setText(R.string.download);
+            binding.detailControlsDownload.setContentDescription(
+                    getString(R.string.controls_download_desc));
+            return;
+        }
+        binding.detailControlsDownload.setVisibility(View.VISIBLE);
+        final DownloadStatus status = YtDlpDownloads.downloadStatus(
+                activity.getApplicationContext(), downloadUrl);
+        switch (status.getState()) {
+            case DOWNLOADED:
+                setDetailDownloadState(R.drawable.ic_download_check_circle,
+                        R.color.download_status_downloaded,
+                        R.string.ytdlp_action_delete,
+                        getString(R.string.ytdlp_status_downloaded) + " — "
+                                + getString(R.string.ytdlp_action_delete));
+                break;
+            case QUEUED:
+            case DOWNLOADING:
+                setDetailDownloadLoading(status);
+                break;
+            case FAILED:
+                setDetailDownloadState(R.drawable.ic_download_check_circle,
+                        R.color.download_status_not_downloaded,
+                        R.string.ytdlp_action_retry,
+                        getString(R.string.ytdlp_status_failed) + " — "
+                                + getString(R.string.ytdlp_action_retry));
+                break;
+            case NOT_DOWNLOADED:
+            default:
+                setDetailDownloadState(R.drawable.ic_download_check_circle,
+                        R.color.download_status_not_downloaded,
+                        R.string.download,
+                        getString(R.string.ytdlp_status_not_downloaded) + " — "
+                                + getString(R.string.download));
+                break;
+        }
+    }
+
+    private void setDetailDownloadState(@DrawableRes final int iconRes,
+                                        @ColorRes final int tintRes,
+                                        @StringRes final int labelRes,
+                                        @NonNull final String contentDescription) {
+        final Drawable icon = AppCompatResources.getDrawable(requireContext(), iconRes);
+        binding.detailControlsDownload.setCompoundDrawablesWithIntrinsicBounds(
+                null, icon, null, null);
+        binding.detailControlsDownload.setCompoundDrawableTintList(
+                ColorStateList.valueOf(ContextCompat.getColor(requireContext(), tintRes)));
+        binding.detailControlsDownload.setText(labelRes);
+        binding.detailControlsDownload.setContentDescription(contentDescription);
+    }
+
+    private void setDetailDownloadLoading(@NonNull final DownloadStatus status) {
+        final Drawable drawable = AppCompatResources.getDrawable(requireContext(),
+                R.drawable.ic_download_loading);
+        binding.detailControlsDownload.setCompoundDrawablesWithIntrinsicBounds(
+                null, drawable, null, null);
+        binding.detailControlsDownload.setCompoundDrawableTintList(null);
+        if (drawable instanceof RotateDrawable) {
+            downloadSpinnerAnimator = ObjectAnimator.ofInt(drawable, "level", 0, 10000);
+            downloadSpinnerAnimator.setDuration(1000);
+            downloadSpinnerAnimator.setRepeatCount(ValueAnimator.INFINITE);
+            downloadSpinnerAnimator.start();
+        }
+        binding.detailControlsDownload.setText(R.string.ytdlp_action_cancel);
+        final String statusText = status.getState() == DownloadUiState.QUEUED
+                ? getString(R.string.ytdlp_status_queued)
+                : getString(R.string.ytdlp_status_downloading, status.getProgress());
+        binding.detailControlsDownload.setContentDescription(statusText + " — "
+                + getString(R.string.ytdlp_action_cancel));
+    }
+
     private View.OnClickListener makeOnClickListener(final Consumer<StreamInfo> consumer) {
         return v -> {
             if (!isLoading.get() && currentInfo != null) {
@@ -583,12 +796,7 @@ public final class VideoDetailFragment
         binding.detailControlsPopup.setOnLongClickListener(makeOnLongClickListener(info ->
             openPopupPlayer(true)
         ));
-        binding.detailControlsDownload.setOnLongClickListener(v -> {
-            if (isYtDlpAvailableForCurrentVideo() && enqueueYtDlpDownloadThenPlay()) {
-                return true;
-            }
-            return false;
-        });
+        binding.detailControlsDownload.setOnLongClickListener(v -> handleDownloadActionLongClick());
 
         final View.OnLongClickListener overlayListener = makeOnLongClickListener(info ->
                 openChannel(info.getUploaderUrl(), info.getUploaderName()));
@@ -874,7 +1082,28 @@ public final class VideoDetailFragment
 
     private void runWorker(final boolean forceLoad, final boolean addToBackStack) {
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
-        currentWorker = ExtractorHelper.getStreamInfo(serviceId, url, forceLoad)
+        final Context appContext = requireContext().getApplicationContext();
+        if (offlineItemId != null && (playQueue == null || playQueue.getItem() == null
+                || !playQueue.getItem().isOffline())) {
+            final OfflineMediaItem offlineItem = YtDlpDownloads.findItemById(
+                    appContext, offlineItemId);
+            if (offlineItem != null) {
+                final StreamInfo localInfo = OfflinePlayback.buildStreamInfo(
+                        appContext, offlineItem);
+                playQueue = new SinglePlayQueue(new PlayQueueItem(localInfo));
+            } else {
+                offlineItemId = null;
+            }
+        }
+        final Single<StreamInfo> single;
+        if (playQueue != null && playQueue.getItem() != null
+                && playQueue.getItem().isOffline()) {
+            final StreamInfo localInfo = playQueue.getItem().getLocalStreamInfo();
+            single = Single.fromCallable(() -> localInfo);
+        } else {
+            single = ExtractorHelper.getStreamInfo(serviceId, url, forceLoad);
+        }
+        currentWorker = single
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(result -> {
@@ -896,7 +1125,8 @@ public final class VideoDetailFragment
                             }
                         }
 
-                        if (isAutoplayEnabled() || forceFullscreen) {
+                        if (isAutoplayEnabled() || forceFullscreen || forcePlayRequested) {
+                            forcePlayRequested = false;
                             openVideoPlayerAutoFullscreen();
                         }
                     }
@@ -916,21 +1146,21 @@ public final class VideoDetailFragment
         tabIcons.clear();
         tabContentDescriptions.clear();
 
-        if (shouldShowComments()) {
+        if (offlineItemId == null && shouldShowComments()) {
             pageAdapter.addFragment(
                     CommentsFragment.getInstance(serviceId, url, title), COMMENTS_TAB_TAG);
             tabIcons.add(R.drawable.ic_comment);
             tabContentDescriptions.add(R.string.comments_tab_description);
         }
 
-        if (showRelatedItems && binding.relatedItemsLayout == null) {
+        if (offlineItemId == null && showRelatedItems && binding.relatedItemsLayout == null) {
             // temp empty fragment. will be updated in handleResult
             pageAdapter.addFragment(EmptyFragment.newInstance(false), RELATED_TAB_TAG);
             tabIcons.add(R.drawable.ic_art_track);
             tabContentDescriptions.add(R.string.related_items_tab_description);
         }
 
-        if (showDescription) {
+        if (showDescription || offlineItemId != null) {
             // temp empty fragment. will be updated in handleResult
             pageAdapter.addFragment(EmptyFragment.newInstance(false), DESCRIPTION_TAB_TAG);
             tabIcons.add(R.drawable.ic_description);
@@ -970,7 +1200,7 @@ public final class VideoDetailFragment
     }
 
     private void updateTabs(@NonNull final StreamInfo info) {
-        if (showRelatedItems) {
+        if (offlineItemId == null && showRelatedItems) {
             if (binding.relatedItemsLayout == null) { // phone
                 pageAdapter.updateItem(RELATED_TAB_TAG, RelatedItemsFragment.getInstance(info));
             } else { // tablet + TV
@@ -979,9 +1209,11 @@ public final class VideoDetailFragment
                         .commitAllowingStateLoss();
                 binding.relatedItemsLayout.setVisibility(isFullscreen() ? View.GONE : View.VISIBLE);
             }
+        } else if (binding.relatedItemsLayout != null) {
+            binding.relatedItemsLayout.setVisibility(View.GONE);
         }
 
-        if (showDescription) {
+        if (showDescription || offlineItemId != null) {
             pageAdapter.updateItem(DESCRIPTION_TAB_TAG, new DescriptionFragment(info));
         }
 
@@ -993,6 +1225,9 @@ public final class VideoDetailFragment
     }
 
     private boolean shouldShowComments() {
+        if (offlineItemId != null) {
+            return false;
+        }
         try {
             return showComments && NewPipe.getService(serviceId)
                     .getServiceInfo()
@@ -1163,7 +1398,10 @@ public final class VideoDetailFragment
 
     private boolean isYtDlpAvailableForCurrentVideo() {
         return activity != null && currentInfo != null && url != null
-                && url.startsWith("http") && YtDlpStorage.isEnabled(activity);
+                && url.startsWith("http") && YtDlpStorage.isEnabled(activity)
+                && offlineItemId == null
+                && (playQueue == null || playQueue.getItem() == null
+                        || !playQueue.getItem().isOffline());
     }
 
     private boolean shouldDownloadWithYtDlpBeforeWatch() {
@@ -1185,8 +1423,7 @@ public final class VideoDetailFragment
         final Context ctx = activity.getApplicationContext();
         final OfflineMediaItem existing = YtDlpDownloads.findItemByUrl(ctx, url);
         if (existing != null) {
-            OfflinePlayerActivity.launch(ctx, existing.getFilePath(),
-                    existing.getTitle(), existing.getId());
+            OfflinePlayback.launch(ctx, existing);
             return true;
         }
         final EnqueueResult result = YtDlpDownloads.enqueue(ctx, url,
@@ -1195,8 +1432,7 @@ public final class VideoDetailFragment
             final OfflineMediaItem item = YtDlpDownloads.findItemById(ctx,
                     result.getExistingItemId());
             if (item != null) {
-                OfflinePlayerActivity.launch(ctx, item.getFilePath(), item.getTitle(),
-                        item.getId());
+                OfflinePlayback.launch(ctx, item);
             }
             return true;
         }
@@ -1229,8 +1465,7 @@ public final class VideoDetailFragment
             if (item == null || !filePath.equals(item.getFilePath())) {
                 return;
             }
-            OfflinePlayerActivity.launch(activity, item.getFilePath(),
-                    item.getTitle(), item.getId());
+            OfflinePlayback.launch(activity, item);
         } else {
             Toast.makeText(activity, getString(R.string.ytdlp_download_failed,
                     getString(R.string.general_error)), Toast.LENGTH_LONG).show();
@@ -1256,6 +1491,16 @@ public final class VideoDetailFragment
 
     public void setForceFullscreen(final boolean force) {
         this.forceFullscreen = force;
+    }
+
+    /**
+     * Requests immediate playback after the next successful stream load, regardless of the
+     * autoplay preference (used when the user explicitly taps a downloaded item to play it).
+     *
+     * @param force whether playback must start automatically after loading
+     */
+    public void setForcePlayOnLoad(final boolean force) {
+        this.forcePlayRequested = force;
     }
 
     @Nullable
@@ -1502,6 +1747,9 @@ public final class VideoDetailFragment
         this.url = newUrl;
         this.title = newTitle;
         this.playQueue = newPlayQueue;
+        this.offlineItemId = newPlayQueue != null && newPlayQueue.getItem() != null
+                && newPlayQueue.getItem().isOffline()
+                ? newPlayQueue.getItem().getOfflineItemId() : null;
     }
 
     private void setErrorImage(final int imageResource) {
@@ -1571,12 +1819,17 @@ public final class VideoDetailFragment
             @Override
             public void onReceive(final Context context, final Intent intent) {
                 if (YtDlpExtras.ACTION_TASK_FINISHED.equals(intent.getAction())) {
+                    updateDownloadControl();
                     handleYtDlpTaskFinished(intent);
+                } else if (YtDlpExtras.ACTION_QUEUE_CHANGED.equals(intent.getAction())) {
+                    updateDownloadControl();
                 }
             }
         };
-        ContextCompat.registerReceiver(activity, ytDlpReceiver,
-                new IntentFilter(YtDlpExtras.ACTION_TASK_FINISHED),
+        final IntentFilter ytDlpFilter = new IntentFilter();
+        ytDlpFilter.addAction(YtDlpExtras.ACTION_TASK_FINISHED);
+        ytDlpFilter.addAction(YtDlpExtras.ACTION_QUEUE_CHANGED);
+        ContextCompat.registerReceiver(activity, ytDlpReceiver, ytDlpFilter,
                 ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
@@ -1647,6 +1900,7 @@ public final class VideoDetailFragment
     public void handleResult(@NonNull final StreamInfo info) {
         super.handleResult(info);
 
+        offlineErrorDialogShown = false;
         currentInfo = info;
         setInitialData(info.getServiceId(), info.getOriginalUrl(), info.getName(), playQueue);
 
@@ -1756,6 +2010,7 @@ public final class VideoDetailFragment
 
         binding.detailControlsDownload.setVisibility(
                 StreamTypeUtil.isLiveStream(info.getStreamType()) ? View.GONE : View.VISIBLE);
+        updateDownloadControl();
         binding.detailControlsBackground.setVisibility(
                 info.getAudioStreams().isEmpty() && info.getVideoStreams().isEmpty()
                         ? View.GONE : View.VISIBLE);
@@ -2010,7 +2265,46 @@ public final class VideoDetailFragment
             // Properly exit from fullscreen
             toggleFullscreenIfInFullscreenMode();
             hideMainPlayerOnLoadingNewStream();
+            final PlayQueueItem item = playQueue != null ? playQueue.getItem() : null;
+            if (item != null && item.isOffline()) {
+                showOfflinePlaybackErrorDialog(item.getOfflineItemId());
+            }
         }
+    }
+
+    private void showOfflinePlaybackErrorDialog(@Nullable final String itemId) {
+        if (offlineErrorDialogShown || activity == null || itemId == null) {
+            return;
+        }
+        offlineErrorDialogShown = true;
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.ytdlp_playback_error)
+                .setMessage(R.string.ytdlp_playback_corrupt_message)
+                .setPositiveButton(R.string.ytdlp_playback_redownload, (dialog, which) -> {
+                    final Context ctx = activity.getApplicationContext();
+                    final EnqueueResult result = YtDlpDownloads.redownload(ctx, itemId, true);
+                    if (result.getTaskId() != null) {
+                        Toast.makeText(activity, R.string.ytdlp_download_queued,
+                                Toast.LENGTH_LONG).show();
+                    } else {
+                        final String message = result.getErrorMessage() != null
+                                ? result.getErrorMessage() : getString(R.string.general_error);
+                        Toast.makeText(activity,
+                                getString(R.string.ytdlp_download_failed, message),
+                                Toast.LENGTH_LONG).show();
+                    }
+                    updateDownloadControl();
+                })
+                .setNeutralButton(R.string.ytdlp_playback_delete, (dialog, which) -> {
+                    if (activity != null) {
+                        YtDlpDownloads.deleteItem(activity.getApplicationContext(), itemId);
+                        Toast.makeText(activity, R.string.ytdlp_deleted,
+                                Toast.LENGTH_SHORT).show();
+                        updateDownloadControl();
+                    }
+                })
+                .setNegativeButton(R.string.ytdlp_playback_cancel, null)
+                .show();
     }
 
     @Override

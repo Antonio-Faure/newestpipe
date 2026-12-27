@@ -62,6 +62,8 @@ class YtDlpArgsBuilderTest {
             options.valuesOf("--print"),
         )
         assertTrue(options.valuesOf("--extractor-args").isNotEmpty())
+        assertTrue(options.any { it.name == "--write-info-json" })
+        assertTrue(options.any { it.name == "--write-description" })
     }
 
     @Test

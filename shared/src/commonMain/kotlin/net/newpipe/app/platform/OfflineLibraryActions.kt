@@ -16,6 +16,7 @@ data class OfflineMediaItemUi(
     val thumbnailModel: String? = null,
     val addedAtMillis: Long = 0L,
     val filePath: String = "",
+    val description: String? = null,
 )
 
 enum class PendingStatus {
@@ -45,6 +46,7 @@ data class OfflineLibrarySnapshot(
     val ytDlpVersion: String? = null,
     val available: Boolean = true,
     val nowMillis: Long = 0L,
+    val downloadFolder: String? = null,
 )
 
 data class OfflineActionResult(

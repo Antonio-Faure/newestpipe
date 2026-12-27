@@ -95,18 +95,20 @@ data class CompletedDownload(
     val uploader: String?,
     val thumbnailUrl: String?,
     val durationSeconds: Long,
+    val description: String? = null,
 )
 
-/** Metadata parsed from yt-dlp's `before_dl` print line. */
+/** Metadata parsed from yt-dlp's `before_dl` print line or its `.info.json` sidecar. */
 data class DownloadMetadata(
     val videoId: String? = null,
     val title: String? = null,
     val uploader: String? = null,
     val thumbnailUrl: String? = null,
     val durationSeconds: Long = 0L,
+    val description: String? = null,
 )
 
-/** A finished offline library item backed by a file on disk. */
+/** A finished offline library item backed by a file on disk or a MediaStore URI. */
 @Serializable
 data class OfflineMediaItem(
     val id: String,
@@ -124,6 +126,9 @@ data class OfflineMediaItem(
     val isAudio: Boolean = false,
     val formatKey: String = "",
     val addedAtMillis: Long,
+    val description: String? = null,
+    /** Additional files published alongside the media in the shared Downloads folder. */
+    val sharedUris: List<String> = emptyList(),
 )
 
 @Serializable

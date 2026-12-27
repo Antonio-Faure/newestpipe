@@ -6,7 +6,6 @@
 package org.schabi.newpipe.offline
 
 import android.content.Context
-import android.content.Intent
 import kotlin.math.roundToInt
 import net.newpipe.app.platform.OfflineActionResult
 import net.newpipe.app.platform.OfflineLibraryHost
@@ -17,7 +16,6 @@ import net.newpipe.app.platform.PendingStatus
 import org.schabi.newpipe.util.NavigationHelper
 import org.schabi.newpipe.ytdlp.TaskStatus
 import org.schabi.newpipe.ytdlp.YtDlpDownloads
-import org.schabi.newpipe.ytdlp.YtDlpExtras
 import org.schabi.newpipe.ytdlp.YtDlpFormat
 import org.schabi.newpipe.ytdlp.ytDlpDefaultPrefs
 import org.schabi.newpipe.ytdlp.ytDlpUpdateChannel
@@ -67,14 +65,16 @@ class ComposeOfflineLibraryHost(context: Context) : OfflineLibraryHost {
                     isAudio = item.isAudio,
                     thumbnailModel = item.thumbnailPath?.let { "file://$it" } ?: item.thumbnailUrl,
                     addedAtMillis = item.addedAtMillis,
-                    filePath = item.filePath
+                    filePath = item.filePath,
+                    description = item.description
                 )
             },
             pending = pending,
             totalBytes = snapshot.items.sumOf { it.sizeBytes.coerceAtLeast(0L) },
             ytDlpVersion = snapshot.ytDlpVersion,
             available = true,
-            nowMillis = System.currentTimeMillis()
+            nowMillis = System.currentTimeMillis(),
+            downloadFolder = YtDlpDownloads.downloadFolderLabel(appContext)
         )
     }
 
@@ -123,12 +123,7 @@ class ComposeOfflineLibraryHost(context: Context) : OfflineLibraryHost {
 
     override fun play(itemId: String) {
         val item = YtDlpDownloads.findItemById(appContext, itemId) ?: return
-        OfflinePlayerActivity.launch(
-            context = appContext,
-            filePath = item.filePath,
-            title = item.title,
-            itemId = item.id
-        )
+        OfflinePlayback.launch(appContext, item)
     }
 
     override fun openYtDlpSettings() {
@@ -136,15 +131,10 @@ class ComposeOfflineLibraryHost(context: Context) : OfflineLibraryHost {
     }
 
     companion object {
-        /** Launches the offline player for an already downloaded item. */
+        /** Launches the regular player for an already downloaded item. */
         fun playItem(context: Context, itemId: String, title: String, filePath: String) {
-            val intent = Intent(context, OfflinePlayerActivity::class.java).apply {
-                putExtra(YtDlpExtras.EXTRA_FILE_PATH, filePath)
-                putExtra(YtDlpExtras.EXTRA_TITLE, title)
-                putExtra(YtDlpExtras.EXTRA_ITEM_ID, itemId)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(intent)
+            val item = YtDlpDownloads.findItemById(context.applicationContext, itemId) ?: return
+            OfflinePlayback.launch(context.applicationContext, item)
         }
     }
 }

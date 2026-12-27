@@ -436,6 +436,7 @@
 
     <!-- Offline library -->
     <string name="offline_library_title">Offline library</string>
+    <string name="offline_folder_path">Downloads folder: %1$s</string>
     <string name="offline_library_unavailable">The yt-dlp integration is unavailable on this build.</string>
     <string name="offline_media_count">Offline media: %1$d</string>
     <string name="offline_storage_used">%1$s used</string>
