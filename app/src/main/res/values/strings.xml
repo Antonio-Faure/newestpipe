@@ -953,9 +953,10 @@
     <string name="ytdlp_settings_auto_update_summary">Check for a newer yt-dlp binary once a day in the background (the bundled version can be months old)</string>
     <string name="ytdlp_settings_stealth_title">Stealth (anti-ban)</string>
     <string name="ytdlp_settings_client_profile_title">YouTube extraction profile</string>
-    <string name="ytdlp_settings_client_profile_summary">Player client used by yt-dlp. « Stealth » tries a combined client chain, then rotates clients after each blocked attempt.</string>
+    <string name="ytdlp_settings_client_profile_summary">Player client used by yt-dlp. « Stealth » uses yt-dlp\'s current default clients, then rotates pinned clients (VisionOS, TV, Web with PoToken, iOS) after each blocked attempt.</string>
     <string name="ytdlp_profile_auto">Auto (yt-dlp defaults)</string>
     <string name="ytdlp_profile_stealth">Stealth (client rotation)</string>
+    <string name="ytdlp_profile_visionos">VisionOS</string>
     <string name="ytdlp_profile_mweb">MWEB (SABR)</string>
     <string name="ytdlp_profile_web_safari">Web Safari</string>
     <string name="ytdlp_profile_android_vr">Android VR</string>
@@ -964,7 +965,7 @@
     <string name="ytdlp_settings_sleep_requests_title">Delay between yt-dlp HTTP requests</string>
     <string name="ytdlp_settings_sleep_requests_summary">Pause inserted between each request made by yt-dlp while extracting a video</string>
     <string name="ytdlp_settings_use_cookies_title">Use cookies</string>
-    <string name="ytdlp_settings_use_cookies_summary">Reuse NewestPipe session cookies (ReCaptcha/restricted mode) and the imported cookies.txt for yt-dlp</string>
+    <string name="ytdlp_settings_use_cookies_summary">Reuse NewestPipe session cookies (ReCaptcha/restricted mode) and the imported cookies.txt for yt-dlp and NewestPipe\'s own YouTube extraction</string>
     <string name="ytdlp_settings_import_cookies_title">Import a cookies.txt file</string>
     <string name="ytdlp_settings_clear_cookies_title">Delete imported cookies</string>
     <string name="ytdlp_settings_cookies_imported">Imported file: %1$s</string>

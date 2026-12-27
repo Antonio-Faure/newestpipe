@@ -29,8 +29,8 @@ object YtDlpPrefs {
 
     const val DEFAULT_ENABLED = true
     const val DEFAULT_DOWNLOAD_BEFORE_WATCH = false
-    const val DEFAULT_MIN_DELAY_SECONDS = 2
-    const val DEFAULT_BASE_BACKOFF_SECONDS = 30
+    const val DEFAULT_MIN_DELAY_SECONDS = 5
+    const val DEFAULT_BASE_BACKOFF_SECONDS = 60
     const val DEFAULT_MAX_BACKOFF_SECONDS = 1800
     const val DEFAULT_MAX_RETRIES = 3
     const val DEFAULT_CLIENT_PROFILE = "stealth"
@@ -83,12 +83,12 @@ data class YtDlpClientStep(
  * Named client profiles with a fallback chain. Each failed attempt moves to the next step so a
  * client rejected by YouTube does not doom the download.
  *
- * Notes from yt-dlp 2026.12 / PipePipe research:
- * - stable yt-dlp cannot download the SABR-only `web` client, so it is not offered;
- * - `mweb` needs a GVS PO Token (minted via NewPipe's WebView BotGuard) and is only tried when
- *   one is available;
- * - when the user provided logged-in cookies, yt-dlp picks its authenticated defaults
- *   (`tv_downgraded`, `web`) automatically, which is more reliable than forcing an anonymous chain.
+ * Notes from yt-dlp 2026.12:
+ * - anonymous yt-dlp defaults are `tv_samsung` + `visionos` (neither requires a PoToken);
+ * - authenticated sessions default to `tv_downgraded` + `web`;
+ * - `web`, `web_safari` and `mweb` need a GVS PO Token for HTTPS/DASH formats, which NewestPipe
+ *   can supply from its WebView BotGuard minter when enabled;
+ * - `visionos`, `tv_samsung`, `tv` and `ios_producer` work without a PoToken.
  */
 enum class YtDlpClientProfile(
     val key: String,
@@ -102,23 +102,22 @@ enum class YtDlpClientProfile(
     ),
 
     /**
-     * First attempt lets yt-dlp try several clients in one process (TV Samsung, Web Safari,
-     * MWEB with PoToken, Android VR, Web Embedded, iOS Producer); recovery attempts pin a single
-     * client so a rejected session does not keep failing the same way.
+     * First attempt defers to yt-dlp's current default client chain (kept up to date by binary
+     * updates). Recovery attempts pin a single client and rotate, preferring clients that do not
+     * require a PoToken; Web clients receive the WebView BotGuard GVS/player tokens when available.
      */
     STEALTH(
         key = "stealth",
         steps = listOf(
-            YtDlpClientStep(
-                playerClient = "tv_samsung,web_safari,mweb,android_vr,web_embedded,ios_producer",
-            ),
-            YtDlpClientStep(playerClient = "web_safari"),
+            YtDlpClientStep(playerClient = null),
+            YtDlpClientStep(playerClient = "visionos"),
+            YtDlpClientStep(playerClient = "tv_samsung"),
+            YtDlpClientStep(playerClient = "tv"),
+            YtDlpClientStep(playerClient = "web_safari", requiresWebPoToken = true),
             YtDlpClientStep(playerClient = "mweb", requiresWebPoToken = true),
-            YtDlpClientStep(playerClient = "android_vr"),
             YtDlpClientStep(playerClient = "ios_producer"),
             YtDlpClientStep(playerClient = null),
         ),
-        prefetchesWebPoToken = true,
     ),
     MWEB(
         key = "mweb",
@@ -128,7 +127,12 @@ enum class YtDlpClientProfile(
         ),
         prefetchesWebPoToken = true,
     ),
-    WEB_SAFARI(key = "web_safari", steps = listOf(YtDlpClientStep(playerClient = "web_safari"))),
+    WEB_SAFARI(
+        key = "web_safari",
+        steps = listOf(YtDlpClientStep(playerClient = "web_safari")),
+        prefetchesWebPoToken = true,
+    ),
+    VISIONOS(key = "visionos", steps = listOf(YtDlpClientStep(playerClient = "visionos"))),
     ANDROID_VR(key = "android_vr", steps = listOf(YtDlpClientStep(playerClient = "android_vr"))),
     IOS_PRODUCER(
         key = "ios_producer",

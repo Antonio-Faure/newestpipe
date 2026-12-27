@@ -43,6 +43,7 @@ import org.schabi.newpipe.util.StateSaver
 import org.schabi.newpipe.util.image.ImageStrategy
 import org.schabi.newpipe.util.image.PreferredImageQuality
 import org.schabi.newpipe.util.potoken.PoTokenProviderImpl
+import org.schabi.newpipe.ytdlp.YtDlpCookieStore
 import org.schabi.newpipe.ytdlp.YtDlpDownloads
 import org.schabi.newpipe.ytdlp.YtDlpPoToken
 import org.schabi.newpipe.ytdlp.YtDlpPoTokenSource
@@ -190,6 +191,9 @@ open class App :
         val key = getString(R.string.recaptcha_cookies_key)
         downloader.setCookie(ReCaptchaActivity.RECAPTCHA_COOKIES_KEY, prefs.getString(key, null))
         downloader.updateYoutubeRestrictedModeCookies(this)
+        downloader.updateImportedYoutubeCookies(
+            YtDlpCookieStore.youtubeCookieHeaderForExtractor(this)
+        )
     }
 
     private fun configureRxJavaErrorHandler() {

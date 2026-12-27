@@ -68,6 +68,25 @@ object YtDlpCookieStore {
         )
     }
 
+    /**
+     * Returns the user-imported YouTube cookies as a Cookie header for NewPipeExtractor's HTTP
+     * client, or `null` when cookies are disabled or no YouTube cookie was imported.
+     */
+    fun youtubeCookieHeaderForExtractor(context: Context): String? {
+        val appContext = context.applicationContext
+        val prefs = PreferenceManager.getDefaultSharedPreferences(appContext)
+        if (!prefs.getBoolean(YtDlpPrefs.KEY_USE_COOKIES, YtDlpPrefs.DEFAULT_USE_COOKIES)) {
+            return null
+        }
+        val file = userCookiesFile(appContext)
+        val content = if (file.exists() && file.length() > 0L) {
+            runCatching { file.readText() }.getOrNull()
+        } else {
+            null
+        }
+        return NetscapeCookies.youtubeCookieHeader(content)
+    }
+
     /** Validates and saves a user-imported Netscape cookies.txt file. */
     fun saveUserCookies(context: Context, content: String): Boolean {
         if (!NetscapeCookies.isValidNetscapeFile(content)) return false

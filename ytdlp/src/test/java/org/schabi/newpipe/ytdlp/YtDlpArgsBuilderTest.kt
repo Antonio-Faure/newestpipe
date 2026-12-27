@@ -44,7 +44,9 @@ class YtDlpArgsBuilderTest {
 
     @Test
     fun `base options disable inner retry loops and enforce a single playlist-free request`() {
-        val options = YtDlpArgsBuilder.buildConfig(config(sleepRequestsSeconds = 1.5))
+        val options = YtDlpArgsBuilder.buildConfig(
+            config(profile = YtDlpClientProfile.TV, sleepRequestsSeconds = 1.5),
+        )
         assertTrue(options.any { it.name == "--no-playlist" })
         assertEquals(listOf("1"), options.valuesOf("--retries"))
         assertEquals(listOf("1"), options.valuesOf("--fragment-retries"))
@@ -81,14 +83,9 @@ class YtDlpArgsBuilderTest {
     }
 
     @Test
-    fun `stealth profile uses a combined client chain and drops mweb without PoToken`() {
-        assertEquals(
-            "youtube:player_client=tv_samsung,web_safari,android_vr,web_embedded,ios_producer;fetch_pot=never",
-            YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.STEALTH)),
-        )
-        assertEquals(
-            "youtube:player_client=tv_samsung,web_safari,mweb,android_vr,web_embedded,ios_producer" +
-                ";visitor_data=VISITOR;po_token=mweb.gvs+GVS,mweb.player+PLAYER;fetch_pot=never",
+    fun `stealth profile first attempt defers to yt-dlp defaults`() {
+        assertNull(YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.STEALTH)))
+        assertNull(
             YtDlpArgsBuilder.buildExtractorArgs(
                 config(profile = YtDlpClientProfile.STEALTH, poToken = token),
             ),
@@ -98,34 +95,50 @@ class YtDlpArgsBuilderTest {
     @Test
     fun `stealth profile rotates clients across recovery attempts`() {
         assertEquals(
-            "youtube:player_client=web_safari;fetch_pot=never",
+            "youtube:player_client=visionos;fetch_pot=never",
             YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.STEALTH, attempt = 1)),
         )
-        // Attempt 2 is mweb, skipped without PoToken, so android_vr is used instead.
         assertEquals(
-            "youtube:player_client=android_vr;fetch_pot=never",
+            "youtube:player_client=tv_samsung;fetch_pot=never",
             YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.STEALTH, attempt = 2)),
+        )
+        assertEquals(
+            "youtube:player_client=tv;fetch_pot=never",
+            YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.STEALTH, attempt = 3)),
+        )
+        // Attempt 4 tries web_safari when a WebView PoToken is available.
+        assertEquals(
+            "youtube:player_client=web_safari;visitor_data=VISITOR;" +
+                "po_token=web_safari.gvs+GVS,web_safari.player+PLAYER;fetch_pot=never",
+            YtDlpArgsBuilder.buildExtractorArgs(
+                config(profile = YtDlpClientProfile.STEALTH, attempt = 4, poToken = token),
+            ),
+        )
+        // Without PoToken, PoToken-only clients are skipped in favour of ios_producer.
+        assertEquals(
+            "youtube:player_client=ios_producer;fetch_pot=never",
+            YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.STEALTH, attempt = 4)),
         )
         assertEquals(
             "youtube:player_client=mweb;visitor_data=VISITOR;po_token=mweb.gvs+GVS,mweb.player+PLAYER;fetch_pot=never",
             YtDlpArgsBuilder.buildExtractorArgs(
-                config(profile = YtDlpClientProfile.STEALTH, attempt = 2, poToken = token),
+                config(profile = YtDlpClientProfile.STEALTH, attempt = 5, poToken = token),
             ),
         )
         assertEquals(
             "youtube:player_client=ios_producer;fetch_pot=never",
-            YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.STEALTH, attempt = 4)),
+            YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.STEALTH, attempt = 6)),
         )
     }
 
     @Test
     fun `attempt beyond the chain falls back to yt-dlp defaults`() {
-        val step = YtDlpClientProfile.STEALTH.stepForAttempt(attempt = 5, hasWebPoToken = true)
+        val step = YtDlpClientProfile.STEALTH.stepForAttempt(attempt = 7, hasWebPoToken = true)
         assertNotNull(step)
         assertNull(step?.playerClient)
         assertEquals(
             null,
-            YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.STEALTH, attempt = 5)),
+            YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.STEALTH, attempt = 7)),
         )
     }
 
@@ -146,6 +159,16 @@ class YtDlpArgsBuilderTest {
             "youtube:player_client=mweb;visitor_data=VISITOR;po_token=mweb.gvs+GVS;fetch_pot=never",
             YtDlpArgsBuilder.buildExtractorArgs(
                 config(profile = YtDlpClientProfile.MWEB, poToken = gvsOnly),
+            ),
+        )
+    }
+
+    @Test
+    fun `PoToken is not sent for clients that do not use it`() {
+        assertEquals(
+            "youtube:player_client=visionos;fetch_pot=never",
+            YtDlpArgsBuilder.buildExtractorArgs(
+                config(profile = YtDlpClientProfile.VISIONOS, poToken = token),
             ),
         )
     }
@@ -186,6 +209,17 @@ class YtDlpArgsBuilderTest {
             YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.WEB_SAFARI)),
         )
         assertEquals(
+            "youtube:player_client=web_safari;visitor_data=VISITOR;" +
+                "po_token=web_safari.gvs+GVS,web_safari.player+PLAYER;fetch_pot=never",
+            YtDlpArgsBuilder.buildExtractorArgs(
+                config(profile = YtDlpClientProfile.WEB_SAFARI, poToken = token),
+            ),
+        )
+        assertEquals(
+            "youtube:player_client=visionos;fetch_pot=never",
+            YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.VISIONOS)),
+        )
+        assertEquals(
             "youtube:player_client=android_vr;fetch_pot=never",
             YtDlpArgsBuilder.buildExtractorArgs(config(profile = YtDlpClientProfile.ANDROID_VR)),
         )
@@ -199,7 +233,10 @@ class YtDlpArgsBuilderTest {
         )
         assertEquals(YtDlpClientProfile.STEALTH, YtDlpClientProfile.fromKey("unknown"))
         assertEquals(YtDlpClientProfile.MWEB, YtDlpClientProfile.fromKey("mweb"))
+        assertEquals(YtDlpClientProfile.VISIONOS, YtDlpClientProfile.fromKey("visionos"))
         assertFalse(YtDlpClientProfile.STEALTH.steps.all { it.playerClient == null })
-        assertTrue(YtDlpClientProfile.STEALTH.prefetchesWebPoToken)
+        assertFalse(YtDlpClientProfile.STEALTH.prefetchesWebPoToken)
+        assertTrue(YtDlpClientProfile.STEALTH.steps.any { it.requiresWebPoToken })
+        assertTrue(YtDlpClientProfile.WEB_SAFARI.prefetchesWebPoToken)
     }
 }

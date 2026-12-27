@@ -6,21 +6,29 @@ YouTube limite les requêtes anonymes depuis certaines IP. NewestPipe réduit fo
 déclencheurs (yt-dlp à jour, file contrôlée, backoff exponentiel, profil Furtif, PoToken WebView,
 cookies) mais une IP déjà marquée doit d'abord se « refroidir ».
 
-1. Vérifiez dans *Paramètres → yt-dlp* (menu latéral → **yt-dlp** ou ⚙ dans *Bibliothèque hors
-   ligne*) que yt-dlp est à jour (mise à jour automatique quotidienne vérifiée SHA-256) et que le
-   profil est **Furtif**.
-2. Espacez les téléchargements : délai 5–10 s, pause anti-ban initiale 60 s, max 1800 s, 3 essais.
-3. Activez **Télécharger avant de visionner** : la vidéo est téléchargée une fois puis lue en
+1. Installe la dernière version de NewestPipe (les versions ≤ v0.1.10 pouvaient casser yt-dlp à
+   cause de R8/commons-compress). Puis dans *Paramètres → yt-dlp* (menu latéral → **yt-dlp** ou ⚙
+   dans *Bibliothèque hors ligne*), tape **Mettre à jour le moteur yt-dlp** : la version intégrée
+   (2025.11.12) est trop ancienne pour l'anti-bot YouTube actuel ; vérifie que la version affichée
+   passe bien à la dernière release (ex. 2026.12.x) et garde le profil **Furtif**.
+2. **Désactive le VPN** pour tester (ou change de sortie VPN) : YouTube bloque massivement les IP
+   de VPN/proxy partagées. Bascule Wi-Fi ↔ 4G/5G ou active/désactive le mode avion pour obtenir
+   une autre IP, puis laisse l'IP se « refroidir » (quelques heures à 24 h) sans marteler.
+3. Espacez les téléchargements : délai 5–10 s, pause anti-ban initiale 60 s, max 1800 s, 3 essais
+   (valeurs par défaut depuis v0.1.12). Évite de lancer NewPipe officiel ou un autre client en
+   parallèle sur la même IP.
+4. **Importe un `cookies.txt`** exporté d'un navigateur connecté à YouTube (*Paramètres → yt-dlp →
+   Importer un cookies.txt*). Les cookies sont désormais partagés entre yt-dlp et l'extraction
+   NewestPipe, ce qui réduit fortement les 403.
+5. Active **Télécharger avant de visionner** : la vidéo est téléchargée une fois puis lue en
    local, sans nouvelle résolution de flux à chaque lecture.
-4. Si l'écran vidéo ne charge plus du tout : *Bibliothèque hors ligne → +*, collez l'URL et
+6. Si l'écran vidéo ne charge plus du tout : *Bibliothèque hors ligne → +*, collez l'URL et
    choisissez un format ; le téléchargement passe directement par yt-dlp.
-5. Changez de réseau (Wi-Fi ↔ 4G/5G) pour obtenir une autre IP, puis attendez quelques heures.
-   Évitez de lancer NewPipe officiel en parallèle : il consomme le même quota de requêtes.
-6. Après un blocage, la file met toute la file en pause (backoff exponentiel) et invalide le
-   PoToken WebView avant de réessayer avec un autre client.
-7. Un cookie de session valide (import `cookies.txt` ou cookies NewPipe) peut aider ; les cookies
-   sont stockés hors sauvegardes cloud.
-8. Si la lecture en ligne échoue avec **HTTP 403** (URL de flux rejetée par YouTube) : NewestPipe
+7. Après un blocage, toute la file est mise en pause (backoff exponentiel) et le PoToken WebView
+   est invalidé avant de réessayer avec un autre client (VisionOS → TV Samsung → TV → Web avec
+   PoToken → MWEB avec PoToken → iOS Producer).
+8. Les cookies et jetons restent stockés hors sauvegardes cloud (`noBackupFilesDir`).
+9. Si la lecture en ligne échoue avec **HTTP 403** (URL de flux rejetée par YouTube) : NewestPipe
    retente une fois avec un flux et un PoToken WebView neufs, puis bascule automatiquement sur
    yt-dlp (téléchargement dans la file contrôlée, lecture hors ligne dès la fin). Le message
    « YouTube a bloqué ce flux (HTTP 403) » confirme ce basculement.

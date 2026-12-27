@@ -14,14 +14,12 @@ import org.schabi.newpipe.extractor.exceptions.ReCaptchaException;
 import org.schabi.newpipe.util.InfoCache;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import okhttp3.CompressionInterceptor;
 import okhttp3.Gzip;
@@ -40,6 +38,8 @@ public final class DownloaderImpl extends Downloader {
 
     private static DownloaderImpl instance;
     private final Map<String, String> mCookies;
+    @Nullable
+    private String importedYoutubeCookies;
     private final OkHttpClient client;
 
     private DownloaderImpl(final OkHttpClient.Builder builder) {
@@ -76,15 +76,47 @@ public final class DownloaderImpl extends Downloader {
     }
 
     public String getCookies(final String url) {
-        final String youtubeCookie = url.contains(YOUTUBE_DOMAIN)
-                ? getCookie(YOUTUBE_RESTRICTED_MODE_COOKIE_KEY) : null;
-
+        final Map<String, String> cookies = new LinkedHashMap<>();
         // Recaptcha cookie is always added TODO: not sure if this is necessary
-        return Stream.of(youtubeCookie, getCookie(ReCaptchaActivity.RECAPTCHA_COOKIES_KEY))
-                .filter(Objects::nonNull)
-                .flatMap(cookies -> Arrays.stream(cookies.split("; *")))
-                .distinct()
+        addCookieHeader(cookies, getCookie(ReCaptchaActivity.RECAPTCHA_COOKIES_KEY));
+        if (url.contains(YOUTUBE_DOMAIN)) {
+            addCookieHeader(cookies, getCookie(YOUTUBE_RESTRICTED_MODE_COOKIE_KEY));
+            // User-imported browser cookies (also used by yt-dlp) help avoid YouTube bot checks.
+            addCookieHeader(cookies, importedYoutubeCookies);
+        }
+        return cookies.entrySet().stream()
+                .map(entry -> entry.getKey() + "=" + entry.getValue())
                 .collect(Collectors.joining("; "));
+    }
+
+    private static void addCookieHeader(@NonNull final Map<String, String> cookies,
+                                        @Nullable final String header) {
+        if (header == null || header.isEmpty()) {
+            return;
+        }
+        for (final String part : header.split(";")) {
+            final String trimmed = part.trim();
+            final int separator = trimmed.indexOf('=');
+            if (separator <= 0) {
+                continue;
+            }
+            final String name = trimmed.substring(0, separator).trim();
+            final String value = trimmed.substring(separator + 1).trim();
+            if (!name.isEmpty() && !value.isEmpty()) {
+                cookies.put(name, value);
+            }
+        }
+    }
+
+    /**
+     * Sets the YouTube cookies imported from a cookies.txt file (or clears them when null), so
+     * NewPipeExtractor requests reuse the same authenticated session as yt-dlp.
+     *
+     * @param cookieHeader the Cookie header value, or {@code null} to clear imported cookies
+     */
+    public void updateImportedYoutubeCookies(@Nullable final String cookieHeader) {
+        importedYoutubeCookies = cookieHeader;
+        InfoCache.getInstance().clearCache();
     }
 
     public String getCookie(final String key) {

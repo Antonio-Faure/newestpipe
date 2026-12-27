@@ -236,7 +236,7 @@ class YtDlpDownloadService : Service() {
     private fun buildRequestConfig(task: DownloadTask, format: YtDlpFormat): YtDlpRequestConfig {
         val profile = YtDlpStorage.clientProfile(this)
         val videoId = task.videoId ?: YouTubeUrl.extractVideoId(task.url)
-        val currentStep = profile.steps.getOrNull(task.attempts.coerceIn(0, profile.steps.lastIndex))
+        val currentStep = profile.steps[task.attempts.coerceIn(0, profile.steps.lastIndex)]
         val preparedCookies = runCatching { YtDlpCookieStore.prepareCookies(this) }.getOrNull()
         val authDefaultsApply =
             preparedCookies?.hasAuthCookies == true && profile == YtDlpClientProfile.STEALTH
