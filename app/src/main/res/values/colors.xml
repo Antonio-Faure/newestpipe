@@ -84,4 +84,6 @@
 
     <color name="black">#000</color>
 
+    <color name="offline_player_scrim">#80000000</color>
+
 </resources>

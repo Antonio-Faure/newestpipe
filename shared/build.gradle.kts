@@ -22,7 +22,7 @@ val buildConfigGenerator by tasks.registering(Sync::class) {
 
         object BuildConfig {
             const val VERSION_NAME = "$NEWPIPE_VERSION_NAME"
-            const val APP_NAME = "NewPipe"
+            const val APP_NAME = "NewestPipe"
         }
     """.trimIndent()
     from(resources.text.fromString(rawClass)) {
@@ -149,6 +149,12 @@ kotlin {
 
 dependencies {
     androidRuntimeClasspath(libs.jetbrains.compose.tooling)
+}
+
+// Keep Compose resource tests deterministic regardless of the developer machine locale.
+tasks.withType<Test>().configureEach {
+    systemProperty("user.language", "en")
+    systemProperty("user.country", "US")
 }
 
 aboutLibraries {

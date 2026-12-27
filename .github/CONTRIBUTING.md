@@ -1,90 +1,73 @@
-### Please do **not** open pull requests for *new features* now, as we are planning to rewrite large chunks of the code. Only bugfix PRs will be accepted. More details will be announced soon!
+# Contributing to NewestPipe
 
-NewPipe contribution guidelines
-===============================
+NewestPipe is a personal fork of NewPipe. Contributions are welcome as issues and pull requests,
+as long as they respect the scope and the architecture documented in
+[`docs/architecture/yt-dlp.md`](../docs/architecture/yt-dlp.md).
 
-## AI policy
+## Development flow
 
-* Using generative tools such as AI, LLMs, agents or any other tool is strictly prohibited.
-* Exceptions can be made when it is explicitly discussed in advance with project maintainers.
-* PRs and issues that do not follow this AI policy will be closed without further explanation.
+1. Open (or pick) an issue. Every PR should link to an issue (`Closes #123`).
+2. Create a branch from `dev`:
+   - `feat/<short-name>` for features
+   - `fix/<short-name>` for bug fixes
+   - `chore/<short-name>` for tooling, CI or docs
+3. Commit with clear messages. Conventional Commits prefixes are preferred:
+   `feat(ytdlp): ...`, `fix(queue): ...`, `docs: ...`.
+4. Open a pull request against `dev`. CI must pass before merging:
+   - `:ytdlp:testDebugUnitTest` and `:shared:jvmTest`
+   - `:app:assembleDebug`, `runKtlint`, `runCheckstyle`, `checkDependenciesOrder`
+   - PR labeler applies `area/*` labels based on touched paths.
+5. Merge with a merge commit once the checks are green. Keep `dev` installable at all times.
 
-## Crash reporting
+Direct pushes to `dev` are restricted by branch protection; open a PR.
 
-Report crashes through the **automated crash report system** of NewPipe.
-This way all the data needed for debugging is included in your bug report for GitHub.
-You'll see *exactly* what is sent, be able to add **your comments**, and then send it.
+## Code guidelines
 
-## Issue reporting/feature requests
+- Pure logic (queue state machine, backoff, error classification, stores, output parsing) belongs
+  in `ytdlp/src/main/java/org/schabi/newpipe/ytdlp` and must be covered by JVM unit tests.
+- Android glue (service, engine wrapper, storage) must stay thin and call the pure core.
+- Kotlin formatting follows `.editorconfig` (Android Studio style, 4 spaces, trailing commas).
+  Run `./gradlew :app:formatKtlint` before committing app Kotlin.
+- Java code in `app/` must pass Checkstyle (max line length 100, no star imports).
+- New user-visible strings go in English and French (`values/strings.xml` and
+  `values-fr/strings.xml`, plus `shared/.../values*` for Compose strings).
+- Files start with the SPDX header:
+  ```
+  /*
+   * SPDX-FileCopyrightText: 2026 NewestPipe contributors
+   * SPDX-License-Identifier: GPL-3.0-or-later
+   */
+  ```
 
-* **Already reported**? Browse the [existing issues](https://github.com/TeamNewPipe/NewPipe/issues) to make sure your issue/feature hasn't been reported/requested.
-* **Already fixed**? Check whether your issue/feature is already fixed/implemented.
-* **Still relevant**? Check if the issue still exists in the latest release/beta version.
-* **Can you fix it**? If you are an Android/Java developer, you are always welcome to fix an issue or implement a feature yourself. PRs welcome! See [Code contribution](#code-contribution) for more info.
-* **Is it in English**? Issues in other languages will be ignored unless someone translates them.
-* **Is it one issue**? Multiple issues require multiple reports, that can be linked to track their statuses.
-* **The template**: Fill it out, everyone wins. Your issue has a chance of getting fixed.
+## Labels and milestones
 
+| Label | Meaning |
+| --- | --- |
+| `type:bug`, `type:feature`, `type:task` | Nature of the issue |
+| `needs-triage` | Added automatically to new issues |
+| `area:ytdlp`, `area:offline-library`, `area:app`, `area:shared`, `area:ci`, `area:docs` | Touched area (PRs labelled automatically) |
+| `dependencies` | Dependabot updates |
+| `upstream-sync` | Upstream NewPipe sync follow-up opened by the weekly watcher |
 
-## Translation
+Milestones group releases (`v0.1 — yt-dlp & offline library`, `v0.2 — offline library++`).
 
-* NewPipe is translated via [Weblate](https://hosted.weblate.org/projects/newpipe/strings/). Log in there with your GitHub account, or register.
-* Add the language you want to translate if it is not there already: see [How to add a new language](https://github.com/TeamNewPipe/NewPipe/wiki/How-to-add-a-new-language-to-NewPipe) in the wiki.
-* NewPipe uses the [PrettyTime](https://github.com/ocpsoft/prettytime) library to display localized versions of dates and times. It needs to be translated, too. Read [these instructions to add a new language](https://www.ocpsoft.org/prettytime/#section-14) and [this issue](https://github.com/TeamNewPipe/NewPipe/issues/9134) for more info.
+## GitHub events and automation
 
-## Code contribution
+- `CI` runs on pushes to `dev`/`main`/`release/**` and on pull requests.
+- `Release` runs on `v*` tags and attaches the continuous APK + SHA-256 to a GitHub Release.
+- `PR labeler` runs on `pull_request_target`.
+- `Issue triage` adds `needs-triage` on new issues.
+- `Upstream watch` runs weekly and compares `TeamNewPipe/NewPipe@dev` with `.upstream-base`.
 
-### Guidelines
+## Upstream sync
 
-* Stick to NewPipe's *style conventions* of [checkStyle](https://github.com/checkstyle/checkstyle) and [ktlint](https://github.com/pinterest/ktlint). They run each time you build the project.
-* Stick to [F-Droid contribution guidelines](https://f-droid.org/wiki/page/Inclusion_Policy).
-* In particular **do not bring non-free software** (e.g. binary blobs) into the project. Make sure you do not introduce any closed-source library from Google.
+1. Fetch `upstream` (`git remote add upstream https://github.com/TeamNewPipe/NewPipe.git`).
+2. Merge `upstream/dev` into `dev` (or rebase the fork-specific commits if the history is simple).
+3. Resolve conflicts in favor of upstream for untouched files; keep NewestPipe hooks in
+   `App.kt`, `MainActivity.java`, `VideoDetailFragment.java`, `settings` and `AndroidManifest.xml`.
+4. Update `.upstream-base` with the merged upstream `dev` SHA and close the `upstream-sync` issue.
 
-### Before starting development
+## Security and privacy
 
-* If you want to help out with an existing bug report or feature request, **leave a comment** on that issue saying you want to try your hand at it. Please wait for a response from the maintainers before starting development. This prevents multiple people from working on the same issue at the same time, which can lead to wasted effort and frustration. PRs that do not reference an existing issue which is **assigned** to you might be closed without further explanation.
-* If there is no existing issue for what you want to work on, **open a new one**  describing the changes you are planning to introduce. This gives the team and the community a chance to give **feedback** before you spend time on something that is already in development, should be done differently, or should be avoided completely.
-* Please show **intention to maintain your features** and code after you contribute a PR. Unmaintained code is a hassle for core developers. If you do not intend to maintain features you plan to contribute, please rethink your submission, or clearly state that in the PR description.
-* Create PRs that cover only **one specific issue/solution/bug**. Do not create PRs that are huge monoliths and could have been split into multiple independent contributions.
-* NewPipe uses [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) to fetch data from services. If you need to change something there, you must test your changes in NewPipe. Telling NewPipe to use your extractor version can be accomplished by editing the `app/build.gradle` file: the comments under the "NewPipe libraries" section of `dependencies` will help you out.
-
-### Creating a Pull Request (PR)
-
-* Make changes on a **separate branch** with a meaningful name, not on the _master_ branch or the _dev_ branch. This is commonly known as *feature branch workflow*. You may then send your changes as a pull request (PR) on GitHub against the `dev` branch.
-* You **must** ensure your code compiles before submitting changes! Please also provide explanation of how your code has been tested, and ideally write tests for any new code that is added. Untested code will **not** be merged!
-* Filling in the **PR template** is mandatory. Ignoring the template or removing it can get your PR closed without further explanation.
-* Respond if someone requests changes or otherwise raises issues about your PRs.
-* Try to figure out yourself why builds on our CI fail.
-* Make sure your PR is **up-to-date** with the rest of the code. Often, a simple click on "Update branch" will do the job, but if not, you must *rebase* your branch on the `dev` branch manually and resolve the conflicts on your own. You can find help [on the wiki](https://github.com/TeamNewPipe/NewPipe/wiki/How-to-merge-a-PR). Doing this makes the maintainers' job way easier.
-
-## IDE setup & building the app
-
-### Basic setup
-
-NewPipe is developed using [Android Studio](https://developer.android.com/studio/). Learn more about how to install it and how it works in the [official documentation](https://developer.android.com/studio/intro). In particular, make sure you have accepted Android Studio's SDK licences. Once Android Studio is ready, setting up the NewPipe project is fairly simple:
-- Clone the NewPipe repository with `git clone https://github.com/TeamNewPipe/NewPipe.git` (or use the link from your own fork, if you want to open a PR).
-- Open the folder you just cloned with Android Studio.
-- Build and run it just like you would do with any other app, with the green triangle in the top bar.
-- Install the [SonarLint](https://www.sonarsource.com/products/sonarqube/ide/features/jetbrains/) plugin. You may find its **inspections** useful in helping you to write good code and prevent bugs. The inspections are also run when submitting a PR, so you can fix issues before the maintainers have to point them out.
-
-### checkStyle setup
-
-The [checkStyle](https://github.com/checkstyle/checkstyle) plugin verifies that Java code abides by the project style. It runs automatically each time you build the project. If you want to view errors directly in the editor, instead of having to skim through the build output, you can install an Android Studio plugin:
-- Go to `File -> Settings -> Plugins`, search for `checkstyle` and install `CheckStyle-IDEA`.
-- Go to `File -> Settings -> Tools -> Checkstyle`.
-- Add NewPipe's configuration file by clicking the `+` in the right toolbar of the "Configuration File" list.
-- Under the "Use a local Checkstyle file" bullet, click on `Browse` and, enter `checkstyle` folder under the project's root path and pick the file named `checkstyle.xml`.
-- Enable "Store relative to project location" so that moving the directory around does not create issues.
-- Insert a description in the top bar, then click `Next` and then `Finish`.
-- Activate the configuration file you just added by enabling the checkbox on the left.
-- Click `Ok` and you are done.
-
-### ktlint setup
-
-The [ktlint](https://github.com/pinterest/ktlint) plugin does the same job as checkStyle for Kotlin files. Installing the related plugin is as simple as going to `File -> Settings -> Plugins`, searching for `ktlint` and installing `Ktlint (unofficial)`.
-
-## Communication
-
-* You can use a Matrix account to join the NewPipe channel at [#newpipe:matrix.newpipe-ev.de](https://matrix.to/#/#newpipe:matrix.newpipe-ev.de). Some convenient clients, available both for phone and desktop, are listed at that link.
-* Alternatively, the #newpipe channel on Libera Chat (`ircs://irc.libera.chat:6697/newpipe`) can also be joined, as it is bridged to the Matrix room. [Click here for webchat](https://web.libera.chat/#newpipe)!
-* You can post your suggestions, changes, ideas etc. on either GitHub or Matrix (including via IRC).
+Never commit signing keys, cookies, tokens or downloaded media. yt-dlp cookies are not stored by
+the app. Report sensitive issues privately to the repository owner.

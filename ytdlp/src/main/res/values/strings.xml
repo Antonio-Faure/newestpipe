@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 NewestPipe contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+<resources>
+    <string name="ytdlp_notif_channel_ongoing_name">yt-dlp downloads</string>
+    <string name="ytdlp_notif_channel_ongoing_description">Progress of downloads handled by yt-dlp</string>
+    <string name="ytdlp_notif_channel_done_name">yt-dlp results</string>
+    <string name="ytdlp_notif_channel_done_description">Completed or failed yt-dlp downloads</string>
+
+    <string name="ytdlp_notif_queue_title">yt-dlp download queue</string>
+    <string name="ytdlp_notif_preparing">Preparing the download…</string>
+    <string name="ytdlp_notif_resolving">Fetching video information…</string>
+    <string name="ytdlp_notif_downloading">Downloading… %1$d%%</string>
+    <string name="ytdlp_notif_waiting_until">YouTube is limiting requests. Resuming at %1$s (%2$d queued).</string>
+    <string name="ytdlp_notif_cancel">Cancel</string>
+    <string name="ytdlp_notif_completed">Download complete</string>
+    <string name="ytdlp_notif_play">Play</string>
+    <string name="ytdlp_notif_failed_title">Download failed</string>
+</resources>

@@ -119,6 +119,13 @@ import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.image.CoilHelper;
+import org.schabi.newpipe.offline.OfflinePlayerActivity;
+import org.schabi.newpipe.ytdlp.EnqueueResult;
+import org.schabi.newpipe.ytdlp.OfflineMediaItem;
+import org.schabi.newpipe.ytdlp.YtDlpDownloads;
+import org.schabi.newpipe.ytdlp.YtDlpExtras;
+import org.schabi.newpipe.ytdlp.YtDlpFormat;
+import org.schabi.newpipe.ytdlp.YtDlpStorage;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -504,10 +511,19 @@ public final class VideoDetailFragment
             }
         }));
         binding.detailControlsDownload.setOnClickListener(v -> {
+            if (shouldDownloadWithYtDlpBeforeWatch() && enqueueYtDlpDownloadThenPlay()) {
+                return;
+            }
             if (PermissionHelper.checkStoragePermissions(activity,
                     PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE)) {
                 openDownloadDialog();
             }
+        });
+        binding.detailControlsDownload.setOnLongClickListener(v -> {
+            if (isYtDlpAvailableForCurrentVideo() && enqueueYtDlpDownloadThenPlay()) {
+                return true;
+            }
+            return false;
         });
         binding.detailControlsShare.setOnClickListener(makeOnClickListener(info ->
                 ShareUtils.shareText(requireContext(), info.getName(), info.getUrl(),
@@ -1111,6 +1127,9 @@ public final class VideoDetailFragment
      *                                       in landscape and screen orientation is locked
      */
     public void openVideoPlayer(final boolean directlyFullscreenIfApplicable) {
+        if (shouldDownloadWithYtDlpBeforeWatch() && enqueueYtDlpDownloadThenPlay()) {
+            return;
+        }
         if (directlyFullscreenIfApplicable
                 && !DeviceUtils.isLandscape(requireContext())
                 && PlayerHelper.globalScreenOrientationLocked(requireContext())) {
@@ -1131,6 +1150,75 @@ public final class VideoDetailFragment
             showExternalVideoPlaybackDialog();
         } else {
             replaceQueueIfUserConfirms(this::openMainPlayer);
+        }
+    }
+
+    private boolean isYtDlpAvailableForCurrentVideo() {
+        return activity != null && currentInfo != null && url != null
+                && url.startsWith("http") && YtDlpStorage.isEnabled(activity);
+    }
+
+    private boolean shouldDownloadWithYtDlpBeforeWatch() {
+        return isYtDlpAvailableForCurrentVideo()
+                && YtDlpStorage.isDownloadBeforeWatchEnabled(activity);
+    }
+
+    /**
+     * Enqueues the current video in the controlled yt-dlp queue and plays it from the offline
+     * library as soon as the download finishes. If the video is already available offline, the
+     * offline player is opened immediately.
+     *
+     * @return true when the action was handled by yt-dlp, false when a failure toast was shown
+     */
+    private boolean enqueueYtDlpDownloadThenPlay() {
+        if (activity == null || isEmpty(url)) {
+            return false;
+        }
+        final Context ctx = activity.getApplicationContext();
+        final OfflineMediaItem existing = YtDlpDownloads.findItemByUrl(ctx, url);
+        if (existing != null) {
+            OfflinePlayerActivity.launch(ctx, existing.getFilePath(),
+                    existing.getTitle(), existing.getId());
+            return true;
+        }
+        final EnqueueResult result = YtDlpDownloads.enqueue(ctx, url,
+                YtDlpFormat.VIDEO_BEST, true);
+        if (result.getExistingItemId() != null) {
+            final OfflineMediaItem item = YtDlpDownloads.findItemById(ctx,
+                    result.getExistingItemId());
+            if (item != null) {
+                OfflinePlayerActivity.launch(ctx, item.getFilePath(), item.getTitle(),
+                        item.getId());
+            }
+            return true;
+        }
+        if (result.getTaskId() != null) {
+            Toast.makeText(activity, R.string.ytdlp_download_queued,
+                    Toast.LENGTH_SHORT).show();
+            return true;
+        }
+        final String error = result.getErrorMessage() != null
+                ? result.getErrorMessage() : getString(R.string.general_error);
+        Toast.makeText(activity, getString(R.string.ytdlp_download_failed, error),
+                Toast.LENGTH_LONG).show();
+        return false;
+    }
+
+    private void handleYtDlpTaskFinished(final Intent intent) {
+        if (!intent.getBooleanExtra(YtDlpExtras.EXTRA_PLAY_WHEN_READY, false)) {
+            return;
+        }
+        if (intent.getBooleanExtra(YtDlpExtras.EXTRA_SUCCESS, false)) {
+            final String filePath = intent.getStringExtra(YtDlpExtras.EXTRA_FILE_PATH);
+            if (filePath != null && activity != null) {
+                final String taskTitle = intent.getStringExtra(YtDlpExtras.EXTRA_TITLE);
+                final String itemId = intent.getStringExtra(YtDlpExtras.EXTRA_ITEM_ID);
+                OfflinePlayerActivity.launch(activity, filePath,
+                        taskTitle != null ? taskTitle : "", itemId);
+            }
+        } else if (activity != null) {
+            Toast.makeText(activity, getString(R.string.ytdlp_download_failed,
+                    getString(R.string.general_error)), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1453,6 +1541,9 @@ public final class VideoDetailFragment
                                     false, VideoDetailFragment.this);
                         }
                         break;
+                    case YtDlpExtras.ACTION_TASK_FINISHED:
+                        handleYtDlpTaskFinished(intent);
+                        break;
                 }
             }
         };
@@ -1460,6 +1551,7 @@ public final class VideoDetailFragment
         intentFilter.addAction(ACTION_SHOW_MAIN_PLAYER);
         intentFilter.addAction(ACTION_HIDE_MAIN_PLAYER);
         intentFilter.addAction(ACTION_PLAYER_STARTED);
+        intentFilter.addAction(YtDlpExtras.ACTION_TASK_FINISHED);
         ContextCompat.registerReceiver(activity, broadcastReceiver, intentFilter,
                 ContextCompat.RECEIVER_EXPORTED);
     }

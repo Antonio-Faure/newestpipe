@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 NewestPipe contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+<resources>
+    <string name="ytdlp_notif_channel_ongoing_name">Téléchargements yt-dlp</string>
+    <string name="ytdlp_notif_channel_ongoing_description">Progression des téléchargements gérés par yt-dlp</string>
+    <string name="ytdlp_notif_channel_done_name">Résultats yt-dlp</string>
+    <string name="ytdlp_notif_channel_done_description">Téléchargements yt-dlp terminés ou en échec</string>
+
+    <string name="ytdlp_notif_queue_title">File de téléchargement yt-dlp</string>
+    <string name="ytdlp_notif_preparing">Préparation du téléchargement…</string>
+    <string name="ytdlp_notif_resolving">Récupération des informations de la vidéo…</string>
+    <string name="ytdlp_notif_downloading">Téléchargement… %1$d%%</string>
+    <string name="ytdlp_notif_waiting_until">YouTube limite les requêtes. Reprise à %1$s (%2$d en attente).</string>
+    <string name="ytdlp_notif_cancel">Annuler</string>
+    <string name="ytdlp_notif_completed">Téléchargement terminé</string>
+    <string name="ytdlp_notif_play">Lire</string>
+    <string name="ytdlp_notif_failed_title">Échec du téléchargement</string>
+</resources>

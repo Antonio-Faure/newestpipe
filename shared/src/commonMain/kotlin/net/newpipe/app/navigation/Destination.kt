@@ -63,5 +63,8 @@ sealed interface Destination : NavKey {
     data object Settings : Destination
 
     @Serializable
+    data object OfflineLibrary : Destination
+
+    @Serializable
     data object About : Destination
 }

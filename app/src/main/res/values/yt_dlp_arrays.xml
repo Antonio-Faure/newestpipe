@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 NewestPipe contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+<resources>
+    <string-array name="yt_dlp_update_channel_entries">
+        <item>@string/ytdlp_settings_channel_stable</item>
+        <item>@string/ytdlp_settings_channel_nightly</item>
+    </string-array>
+    <string-array name="yt_dlp_update_channel_values">
+        <item>stable</item>
+        <item>nightly</item>
+    </string-array>
+
+    <string-array name="yt_dlp_min_delay_entries">
+        <item>@string/ytdlp_settings_seconds_none</item>
+        <item>1 s</item>
+        <item>2 s</item>
+        <item>5 s</item>
+        <item>10 s</item>
+    </string-array>
+    <string-array name="yt_dlp_min_delay_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>5</item>
+        <item>10</item>
+    </string-array>
+
+    <string-array name="yt_dlp_backoff_entries">
+        <item>15 s</item>
+        <item>30 s</item>
+        <item>60 s</item>
+        <item>120 s</item>
+    </string-array>
+    <string-array name="yt_dlp_backoff_values">
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+    </string-array>
+
+    <string-array name="yt_dlp_max_backoff_entries">
+        <item>5 min</item>
+        <item>15 min</item>
+        <item>30 min</item>
+        <item>60 min</item>
+    </string-array>
+    <string-array name="yt_dlp_max_backoff_values">
+        <item>300</item>
+        <item>900</item>
+        <item>1800</item>
+        <item>3600</item>
+    </string-array>
+
+    <string-array name="yt_dlp_retry_entries">
+        <item>@string/ytdlp_settings_retries_none</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="yt_dlp_retry_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+    </string-array>
+</resources>
