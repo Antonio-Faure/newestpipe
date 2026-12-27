@@ -142,6 +142,26 @@ public final class NavigationHelper {
         }
     }
 
+    /**
+     * Starts the player foreground service, catching Android 12+ background-start restrictions
+     * ({@code ForegroundServiceStartNotAllowedException} and related runtime exceptions) instead
+     * of crashing the app when the activity is no longer in the foreground.
+     *
+     * @param context the context used to start the service
+     * @param intent  the service intent
+     * @return whether the service was started
+     */
+    public static boolean startPlayerForegroundService(@NonNull final Context context,
+                                                       @NonNull final Intent intent) {
+        try {
+            ContextCompat.startForegroundService(context, intent);
+            return true;
+        } catch (final IllegalStateException | SecurityException error) {
+            Log.w(TAG, "Unable to start PlayerService from the background", error);
+            return false;
+        }
+    }
+
     public static void playOnPopupPlayer(final Context context,
                                          final PlayQueue queue,
                                          final boolean resumePlayback) {
@@ -155,7 +175,7 @@ public final class NavigationHelper {
                 PlayerIntentType.AllOthers)
                 .putExtra(Player.PLAYER_TYPE, PlayerType.POPUP)
                 .putExtra(Player.RESUME_PLAYBACK, resumePlayback);
-        ContextCompat.startForegroundService(context, intent);
+        startPlayerForegroundService(context, intent);
     }
 
     public static void playOnBackgroundPlayer(final Context context,
@@ -168,7 +188,7 @@ public final class NavigationHelper {
                 PlayerIntentType.AllOthers)
                 .putExtra(Player.PLAYER_TYPE, PlayerType.AUDIO)
                 .putExtra(Player.RESUME_PLAYBACK, resumePlayback);
-        ContextCompat.startForegroundService(context, intent);
+        startPlayerForegroundService(context, intent);
     }
 
     /* ENQUEUE */
@@ -192,7 +212,7 @@ public final class NavigationHelper {
                 PlayerIntentType.Enqueue)
                 .putExtra(Player.RESUME_PLAYBACK, false)
                 .putExtra(Player.PLAYER_TYPE, playerType);
-        ContextCompat.startForegroundService(context, intent);
+        startPlayerForegroundService(context, intent);
     }
 
     public static void enqueueOnPlayer(final Context context, final PlayQueue queue) {
@@ -215,7 +235,7 @@ public final class NavigationHelper {
         Toast.makeText(context, R.string.enqueued_next, Toast.LENGTH_SHORT).show();
         final Intent intent = getPlayerEnqueueNextIntent(context, PlayerService.class, queue)
                 .putExtra(Player.PLAYER_TYPE, playerType);
-        ContextCompat.startForegroundService(context, intent);
+        startPlayerForegroundService(context, intent);
     }
 
     /*//////////////////////////////////////////////////////////////////////////
