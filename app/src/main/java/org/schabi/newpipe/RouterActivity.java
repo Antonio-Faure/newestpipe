@@ -76,6 +76,7 @@ import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.PermissionHelper;
+import org.schabi.newpipe.util.ServiceHelper;
 import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.urlfinder.UrlFinder;
@@ -228,10 +229,16 @@ public class RouterActivity extends AppCompatActivity {
                         if (currentServiceId == -1) {
                             currentService = NewPipe.getServiceByUrl(url);
                             currentServiceId = currentService.getServiceId();
+                            if (!ServiceHelper.isServiceSupported(currentServiceId)) {
+                                return false;
+                            }
                             currentLinkType = currentService.getLinkTypeByUrl(url);
                             currentUrl = url;
                         } else {
                             currentService = NewPipe.getService(currentServiceId);
+                            if (!ServiceHelper.isServiceSupported(currentServiceId)) {
+                                return false;
+                            }
                         }
 
                         // return whether the url was found to be supported or not

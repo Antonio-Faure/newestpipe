@@ -14,6 +14,7 @@ import java.io.File
 import org.schabi.newpipe.MainActivity
 import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.extractor.MediaFormat
+import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.stream.DeliveryMethod
 import org.schabi.newpipe.extractor.stream.Description
@@ -56,7 +57,7 @@ object OfflinePlayback {
         val info = OfflineStreamInfo(
             offlineItemId = item.id,
             offlineSourceUri = sourceUri,
-            serviceId = ServiceList.YouTube.serviceId,
+            serviceId = resolveServiceId(item.url),
             url = item.url,
             originalUrl = item.url,
             name = item.title,
@@ -128,6 +129,10 @@ object OfflinePlayback {
         filePath.startsWith("content://") || filePath.startsWith("file://") -> filePath
         else -> Uri.fromFile(File(filePath)).toString()
     }
+
+    /** Keeps the originating service (YouTube, PeerTube, ...) so offline playback matches it. */
+    private fun resolveServiceId(url: String): Int = runCatching { NewPipe.getServiceByUrl(url).serviceId }
+        .getOrDefault(ServiceList.YouTube.serviceId)
 
     private fun localImage(path: String): Image? {
         val file = File(path)

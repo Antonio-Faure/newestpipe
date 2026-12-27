@@ -22,6 +22,21 @@ import org.schabi.newpipe.ktx.getStringSafe
 object ServiceHelper {
     private val DEFAULT_FALLBACK_SERVICE: StreamingService = ServiceList.YouTube
 
+    /**
+     * Services exposed in NewestPipe. SoundCloud, media.ccc.de and Bandcamp are intentionally
+     * removed; YouTube and PeerTube remain available.
+     */
+    private val SUPPORTED_SERVICE_IDS = setOf(
+        ServiceList.YouTube.serviceId,
+        ServiceList.PeerTube.serviceId
+    )
+
+    @JvmStatic
+    fun getAvailableServices(): List<StreamingService> = ServiceList.all().filter { isServiceSupported(it.serviceId) }
+
+    @JvmStatic
+    fun isServiceSupported(serviceId: Int): Boolean = serviceId in SUPPORTED_SERVICE_IDS
+
     @JvmStatic
     @DrawableRes
     fun getIcon(serviceId: Int): Int {
@@ -98,7 +113,10 @@ object ServiceHelper {
                 context.getString(R.string.default_service_value)
             )
 
-        return runCatching { NewPipe.getService(serviceName) }.getOrNull()
+        return runCatching { NewPipe.getService(serviceName) }
+            .getOrNull()
+            ?.takeIf { isServiceSupported(it.serviceId) }
+            ?: DEFAULT_FALLBACK_SERVICE
     }
 
     @JvmStatic
@@ -123,8 +141,12 @@ object ServiceHelper {
 
     @JvmStatic
     fun setSelectedServiceId(context: Context, serviceId: Int) {
-        val serviceName = runCatching { NewPipe.getService(serviceId).serviceInfo.name }
-            .getOrDefault(DEFAULT_FALLBACK_SERVICE.serviceInfo.name)
+        val serviceName = if (isServiceSupported(serviceId)) {
+            runCatching { NewPipe.getService(serviceId).serviceInfo.name }
+                .getOrDefault(DEFAULT_FALLBACK_SERVICE.serviceInfo.name)
+        } else {
+            DEFAULT_FALLBACK_SERVICE.serviceInfo.name
+        }
 
         setSelectedServicePreferences(context, serviceName)
     }

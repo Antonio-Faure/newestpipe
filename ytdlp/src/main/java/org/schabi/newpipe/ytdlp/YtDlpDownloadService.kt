@@ -527,12 +527,15 @@ class YtDlpDownloadService : Service() {
     }
 
     private fun showCompletedNotification(item: OfflineMediaItem) {
+        val completedText = item.uploader?.takeIf { it.isNotBlank() }?.let { uploader ->
+            "$uploader — ${getString(R.string.ytdlp_notif_completed)}"
+        } ?: getString(R.string.ytdlp_notif_completed)
         val builder = NotificationCompat.Builder(this, DONE_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle(item.title)
-            .setContentText(getString(R.string.ytdlp_notif_completed))
+            .setContentText(completedText)
             .setAutoCancel(true)
-            .setContentIntent(playerPendingIntent(item))
+            .setContentIntent(detailPendingIntent(item))
             .addAction(
                 android.R.drawable.ic_media_play,
                 getString(R.string.ytdlp_notif_play),
@@ -565,13 +568,9 @@ class YtDlpDownloadService : Service() {
         )
     }
 
-    private fun playerPendingIntent(item: OfflineMediaItem): PendingIntent {
-        val intent = Intent().apply {
-            setClassName(packageName, YtDlpExtras.MAIN_ACTIVITY_CLASS)
-            putExtra(YtDlpExtras.EXTRA_ITEM_ID, item.id)
-            putExtra(YtDlpExtras.EXTRA_FILE_PATH, item.filePath)
-            putExtra(YtDlpExtras.EXTRA_TITLE, item.title)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    private fun detailPendingIntent(item: OfflineMediaItem): PendingIntent {
+        val intent = offlineItemIntent(item).apply {
+            putExtra(YtDlpExtras.EXTRA_OPEN_DETAIL_ONLY, true)
         }
         return PendingIntent.getActivity(
             this,
@@ -579,6 +578,24 @@ class YtDlpDownloadService : Service() {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+    }
+
+    private fun playerPendingIntent(item: OfflineMediaItem): PendingIntent {
+        val intent = offlineItemIntent(item)
+        return PendingIntent.getActivity(
+            this,
+            item.id.hashCode() xor 1,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun offlineItemIntent(item: OfflineMediaItem): Intent = Intent().apply {
+        setClassName(packageName, YtDlpExtras.MAIN_ACTIVITY_CLASS)
+        putExtra(YtDlpExtras.EXTRA_ITEM_ID, item.id)
+        putExtra(YtDlpExtras.EXTRA_FILE_PATH, item.filePath)
+        putExtra(YtDlpExtras.EXTRA_TITLE, item.title)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 
     private fun formatTime(millis: Long): String =

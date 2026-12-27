@@ -115,7 +115,11 @@ data class StreamItem(
             viewBinding.itemDownloadStatusIcon,
             viewBinding.itemDownloadProgress,
             viewBinding.itemDownloadActionButton,
-            stream.url
+            stream.url,
+            title = stream.title,
+            uploader = stream.uploader,
+            thumbnailUrl = stream.thumbnailUrl,
+            durationSeconds = stream.duration
         )
 
         execBindEnd?.accept(viewBinding)

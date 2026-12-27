@@ -84,6 +84,7 @@
     <string name="offline_ytdlp_version">Moteur yt-dlp : %1$s</string>
     <string name="offline_ytdlp_version_bundled">Moteur yt-dlp : intégré</string>
     <string name="offline_queue_title">File de téléchargement</string>
+    <string name="offline_queue_unknown_title">Vidéo</string>
     <string name="offline_add_url">Ajouter une URL</string>
     <string name="offline_add_url_hint">URL de la vidéo</string>
     <string name="offline_add_url_confirm">Télécharger</string>

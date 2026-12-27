@@ -443,6 +443,7 @@
     <string name="offline_ytdlp_version">yt-dlp engine: %1$s</string>
     <string name="offline_ytdlp_version_bundled">yt-dlp engine: bundled</string>
     <string name="offline_queue_title">Download queue</string>
+    <string name="offline_queue_unknown_title">Video</string>
     <string name="offline_add_url">Add a URL</string>
     <string name="offline_add_url_hint">Video URL</string>
     <string name="offline_add_url_confirm">Download</string>

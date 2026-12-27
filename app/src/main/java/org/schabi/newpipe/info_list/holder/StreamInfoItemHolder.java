@@ -73,7 +73,12 @@ public class StreamInfoItemHolder extends StreamMiniInfoItemHolder {
                     itemView.<ImageView>findViewById(R.id.itemDownloadStatusIcon),
                     itemView.<ProgressBar>findViewById(R.id.itemDownloadProgress),
                     itemView.<ImageView>findViewById(R.id.itemDownloadActionButton),
-                    item.getUrl());
+                    item.getUrl(),
+                    item.getName(),
+                    item.getUploaderName(),
+                    DownloadCardControls.thumbnailUrl(item.getThumbnails()),
+                    item.getDuration(),
+                    null);
         }
     }
 
