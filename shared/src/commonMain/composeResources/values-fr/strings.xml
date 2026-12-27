@@ -13,8 +13,8 @@
     <string name="donation_title">Faire un don</string>
     <string name="donation_encouragement">NewestPipe est un fork personnel maintenu sur GitHub. Merci aux bénévoles de NewPipe et au projet yt-dlp pour leur travail !</string>
     <string name="give_back">Redonner</string>
-    <string name="website_title">Dépôt GitHub</string>
-    <string name="website_encouragement">Code source, releases et suivi des issues de NewestPipe.</string>
+    <string name="website_title">Releases GitHub</string>
+    <string name="website_encouragement">Télécharger le dernier APK NewestPipe signé.</string>
     <string name="privacy_policy_title">Confidentialité</string>
     <string name="privacy_policy_encouragement">NewestPipe ne collecte aucune donnée sans votre consentement. Les rapports de plantage ne sont envoyés que si vous le décidez, et vos réglages, téléchargements et cookies restent sur votre appareil.</string>
     <string name="read_privacy_policy">Lire les notes de confidentialité</string>
