@@ -119,6 +119,7 @@
     <string name="offline_delete_message">Le fichier « %1$s » sera supprimé de l\'appareil.</string>
     <string name="offline_delete_confirm">Supprimer</string>
     <string name="offline_update_ytdlp">Mettre à jour yt-dlp</string>
+    <string name="offline_ytdlp_settings">Réglages yt-dlp</string>
     <string name="offline_update_done">yt-dlp est à jour</string>
     <string name="offline_badge_video">Vidéo</string>
     <string name="offline_badge_audio">Audio</string>

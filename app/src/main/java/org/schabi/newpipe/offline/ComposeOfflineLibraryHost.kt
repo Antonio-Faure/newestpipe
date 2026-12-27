@@ -14,6 +14,7 @@ import net.newpipe.app.platform.OfflineLibrarySnapshot
 import net.newpipe.app.platform.OfflineMediaItemUi
 import net.newpipe.app.platform.PendingDownloadUi
 import net.newpipe.app.platform.PendingStatus
+import org.schabi.newpipe.util.NavigationHelper
 import org.schabi.newpipe.ytdlp.TaskStatus
 import org.schabi.newpipe.ytdlp.YtDlpDownloads
 import org.schabi.newpipe.ytdlp.YtDlpExtras
@@ -128,6 +129,10 @@ class ComposeOfflineLibraryHost(context: Context) : OfflineLibraryHost {
             title = item.title,
             itemId = item.id
         )
+    }
+
+    override fun openYtDlpSettings() {
+        NavigationHelper.openYtDlpSettings(appContext)
     }
 
     companion object {

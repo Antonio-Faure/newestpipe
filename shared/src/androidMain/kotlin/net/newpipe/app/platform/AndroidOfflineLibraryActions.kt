@@ -57,4 +57,8 @@ class AndroidOfflineLibraryActions(context: Context) : OfflineLibraryActions {
     override fun play(itemId: String) {
         host?.play(itemId)
     }
+
+    override fun openYtDlpSettings() {
+        host?.openYtDlpSettings()
+    }
 }

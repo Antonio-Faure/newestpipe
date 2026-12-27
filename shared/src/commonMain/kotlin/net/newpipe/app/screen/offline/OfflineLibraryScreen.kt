@@ -85,6 +85,7 @@ import newpipe.shared.generated.resources.ic_music_note
 import newpipe.shared.generated.resources.ic_play_arrow
 import newpipe.shared.generated.resources.ic_refresh
 import newpipe.shared.generated.resources.ic_search
+import newpipe.shared.generated.resources.ic_settings
 import newpipe.shared.generated.resources.offline_action_cancel
 import newpipe.shared.generated.resources.offline_action_delete
 import newpipe.shared.generated.resources.offline_action_dismiss
@@ -130,6 +131,7 @@ import newpipe.shared.generated.resources.offline_status_waiting_retry
 import newpipe.shared.generated.resources.offline_storage_used
 import newpipe.shared.generated.resources.offline_update_done
 import newpipe.shared.generated.resources.offline_update_ytdlp
+import newpipe.shared.generated.resources.offline_ytdlp_settings
 import newpipe.shared.generated.resources.offline_ytdlp_version
 import newpipe.shared.generated.resources.offline_ytdlp_version_bundled
 import org.jetbrains.compose.resources.painterResource
@@ -235,6 +237,15 @@ fun OfflineLibraryScreen(
                         Icon(
                             painter = painterResource(Res.drawable.ic_add),
                             contentDescription = stringResource(Res.string.offline_add_url),
+                        )
+                    }
+                    IconButton(
+                        enabled = actions.isAvailable,
+                        onClick = { actions.openYtDlpSettings() },
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_settings),
+                            contentDescription = stringResource(Res.string.offline_ytdlp_settings),
                         )
                     }
                 },
