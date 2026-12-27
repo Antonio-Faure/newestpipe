@@ -852,6 +852,7 @@
     <string name="offline_library_title">Bibliothèque hors ligne</string>
     <string name="offline_library_back">Retour</string>
     <string name="ytdlp_download_queued">Téléchargement lancé — la lecture démarrera à la fin</string>
+    <string name="ytdlp_fallback_403">YouTube a bloqué ce flux (HTTP 403). Téléchargement avec yt-dlp lancé — la lecture hors ligne démarrera automatiquement à la fin.</string>
     <string name="ytdlp_download_queued_short">Ajouté à la file yt-dlp</string>
     <string name="ytdlp_download_failed">Échec du téléchargement : %1$s</string>
     <string name="ytdlp_missing_file">Fichier introuvable</string>

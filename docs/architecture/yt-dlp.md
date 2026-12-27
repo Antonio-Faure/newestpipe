@@ -43,6 +43,9 @@ tests in `ytdlp/src/test`.
 - `App.onCreate()` warms up the Python runtime in the background (`YtDlpDownloads.preload`).
 - `YtDlpSettingsFragment` exposes engine toggle, download-before-watch, binary update and pacing
   settings (default prefs keys in `YtDlpPrefs`).
+- `Player`: when YouTube rejects a stream URL with HTTP 403, the player retries once with a fresh
+  stream extraction and WebView PoToken, then automatically enqueues the video in the yt-dlp queue
+  with `playWhenReady = true` (offline playback starts when the download finishes).
 - `VideoDetailFragment`:
   - `openVideoPlayer()` and the download button route to `enqueueYtDlpDownloadThenPlay()` when
     *Download before watching* is enabled.

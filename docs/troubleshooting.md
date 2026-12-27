@@ -20,6 +20,10 @@ cookies) mais une IP déjà marquée doit d'abord se « refroidir ».
    PoToken WebView avant de réessayer avec un autre client.
 7. Un cookie de session valide (import `cookies.txt` ou cookies NewPipe) peut aider ; les cookies
    sont stockés hors sauvegardes cloud.
+8. Si la lecture en ligne échoue avec **HTTP 403** (URL de flux rejetée par YouTube) : NewestPipe
+   retente une fois avec un flux et un PoToken WebView neufs, puis bascule automatiquement sur
+   yt-dlp (téléchargement dans la file contrôlée, lecture hors ligne dès la fin). Le message
+   « YouTube a bloqué ce flux (HTTP 403) » confirme ce basculement.
 
 ## Coupures réseau pendant la lecture
 

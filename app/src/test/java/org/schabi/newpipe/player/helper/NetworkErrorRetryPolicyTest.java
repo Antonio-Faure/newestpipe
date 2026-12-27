@@ -42,6 +42,14 @@ public class NetworkErrorRetryPolicyTest {
     }
 
     @Test
+    public void testForbiddenRetryPolicy() {
+        assertFalse(NetworkErrorRetryPolicy.shouldRetryForbidden(0));
+        assertTrue(NetworkErrorRetryPolicy.shouldRetryForbidden(1));
+        assertFalse(NetworkErrorRetryPolicy.shouldRetryForbidden(
+                NetworkErrorRetryPolicy.MAX_FORBIDDEN_RETRIES + 1));
+    }
+
+    @Test
     public void testRetryDelayBacksOffAndCaps() {
         assertEquals(1500L, NetworkErrorRetryPolicy.retryDelayMillis(1));
         assertEquals(3000L, NetworkErrorRetryPolicy.retryDelayMillis(2));
