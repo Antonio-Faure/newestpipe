@@ -1,15 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ SPDX-FileCopyrightText: 2026 NewPipe e.V. <https://newpipe-ev.de>
+  ~ SPDX-FileCopyrightText: 2026 NewestPipe contributors
   ~ SPDX-License-Identifier: GPL-3.0-or-later
   -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="470dp"
-    android:height="464dp"
-    android:viewportWidth="470"
-    android:viewportHeight="464">
+    android:height="470dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
     <path
-        android:pathData="M144.1,388.93L191.69,358.59L192.69,157.51L315.15,230.22L226.54,281.32V339.8L410.63,230.22L143.85,73.44L144.1,388.93Z"
-        android:fillColor="#ffffff"
-        android:fillType="evenOdd"/>
+        android:pathData="M158,166 L158,346 L316.4,256 Z"
+        android:fillColor="#FFFFFF"
+        android:strokeWidth="44"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M233,321 a74,74 0 1,0 148,0 a74,74 0 1,0 -148,0 Z"
+        android:fillColor="#0B1220" />
+    <path
+        android:pathData="M247,321 a60,60 0 1,0 120,0 a60,60 0 1,0 -120,0 Z"
+        android:fillColor="#FBBF24" />
+    <path
+        android:pathData="M296,288 h22 v34 h26 l-37,46 l-37,-46 h26 z"
+        android:fillColor="#0B1220" />
 </vector>
