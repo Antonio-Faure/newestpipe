@@ -20,8 +20,8 @@
     <string name="donation_title">Donate</string>
     <string name="donation_encouragement">NewestPipe is a personal fork maintained on GitHub. Thank you to the NewPipe volunteers and the yt-dlp project for their work!</string>
     <string name="give_back">Give back</string>
-    <string name="website_title">GitHub repository</string>
-    <string name="website_encouragement">Source code, releases and issue tracker for NewestPipe.</string>
+    <string name="website_title">GitHub releases</string>
+    <string name="website_encouragement">Download the latest signed NewestPipe APK.</string>
     <string name="privacy_policy_title">Privacy</string>
     <string name="privacy_policy_encouragement">NewestPipe does not collect any data without your consent. Crash reports are only sent when you choose to, and your settings, downloads and cookies stay on your device.</string>
     <string name="read_privacy_policy">Read privacy notes</string>
