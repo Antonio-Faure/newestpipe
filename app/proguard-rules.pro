@@ -63,3 +63,11 @@
 -keep class com.yausername.youtubedl_common.** { *; }
 -keep class com.fasterxml.jackson.** { *; }
 -dontwarn com.fasterxml.jackson.**
+
+## Apache Commons Compress is used by youtubedl-android's ZipUtils to extract the bundled
+## Python runtime. ExtraFieldUtils reflectively instantiates every registered ZipExtraField
+## class via Class.newInstance(): R8 optimization can merge those classes, make them abstract
+## or strip their no-arg constructor, causing YoutubeDL.init() to fail with
+## ExceptionInInitializerError / NoClassDefFoundError (breaking yt-dlp downloads and updates).
+-keep class org.apache.commons.compress.archivers.zip.** { *; }
+-keep class org.apache.commons.io.** { *; }
