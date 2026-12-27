@@ -77,6 +77,7 @@
 
     <!-- Bibliothèque hors ligne -->
     <string name="offline_library_title">Bibliothèque hors ligne</string>
+    <string name="offline_folder_path">Dossier de téléchargement : %1$s</string>
     <string name="offline_library_unavailable">L\'intégration yt-dlp n\'est pas disponible dans ce build.</string>
     <string name="offline_media_count">Médias hors ligne : %1$d</string>
     <string name="offline_storage_used">%1$s utilisés</string>

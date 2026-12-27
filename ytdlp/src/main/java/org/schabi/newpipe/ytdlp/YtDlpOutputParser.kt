@@ -5,6 +5,11 @@
 
 package org.schabi.newpipe.ytdlp
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+
 /** Parses the machine-readable lines printed by yt-dlp during a download. */
 object YtDlpOutputParser {
     const val META_PREFIX = "@@NEWESTPIPE_META@@"
@@ -12,6 +17,8 @@ object YtDlpOutputParser {
     const val META_TEMPLATE =
         "before_dl:$META_PREFIX%(id)s\t%(title)s\t%(uploader)s\t%(duration)s\t%(thumbnail)s"
     const val FILE_TEMPLATE = "after_move:$FILE_PREFIX%(filepath)s"
+    const val INFO_JSON_SUFFIX = ".info.json"
+    const val DESCRIPTION_SUFFIX = ".description"
     private const val MISSING = "NA"
 
     fun parseMetadataLine(rawLine: String?): DownloadMetadata? {
@@ -37,6 +44,59 @@ object YtDlpOutputParser {
         val line = rawLine?.trim() ?: return null
         if (!line.startsWith(FILE_PREFIX)) return null
         return line.removePrefix(FILE_PREFIX).trim().normalizeField()
+    }
+
+    /**
+     * Parses the `.info.json` file written by `yt-dlp --write-info-json`. It contains the full
+     * title, description and other metadata that cannot be safely passed on a tab-separated print
+     * line (descriptions may contain tabs and newlines).
+     */
+    fun parseInfoJson(content: String): DownloadMetadata? {
+        val root = runCatching {
+            Json.parseToJsonElement(content) as? JsonObject
+        }.getOrNull() ?: return null
+        val metadata = DownloadMetadata(
+            videoId = root.stringOrNull("id"),
+            title = root.stringOrNull("title"),
+            uploader = root.stringOrNull("uploader") ?: root.stringOrNull("channel"),
+            thumbnailUrl = root.stringOrNull("thumbnail"),
+            durationSeconds = root.doubleOrNull("duration")?.toLong()?.coerceAtLeast(0L) ?: 0L,
+            description = root.stringOrNull("description"),
+        )
+        return metadata.takeIf {
+            it.videoId != null || it.title != null || it.description != null ||
+                it.uploader != null
+        }
+    }
+
+    /** Prefers non-null/richer fields from [primary] and falls back to [fallback]. */
+    fun mergeMetadata(primary: DownloadMetadata?, fallback: DownloadMetadata): DownloadMetadata {
+        if (primary == null) return fallback
+        return DownloadMetadata(
+            videoId = primary.videoId ?: fallback.videoId,
+            title = primary.title ?: fallback.title,
+            uploader = primary.uploader ?: fallback.uploader,
+            thumbnailUrl = primary.thumbnailUrl ?: fallback.thumbnailUrl,
+            durationSeconds = if (primary.durationSeconds > 0L) {
+                primary.durationSeconds
+            } else {
+                fallback.durationSeconds
+            },
+            description = primary.description?.takeIf { it.isNotBlank() } ?: fallback.description,
+        )
+    }
+
+    private fun JsonObject.stringOrNull(key: String): String? {
+        val primitive = this[key] as? JsonPrimitive ?: return null
+        if (primitive.isString) {
+            return primitive.contentOrNull?.takeIf { it.isNotBlank() }
+        }
+        return null
+    }
+
+    private fun JsonObject.doubleOrNull(key: String): Double? {
+        val primitive = this[key] as? JsonPrimitive ?: return null
+        return primitive.contentOrNull?.toDoubleOrNull()
     }
 
     private fun String?.normalizeField(): String? {

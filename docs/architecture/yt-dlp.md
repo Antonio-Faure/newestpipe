@@ -49,9 +49,20 @@ tests in `ytdlp/src/test`.
 - `VideoDetailFragment`:
   - `openVideoPlayer()` and the download button route to `enqueueYtDlpDownloadThenPlay()` when
     *Download before watching* is enabled.
-  - Long-pressing the download button always uses the yt-dlp download-then-play path.
-  - A package-scoped broadcast `ACTION_TASK_FINISHED` opens `OfflinePlayerActivity` when the
-    completed task had `playWhenReady = true`.
+  - The detail download control shows a red check (not downloaded), a rotating loading indicator
+    (queued/downloading) or a green check (downloaded), with a contextual action: download,
+    cancel, retry or delete (confirmed). Long-pressing a downloaded item plays it offline;
+    long-pressing a not-downloaded item keeps the download-then-play behaviour.
+  - A package-scoped broadcast `ACTION_TASK_FINISHED` / `ACTION_QUEUE_CHANGED` refreshes the
+    download control; a completed task with `playWhenReady = true` opens the **regular player**
+    via `OfflinePlayback.launch()` (MainActivity extra `EXTRA_ITEM_ID`).
+- `VideoPlayerUi` shows the same check + contextual download/cancel/delete/retry control in the
+  player bottom bar while streaming. It is hidden when playing a downloaded item.
+- `OfflinePlayback` builds an `OfflineStreamInfo` (a `StreamInfo` subclass containing the stored
+  title, uploader, duration, thumbnail and description) whose progressive stream points to the
+  local `content://` or `file://` URI. `PlayQueueItem` keeps this local `StreamInfo`, so
+  `MediaSourceManager` skips NewPipeExtractor and the main player UI (seekbar, speed, fullscreen,
+  popup/background, description tab, notifications) works exactly as for streaming.
 - `ComposeOfflineLibraryHost` implements the shared `OfflineLibraryHost` interface (loaded
   reflectively, like other NewPipe Compose hosts) and maps yt-dlp data to UI models.
 - `shared/`: `OfflineLibraryScreen` (Compose Multiplatform) is reachable from the drawer via
@@ -69,8 +80,18 @@ tests in `ytdlp/src/test`.
    - `-o <library>/downloads/%(title).120B [%(id)s].%(ext)s`
    - `--print before_dl:@@NEWESTPIPE_META@@...` to stream metadata to the notification
    - `--print after_move:@@NEWESTPIPE_FILE@@%(filepath)s` to get the final path
-4. On success the file is indexed in `index.json`, the thumbnail is fetched locally, the task is
-   marked `COMPLETED` and the next allowed time is `now + minDelay`.
+   - `--write-info-json --write-description` to save the full title and multi-line description
+     next to the media, then parsed into `DownloadMetadata.description`.
+4. On success the file is validated, the thumbnail is fetched locally, and the media +
+   `.info.json` / `.description` are moved to **`Download/NewestPipe`** on Android 10+ through
+   `MediaStore.Downloads` (`OfflineMediaExporter.publish()`, no storage permission, no duplicate
+   private copy; the library stores the returned `content://` URI). On older Android or if
+   publishing fails, the file stays in the private `offline_library/downloads` folder. The item is
+   indexed in `index.json` (with title, description, thumbnail and URI), the task is marked
+   `COMPLETED` and the next allowed time is `now + minDelay`.
+5. `OfflineLibrarySidecars` writes a private sidecar next to private files or under
+   `<library>/downloads/.sidecars/` for shared-storage items; the full description is stored in
+   both the index and sidecar and shown in the offline library and the player description tab.
 5. On failure `YtDlpErrorClassifier` decides:
    - `BOT_CHECK` / `RATE_LIMITED`: the task goes back to `QUEUED` with `retryAt` and the **whole
      queue** is gated by `nextAllowedAtMillis`. The delay is
@@ -150,17 +171,18 @@ yt-dlp has no SABR support, which is why PipePipe's MWEB/SABR default is not cop
   truncated/corrupted file is deleted (with its sidecar and partial files) and the task fails with
   a retryable error, so the controlled queue retries a fresh download with backoff; after
   `maxRetries` the task is marked `FAILED`.
-- **Playback repair** (`OfflinePlayerActivity`): on ExoPlayer error, a dialog offers to delete
-  the file or delete and redownload it (`YtDlpDownloads.redownload`) with the stored URL/format
-  and `playWhenReady = true`.
+- **Playback repair** (`VideoDetailFragment` + main player): on ExoPlayer error while playing a
+  downloaded item, a dialog offers to delete the file or delete and redownload it
+  (`YtDlpDownloads.redownload`) with the stored URL/format and `playWhenReady = true`.
 - **Index resilience** (`JsonFileHelper`): queue and library stores write atomically and keep a
   `.bak` mirror of the last valid state; a corrupted main file is quarantined as `.corrupt` and
   restored from `.bak`.
-- **Per-file sidecars** (`OfflineLibrarySidecars`): each library item is also written next to the
-  media file as `<file>.meta.json`. `OfflineLibraryMaintenance.reconcile()` runs once per service
-  start and at most once per minute when the UI snapshots: it removes entries whose file vanished,
-  restores entries from sidecars (rebuilding a lost index), deletes orphan sidecars and removes
-  stale `.part`/`.ytdl`/`.tmp` files older than 7 days.
+- **Per-file sidecars** (`OfflineLibrarySidecars`): private-file items are written next to the
+  media as `<file>.meta.json`; shared-storage (`content://`) items get a managed sidecar in
+  `<library>/downloads/.sidecars/`. `OfflineLibraryMaintenance.reconcile()` runs once per service
+  start and at most once per minute when the UI snapshots: it removes entries whose media vanished
+  (checking shared URIs through MediaStore), restores entries from sidecars (rebuilding a lost
+  index), deletes orphan sidecars and removes stale `.part`/`.ytdl`/`.tmp` files older than 7 days.
 - **Manual retry**: `YtDlpDownloads.retry()` removes partial files matching the video id before
   requeueing, so yt-dlp never resumes a corrupted `.part`.
 
@@ -185,11 +207,17 @@ yt-dlp has no SABR support, which is why PipePipe's MWEB/SABR default is not cop
 ## Storage layout
 
 ```
-<external files dir>/offline_library/
-├─ downloads/   downloaded media files
-├─ thumbnails/  locally cached thumbnails
-└─ index.json   offline library index
-<files dir>/ytdlp/queue.json   persisted queue state
+Download/NewestPipe/            shared folder on Android 10+ (MediaStore.Downloads)
+├─ <title> [<id>].<ext>        media (content:// URI in the library index)
+├─ <title> [<id>].info.json    full title/description/metadata written by yt-dlp
+└─ <title> [<id>].description  plain-text description written by yt-dlp
+<external files dir>/offline_library/   private staging + legacy/API<29 items
+├─ downloads/                   staged/private media files
+│  └─ .sidecars/                managed sidecars for shared-storage items
+├─ thumbnails/                  locally cached thumbnails
+└─ index.json                   legacy location (migrated to filesDir/ytdlp)
+<files dir>/ytdlp/queue.json    persisted queue state
+<files dir>/ytdlp/library_index.json   offline library index
 ```
 
 ## Known limitations and next steps

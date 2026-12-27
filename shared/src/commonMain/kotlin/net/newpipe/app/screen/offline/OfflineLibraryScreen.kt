@@ -110,6 +110,7 @@ import newpipe.shared.generated.resources.offline_empty_title
 import newpipe.shared.generated.resources.offline_filter_all
 import newpipe.shared.generated.resources.offline_filter_audio
 import newpipe.shared.generated.resources.offline_filter_video
+import newpipe.shared.generated.resources.offline_folder_path
 import newpipe.shared.generated.resources.offline_format_audio_best
 import newpipe.shared.generated.resources.offline_format_video_480
 import newpipe.shared.generated.resources.offline_format_video_720
@@ -486,6 +487,14 @@ private fun StorageHeader(snapshot: OfflineLibrarySnapshot) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val folder = snapshot.downloadFolder
+            if (!folder.isNullOrBlank()) {
+                Text(
+                    text = stringResource(Res.string.offline_folder_path, folder),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -707,6 +716,15 @@ private fun OfflineMediaRow(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (!item.description.isNullOrBlank()) {
+                    Text(
+                        text = item.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

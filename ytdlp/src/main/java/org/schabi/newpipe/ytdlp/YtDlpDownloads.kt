@@ -6,7 +6,9 @@
 package org.schabi.newpipe.ytdlp
 
 import android.content.Context
+import android.content.Intent
 import java.util.UUID
+import kotlin.math.roundToInt
 
 /**
  * Public entry point used by the app for everything related to yt-dlp downloads and the offline
@@ -30,7 +32,7 @@ object YtDlpDownloads {
                 taskId = null,
                 errorMessage = "Only http(s) URLs are supported",
             )
-        val existingItem = YtDlpStorage.findLibraryItemByUrl(context, trimmedUrl)
+        val existingItem = findItemByUrl(context, trimmedUrl)
         if (existingItem != null) {
             return EnqueueResult(taskId = null, existingItemId = existingItem.id)
         }
@@ -58,14 +60,17 @@ object YtDlpDownloads {
             }
         }
         val task = updated.tasks.firstOrNull { it.url == trimmedUrl && !it.isTerminal() }
+        notifyQueueChanged(context)
         YtDlpDownloadService.start(context)
         return EnqueueResult(taskId = task?.id)
     }
 
+    @JvmStatic
     fun cancel(context: Context, taskId: String) {
         YtDlpDownloadService.requestCancel(context, taskId)
     }
 
+    @JvmStatic
     fun retry(context: Context, taskId: String): Boolean {
         val now = System.currentTimeMillis()
         val before = YtDlpStorage.readQueue(context).find(taskId)
@@ -83,6 +88,7 @@ object YtDlpDownloads {
         val updated = YtDlpStorage.mutateQueue(context) { it.retryTask(taskId, now) }
         val task = updated.find(taskId)
         if (task?.status == TaskStatus.QUEUED) {
+            notifyQueueChanged(context)
             YtDlpDownloadService.start(context)
             return true
         }
@@ -104,6 +110,7 @@ object YtDlpDownloads {
         return removed
     }
 
+    @JvmStatic
     fun deleteItem(context: Context, itemId: String): Boolean =
         YtDlpStorage.deleteLibraryItem(context, itemId)
 
@@ -121,12 +128,81 @@ object YtDlpDownloads {
     }
 
     @JvmStatic
-    fun findItemByUrl(context: Context, url: String): OfflineMediaItem? =
-        YtDlpStorage.findLibraryItemByUrl(context, url.trim())
+    fun findItemByUrl(context: Context, url: String): OfflineMediaItem? {
+        val trimmed = url.trim()
+        return YtDlpStorage.findLibraryItemByUrlOrVideoId(
+            context.applicationContext,
+            trimmed,
+            YouTubeUrl.extractVideoId(trimmed),
+        )
+    }
 
     @JvmStatic
     fun findItemById(context: Context, itemId: String): OfflineMediaItem? =
         YtDlpStorage.readLibrary(context).items.firstOrNull { it.id == itemId }
+
+    /**
+     * Returns the current download status of [url]: downloaded (green check), queued or actively
+     * downloading (loading), failed, or not downloaded (red check).
+     */
+    @JvmStatic
+    fun downloadStatus(context: Context, url: String?): DownloadStatus {
+        val appContext = context.applicationContext
+        val trimmed = url?.trim().orEmpty()
+        if (trimmed.isEmpty() || !trimmed.startsWith("http")) return DownloadStatus()
+        val videoId = YouTubeUrl.extractVideoId(trimmed)
+        val item = YtDlpStorage.findLibraryItemByUrlOrVideoId(appContext, trimmed, videoId)
+        if (item != null) {
+            return DownloadStatus(
+                state = DownloadUiState.DOWNLOADED,
+                progress = 100,
+                itemId = item.id,
+            )
+        }
+        val tasks = YtDlpStorage.readQueue(appContext).tasks
+            .filter { task ->
+                task.url == trimmed ||
+                    (videoId != null && (task.videoId == videoId ||
+                        YouTubeUrl.extractVideoId(task.url) == videoId))
+            }
+            .sortedByDescending { it.updatedAtMillis }
+        val active = tasks.firstOrNull {
+            it.status == TaskStatus.RESOLVING || it.status == TaskStatus.DOWNLOADING
+        } ?: tasks.firstOrNull { it.status == TaskStatus.QUEUED }
+        if (active != null) {
+            return DownloadStatus(
+                state = if (active.status == TaskStatus.QUEUED) {
+                    DownloadUiState.QUEUED
+                } else {
+                    DownloadUiState.DOWNLOADING
+                },
+                progress = active.progress.roundToInt().coerceIn(0, 100),
+                taskId = active.id,
+                errorMessage = active.errorMessage,
+            )
+        }
+        val failed = tasks.firstOrNull { it.status == TaskStatus.FAILED }
+        if (failed != null) {
+            return DownloadStatus(
+                state = DownloadUiState.FAILED,
+                taskId = failed.id,
+                errorMessage = failed.errorMessage,
+            )
+        }
+        return DownloadStatus()
+    }
+
+    @JvmStatic
+    fun downloadFolderLabel(context: Context): String =
+        YtDlpStorage.downloadFolderLabel(context.applicationContext)
+
+    private fun notifyQueueChanged(context: Context) {
+        runCatching {
+            context.applicationContext.sendBroadcast(
+                Intent(YtDlpExtras.ACTION_QUEUE_CHANGED).setPackage(context.packageName)
+            )
+        }
+    }
 
     fun snapshot(context: Context): YtDlpSnapshot {
         ensureReconciled(context)

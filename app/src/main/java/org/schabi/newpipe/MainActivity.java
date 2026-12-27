@@ -77,10 +77,12 @@ import org.schabi.newpipe.fragments.detail.VideoDetailFragment;
 import org.schabi.newpipe.fragments.list.comments.CommentRepliesFragment;
 import org.schabi.newpipe.fragments.list.search.SearchFragment;
 import org.schabi.newpipe.local.feed.notifications.NotificationWorker;
+import org.schabi.newpipe.offline.OfflinePlayback;
 import org.schabi.newpipe.player.Player;
 import org.schabi.newpipe.player.event.OnKeyDownListener;
 import org.schabi.newpipe.player.helper.PlayerHolder;
 import org.schabi.newpipe.player.playqueue.PlayQueue;
+import org.schabi.newpipe.player.playqueue.PlayQueueItem;
 import org.schabi.newpipe.settings.UpdateSettingsFragment;
 import org.schabi.newpipe.settings.migration.MigrationManager;
 import org.schabi.newpipe.util.Constants;
@@ -97,6 +99,9 @@ import org.schabi.newpipe.util.StateSaver;
 import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.views.FocusOverlayView;
+import org.schabi.newpipe.ytdlp.OfflineMediaItem;
+import org.schabi.newpipe.ytdlp.YtDlpDownloads;
+import org.schabi.newpipe.ytdlp.YtDlpExtras;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -775,7 +780,8 @@ public class MainActivity extends AppCompatActivity {
             Log.d(TAG, "initFragments() called");
         }
         StateSaver.clearStateFiles();
-        if (getIntent() != null && getIntent().hasExtra(Constants.KEY_LINK_TYPE)) {
+        if (getIntent() != null && (getIntent().hasExtra(Constants.KEY_LINK_TYPE)
+                || getIntent().hasExtra(YtDlpExtras.EXTRA_ITEM_ID))) {
             // When user watch a video inside popup and then tries to open the video in main player
             // while the app is closed he will see a blank fragment on place of kiosk.
             // Let's open it first
@@ -819,6 +825,23 @@ public class MainActivity extends AppCompatActivity {
         try {
             if (DEBUG) {
                 Log.d(TAG, "handleIntent() called with: intent = [" + intent + "]");
+            }
+
+            if (intent.hasExtra(YtDlpExtras.EXTRA_ITEM_ID)) {
+                final String itemId = intent.getStringExtra(YtDlpExtras.EXTRA_ITEM_ID);
+                final OfflineMediaItem item = itemId == null ? null
+                        : YtDlpDownloads.findItemById(this, itemId);
+                if (item != null) {
+                    final PlayQueue queue = OfflinePlayback.buildPlayQueue(this, item);
+                    final PlayQueueItem queueItem = queue.getItem();
+                    final int serviceId = queueItem != null
+                            ? queueItem.getServiceId() : Constants.NO_SERVICE_ID;
+                    NavigationHelper.openVideoDetailFragment(
+                            getApplicationContext(), getSupportFragmentManager(),
+                            serviceId, item.getUrl(), item.getTitle(), queue, false, true);
+                    intent.removeExtra(YtDlpExtras.EXTRA_ITEM_ID);
+                    return;
+                }
             }
 
             if (intent.hasExtra(Constants.KEY_LINK_TYPE)) {

@@ -85,5 +85,7 @@
     <color name="black">#000</color>
 
     <color name="offline_player_scrim">#80000000</color>
+    <color name="download_status_downloaded">#2E7D32</color>
+    <color name="download_status_not_downloaded">#D32F2F</color>
 
 </resources>

@@ -53,6 +53,9 @@ object YtDlpArgsBuilder {
         options += YtDlpOption("-o", config.outputTemplate)
         options += YtDlpOption("--print", YtDlpOutputParser.META_TEMPLATE)
         options += YtDlpOption("--print", YtDlpOutputParser.FILE_TEMPLATE)
+        // Save the full title/description metadata next to the media file.
+        options += YtDlpOption("--write-info-json")
+        options += YtDlpOption("--write-description")
 
         config.cookiesFile?.takeIf { it.isNotBlank() }?.let { cookies ->
             options += YtDlpOption("--cookies", cookies)

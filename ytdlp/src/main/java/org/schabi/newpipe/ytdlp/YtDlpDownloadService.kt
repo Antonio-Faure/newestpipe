@@ -288,6 +288,18 @@ class YtDlpDownloadService : Service() {
         val now = System.currentTimeMillis()
         val itemId = completed.videoId ?: task.videoId ?: task.id
         val title = completed.title ?: task.title ?: File(completed.filePath).nameWithoutExtension
+        val mimeType = MimeTypes.forPath(completed.filePath, format.audioOnly)
+        // Move the finished media + title/description metadata to Download/NewestPipe on
+        // Android 10+. If publishing fails, the staged file stays in the private library.
+        val published = runCatching {
+            OfflineMediaExporter.publish(
+                context = this,
+                mediaFile = mediaFile,
+                mimeType = mimeType,
+                videoId = completed.videoId ?: task.videoId ?: YouTubeUrl.extractVideoId(task.url),
+            )
+        }.getOrDefault(OfflineMediaExporter.PublishResult())
+        val finalPath = published.mediaUri ?: completed.filePath
         val thumbnailPath = ThumbnailFetcher.download(this, itemId, completed.thumbnailUrl)
         val item = OfflineMediaItem(
             id = itemId,
@@ -303,16 +315,23 @@ class YtDlpDownloadService : Service() {
             } else {
                 task.durationSeconds
             },
-            filePath = completed.filePath,
-            mimeType = MimeTypes.forPath(completed.filePath, format.audioOnly),
+            filePath = finalPath,
+            mimeType = mimeType,
             sizeBytes = completed.sizeBytes,
             isAudio = format.audioOnly,
             formatKey = format.key,
             addedAtMillis = now,
+            description = completed.description,
+            sharedUris = published.metadataUris,
         )
         YtDlpStorage.addLibraryItem(this, item)
         YtDlpStorage.mutateQueue(this) {
-            it.markCompleted(task.id, now, completed, YtDlpStorage.policy(this))
+            it.markCompleted(
+                task.id,
+                now,
+                completed.copy(filePath = finalPath),
+                YtDlpStorage.policy(this),
+            )
         }
         notifyQueueChanged()
         broadcastTaskFinished(task, success = true, item = item)
@@ -536,11 +555,11 @@ class YtDlpDownloadService : Service() {
 
     private fun playerPendingIntent(item: OfflineMediaItem): PendingIntent {
         val intent = Intent().apply {
-            setClassName(packageName, YtDlpExtras.PLAYER_ACTIVITY_CLASS)
+            setClassName(packageName, YtDlpExtras.MAIN_ACTIVITY_CLASS)
+            putExtra(YtDlpExtras.EXTRA_ITEM_ID, item.id)
             putExtra(YtDlpExtras.EXTRA_FILE_PATH, item.filePath)
             putExtra(YtDlpExtras.EXTRA_TITLE, item.title)
-            putExtra(YtDlpExtras.EXTRA_ITEM_ID, item.id)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
         return PendingIntent.getActivity(
             this,

@@ -5,8 +5,10 @@
 
 package org.schabi.newpipe.ytdlp
 
+import android.content.Context
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.net.Uri
 import java.io.File
 
 /**
@@ -24,10 +26,23 @@ object MediaFileValidator {
     fun validate(file: File): Result {
         if (!file.isFile) return Result(false, "file missing")
         if (file.length() <= 0L) return Result(false, "empty file")
+        return validateSource { extractor -> extractor.setDataSource(file.absolutePath) }
+    }
+
+    /** Validates a downloaded file stored either in the private library or in shared storage. */
+    fun validate(context: Context, path: String): Result = if (OfflineMediaExporter.isSharedContentUri(path)) {
+        validateSource { extractor ->
+            extractor.setDataSource(context.applicationContext, Uri.parse(path), null)
+        }
+    } else {
+        validate(File(path))
+    }
+
+    private fun validateSource(open: (MediaExtractor) -> Unit): Result {
         var extractor: MediaExtractor? = null
         return try {
             extractor = MediaExtractor()
-            extractor.setDataSource(file.absolutePath)
+            open(extractor)
             val trackCount = extractor.trackCount
             if (trackCount <= 0) {
                 Result(false, "no media track")

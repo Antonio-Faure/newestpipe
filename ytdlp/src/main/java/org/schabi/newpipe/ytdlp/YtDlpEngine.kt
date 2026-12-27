@@ -97,13 +97,13 @@ object YtDlpEngine {
             .lineSequence()
             .mapNotNull { YtDlpOutputParser.parseFilePathLine(it) }
             .lastOrNull()
-        val metadata = stdoutMetadata ?: streamedMetadata ?: DownloadMetadata()
+        val printedMetadata = stdoutMetadata ?: streamedMetadata ?: DownloadMetadata()
 
         val printedPath = listOfNotNull(streamedFilePath, stdoutFilePath)
             .map { it.trim() }
             .firstOrNull { it.isNotEmpty() && File(it).exists() }
         val filePath = printedPath
-            ?: findNewestDownloadedFile(downloadsDir, metadata.videoId)
+            ?: findNewestDownloadedFile(downloadsDir, printedMetadata.videoId)
             ?: throw YoutubeDLException(
                 "Downloaded file not found in ${downloadsDir.absolutePath}",
             )
@@ -114,6 +114,8 @@ object YtDlpEngine {
         if (!file.isFile) {
             throw YoutubeDLException("Downloaded file is not a regular file")
         }
+        val infoMetadata = readInfoJson(file, printedMetadata.videoId)
+        val metadata = YtDlpOutputParser.mergeMetadata(infoMetadata, printedMetadata)
         return CompletedDownload(
             filePath = file.absolutePath,
             sizeBytes = file.length(),
@@ -122,7 +124,27 @@ object YtDlpEngine {
             uploader = metadata.uploader,
             thumbnailUrl = metadata.thumbnailUrl,
             durationSeconds = metadata.durationSeconds,
+            description = metadata.description,
         )
+    }
+
+    /** Reads the `.info.json` sidecar written next to [mediaFile], when present. */
+    private fun readInfoJson(mediaFile: File, videoId: String?): DownloadMetadata? {
+        val directory = mediaFile.parentFile ?: return null
+        val stem = mediaFile.name.substringBeforeLast('.', mediaFile.name)
+        val expected = File(directory, stem + YtDlpOutputParser.INFO_JSON_SUFFIX)
+        val infoFile = expected.takeIf { it.isFile }
+            ?: directory.listFiles()
+                ?.filter { file ->
+                    file.isFile &&
+                        file.name.endsWith(YtDlpOutputParser.INFO_JSON_SUFFIX) &&
+                        (videoId == null || file.name.contains("[$videoId]"))
+                }
+                ?.maxByOrNull { it.lastModified() }
+            ?: return null
+        return runCatching {
+            YtDlpOutputParser.parseInfoJson(infoFile.readText())
+        }.getOrNull()
     }
 
     private fun findNewestDownloadedFile(directory: File, videoId: String?): String? {
@@ -132,6 +154,8 @@ object YtDlpEngine {
                     !file.name.endsWith(".part") &&
                     !file.name.endsWith(".tmp") &&
                     !file.name.endsWith(".ytdl") &&
+                    !file.name.endsWith(YtDlpOutputParser.INFO_JSON_SUFFIX) &&
+                    !file.name.endsWith(YtDlpOutputParser.DESCRIPTION_SUFFIX) &&
                     (videoId == null || file.name.contains("[$videoId]"))
             }
             ?: return null

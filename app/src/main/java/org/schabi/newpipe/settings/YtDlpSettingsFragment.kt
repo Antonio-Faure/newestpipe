@@ -51,8 +51,16 @@ class YtDlpSettingsFragment : BasePreferenceFragment() {
         }
 
         updateVersionSummary()
+        updateDownloadFolderSummary()
         updatePreference?.setOnPreferenceClickListener {
             startBinaryUpdate()
+            true
+        }
+        findPreference<Preference>(PREF_DOWNLOAD_FOLDER)?.setOnPreferenceClickListener {
+            val folder = YtDlpDownloads.downloadFolderLabel(requireContext())
+            val clipboard = requireContext().getSystemService(android.content.ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("NewestPipe", folder))
+            Toast.makeText(requireContext(), folder, Toast.LENGTH_SHORT).show()
             true
         }
 
@@ -72,7 +80,17 @@ class YtDlpSettingsFragment : BasePreferenceFragment() {
     override fun onResume() {
         super.onResume()
         updateVersionSummary()
+        updateDownloadFolderSummary()
         updateCookiesSummary()
+    }
+
+    private fun updateDownloadFolderSummary() {
+        if (!isAdded) return
+        val preference = findPreference<Preference>(PREF_DOWNLOAD_FOLDER) ?: return
+        preference.summary = getString(
+            R.string.ytdlp_settings_download_folder_summary,
+            YtDlpDownloads.downloadFolderLabel(requireContext())
+        )
     }
 
     private fun importCookies(uri: Uri) {
@@ -175,6 +193,7 @@ class YtDlpSettingsFragment : BasePreferenceFragment() {
 
     companion object {
         private const val PREF_UPDATE_BINARY = "yt_dlp_update_binary"
+        private const val PREF_DOWNLOAD_FOLDER = "yt_dlp_download_folder"
         private const val PREF_IMPORT_COOKIES = "yt_dlp_import_cookies"
         private const val PREF_CLEAR_COOKIES = "yt_dlp_clear_cookies"
         private const val COOKIES_FILE_NAME = "cookies.txt"

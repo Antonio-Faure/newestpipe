@@ -7,6 +7,7 @@ package org.schabi.newpipe.ytdlp
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
 import androidx.preference.PreferenceManager
 import java.io.File
 
@@ -52,6 +53,17 @@ object YtDlpStorage {
     fun downloadsDir(context: Context): File = File(libraryDir(context), "downloads").also { it.mkdirs() }
 
     fun thumbnailsDir(context: Context): File = File(libraryDir(context), "thumbnails").also { it.mkdirs() }
+
+    /**
+     * Location shown to the user for finished downloads. On Android 10+ files are moved to the
+     * shared `Download/NewestPipe` folder; older versions keep them in the app-private folder.
+     */
+    fun downloadFolderLabel(context: Context): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            OfflineMediaExporter.SHARED_RELATIVE_PATH
+        } else {
+            downloadsDir(context).absolutePath
+        }
 
     private fun stateDir(context: Context): File =
         File(context.applicationContext.filesDir, "ytdlp").apply { mkdirs() }
@@ -198,8 +210,10 @@ object YtDlpStorage {
     /** Adds a completed download to the offline library and returns the stored item. */
     fun addLibraryItem(context: Context, item: OfflineMediaItem): OfflineMediaItem =
         synchronized(lock) {
-            require(PathSafety.isInside(downloadsDir(context), item.filePath)) {
-                "Offline item path must be inside the downloads directory"
+            val insidePrivateLibrary = PathSafety.isInside(downloadsDir(context), item.filePath)
+            val sharedContent = OfflineMediaExporter.isSharedContentUri(item.filePath)
+            require(insidePrivateLibrary || sharedContent) {
+                "Offline item path must be inside the downloads directory or shared storage"
             }
             val store = libraryStore(context)
             val state = store.load()
@@ -207,22 +221,26 @@ object YtDlpStorage {
                 existing.id == item.id || (item.videoId != null && existing.videoId == item.videoId)
             }
             store.save(state.copy(items = deduplicated + item))
-            OfflineLibrarySidecars.write(item)
+            OfflineLibrarySidecars.write(item, downloadsDir(context))
             item
         }
 
     /**
-     * Deletes an offline item file (and its thumbnail) and removes it from the index. Only paths
-     * confined to the downloads/thumbnails directories are ever deleted.
+     * Deletes an offline item media (private file or shared MediaStore URI), its metadata files,
+     * sidecar and thumbnail, and removes it from the index.
      */
     fun deleteLibraryItem(context: Context, itemId: String): Boolean = synchronized(lock) {
         val store = libraryStore(context)
         val state = store.load()
         val item = state.items.firstOrNull { it.id == itemId } ?: return@synchronized false
-        if (PathSafety.isInside(downloadsDir(context), item.filePath)) {
+        if (OfflineMediaExporter.isSharedContentUri(item.filePath)) {
+            OfflineMediaExporter.deleteShared(context, item.filePath, item.sharedUris)
+            OfflineLibrarySidecars.deleteManaged(downloadsDir(context), item.id)
+        } else if (PathSafety.isInside(downloadsDir(context), item.filePath)) {
             val file = File(item.filePath)
             if (file.exists()) file.delete()
             OfflineLibrarySidecars.deleteFor(item.filePath)
+            OfflineMediaExporter.deleteShared(context, "", item.sharedUris)
         }
         item.thumbnailPath?.let { thumb ->
             if (PathSafety.isInside(thumbnailsDir(context), thumb)) {
@@ -239,15 +257,34 @@ object YtDlpStorage {
         context: Context,
         nowMillis: Long = System.currentTimeMillis(),
     ): OfflineLibraryMaintenance.ReconcileResult = synchronized(lock) {
+        val appContext = context.applicationContext
         OfflineLibraryMaintenance.reconcile(
-            downloadsDir = downloadsDir(context),
-            store = libraryStore(context),
+            downloadsDir = downloadsDir(appContext),
+            store = libraryStore(appContext),
             nowMillis = nowMillis,
+            mediaExists = { path ->
+                if (OfflineMediaExporter.isSharedContentUri(path)) {
+                    OfflineMediaExporter.exists(appContext, path)
+                } else {
+                    File(path).isFile
+                }
+            },
         )
     }
 
     fun findLibraryItemByUrl(context: Context, url: String): OfflineMediaItem? =
         synchronized(lock) { libraryStore(context).findByUrl(url) }
+
+    /**
+     * Finds a downloaded item by exact URL or by YouTube video id, so `youtu.be/...`,
+     * `youtube.com/watch?v=...` and shared links all resolve to the same download.
+     */
+    fun findLibraryItemByUrlOrVideoId(context: Context, url: String, videoId: String?): OfflineMediaItem? =
+        synchronized(lock) {
+            val items = libraryStore(context).load().items
+            items.firstOrNull { it.url == url }
+                ?: videoId?.let { id -> items.firstOrNull { it.videoId == id } }
+        }
 }
 
 /** Reads the yt-dlp related preference values (used by the settings screen). */
