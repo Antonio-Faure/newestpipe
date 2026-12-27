@@ -29,32 +29,21 @@ object YtDlpEngine {
         }
     }
 
-    fun version(context: Context): String? = runCatching {
-        YoutubeDL.getInstance().versionName(context.applicationContext)?.takeIf { it.isNotBlank() }
-            ?: YoutubeDL.getInstance().version(context.applicationContext)?.takeIf { it.isNotBlank() }
-    }.getOrNull()
+    fun version(context: Context): String? {
+        val appContext = context.applicationContext
+        return YtDlpStorage.installedYtDlpVersion(appContext)
+            ?: runCatching {
+                YoutubeDL.getInstance().versionName(appContext)?.takeIf { it.isNotBlank() }
+                    ?: YoutubeDL.getInstance().version(appContext)?.takeIf { it.isNotBlank() }
+            }.getOrNull()
+    }
 
     /**
-     * Updates the yt-dlp executable bundled by youtubedl-android. The initial call may also
-     * initialize the Python runtime.
+     * Downloads and verifies (SHA-256 from SHA2-256SUMS) a newer yt-dlp binary, then installs it
+     * next to the bundled Python runtime. The initial call may also initialize Python.
      */
-    @Throws(YoutubeDLException::class)
-    fun updateBinary(context: Context, channel: String): UpdateBinaryResult {
-        ensureInitialized(context)
-        val updateChannel = if (channel == YtDlpPrefs.CHANNEL_NIGHTLY) {
-            YoutubeDL.UpdateChannel.NIGHTLY
-        } else {
-            YoutubeDL.UpdateChannel.STABLE
-        }
-        val status = YoutubeDL.getInstance().updateYoutubeDL(
-            context.applicationContext,
-            updateChannel,
-        )
-        return UpdateBinaryResult(
-            updated = status == YoutubeDL.UpdateStatus.DONE,
-            versionName = version(context),
-        )
-    }
+    fun updateBinary(context: Context, channel: String): UpdateBinaryResult =
+        VerifiedYtDlpUpdater.update(context, channel)
 
     fun cancelProcess(taskId: String): Boolean = runCatching {
         YoutubeDL.getInstance().destroyProcessById(taskId)
@@ -118,7 +107,13 @@ object YtDlpEngine {
             ?: throw YoutubeDLException(
                 "Downloaded file not found in ${downloadsDir.absolutePath}",
             )
-        val file = File(filePath)
+        if (!PathSafety.isInside(downloadsDir, filePath)) {
+            throw YoutubeDLException("Downloaded file is outside the offline library directory")
+        }
+        val file = File(filePath).canonicalFile
+        if (!file.isFile) {
+            throw YoutubeDLException("Downloaded file is not a regular file")
+        }
         return CompletedDownload(
             filePath = file.absolutePath,
             sizeBytes = file.length(),

@@ -53,17 +53,31 @@ object YtDlpStorage {
 
     fun thumbnailsDir(context: Context): File = File(libraryDir(context), "thumbnails").also { it.mkdirs() }
 
-    fun queueFile(context: Context): File {
-        val dir = File(context.applicationContext.filesDir, "ytdlp")
-        dir.mkdirs()
-        return File(dir, "queue.json")
-    }
+    private fun stateDir(context: Context): File =
+        File(context.applicationContext.filesDir, "ytdlp").apply { mkdirs() }
 
-    fun indexFile(context: Context): File = File(libraryDir(context), "index.json")
+    fun queueFile(context: Context): File = File(stateDir(context), "queue.json")
+
+    fun indexFile(context: Context): File = File(stateDir(context), "library_index.json")
+
+    private fun legacyIndexFile(context: Context): File = File(libraryDir(context), "index.json")
 
     fun queueStore(context: Context): QueueStore = QueueStore(queueFile(context))
 
-    fun libraryStore(context: Context): OfflineLibraryStore = OfflineLibraryStore(indexFile(context))
+    fun libraryStore(context: Context): OfflineLibraryStore {
+        val target = indexFile(context)
+        if (!target.exists()) {
+            // Migrate the index from the old external location (which was tamperable).
+            val legacy = legacyIndexFile(context)
+            if (legacy.exists() && legacy.isFile) {
+                runCatching {
+                    legacy.copyTo(target, overwrite = true)
+                    legacy.delete()
+                }
+            }
+        }
+        return OfflineLibraryStore(target)
+    }
 
     @JvmStatic
     fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(
@@ -114,6 +128,21 @@ object YtDlpStorage {
 
     fun markUpdateChecked(context: Context, nowMillis: Long) {
         prefs(context).edit().putLong(YtDlpPrefs.KEY_LAST_UPDATE_CHECK, nowMillis).apply()
+    }
+
+    fun installedYtDlpVersion(context: Context): String? =
+        prefs(context).getString(YtDlpPrefs.KEY_INSTALLED_YTDLP_VERSION, null)
+            ?.takeIf { it.isNotBlank() }
+
+    fun installedYtDlpName(context: Context): String? =
+        prefs(context).getString(YtDlpPrefs.KEY_INSTALLED_YTDLP_NAME, null)
+            ?.takeIf { it.isNotBlank() }
+
+    fun setInstalledYtDlpVersion(context: Context, tag: String, name: String) {
+        prefs(context).edit()
+            .putString(YtDlpPrefs.KEY_INSTALLED_YTDLP_VERSION, tag)
+            .putString(YtDlpPrefs.KEY_INSTALLED_YTDLP_NAME, name)
+            .apply()
     }
 
     fun policy(context: Context): QueuePolicy {
@@ -169,6 +198,9 @@ object YtDlpStorage {
     /** Adds a completed download to the offline library and returns the stored item. */
     fun addLibraryItem(context: Context, item: OfflineMediaItem): OfflineMediaItem =
         synchronized(lock) {
+            require(PathSafety.isInside(downloadsDir(context), item.filePath)) {
+                "Offline item path must be inside the downloads directory"
+            }
             val store = libraryStore(context)
             val state = store.load()
             val deduplicated = state.items.filterNot { existing ->
@@ -178,18 +210,23 @@ object YtDlpStorage {
             item
         }
 
-    /** Deletes an offline item file (and its thumbnail) and removes it from the index. */
+    /**
+     * Deletes an offline item file (and its thumbnail) and removes it from the index. Only paths
+     * confined to the downloads/thumbnails directories are ever deleted.
+     */
     fun deleteLibraryItem(context: Context, itemId: String): Boolean = synchronized(lock) {
         val store = libraryStore(context)
         val state = store.load()
         val item = state.items.firstOrNull { it.id == itemId } ?: return@synchronized false
-        val file = File(item.filePath)
-        if (file.exists()) {
-            file.delete()
+        if (PathSafety.isInside(downloadsDir(context), item.filePath)) {
+            val file = File(item.filePath)
+            if (file.exists()) file.delete()
         }
         item.thumbnailPath?.let { thumb ->
-            val thumbFile = File(thumb)
-            if (thumbFile.exists()) thumbFile.delete()
+            if (PathSafety.isInside(thumbnailsDir(context), thumb)) {
+                val thumbFile = File(thumb)
+                if (thumbFile.exists()) thumbFile.delete()
+            }
         }
         store.save(state.copy(items = state.items.filterNot { it.id == itemId }))
         true

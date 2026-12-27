@@ -20,8 +20,9 @@ object YtDlpCookieStore {
 
     data class PreparedCookies(val filePath: String, val hasAuthCookies: Boolean)
 
+    // Cookies live in noBackupFilesDir so they are never included in Auto Backup / cloud backups.
     private fun baseDir(context: Context): File =
-        File(context.applicationContext.filesDir, "ytdlp").apply { mkdirs() }
+        File(context.applicationContext.noBackupFilesDir, "ytdlp").apply { mkdirs() }
 
     fun cookiesFile(context: Context): File = File(baseDir(context), COOKIES_FILE)
 

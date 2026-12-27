@@ -87,11 +87,13 @@ enqueued tasks or cancellations quickly without polling yt-dlp.
 
 Inspired by PipePipe's client/PoToken work and yt-dlp's 2026.12 YouTube extractor:
 
-- **Auto-updating yt-dlp**: youtubedl-android 0.18.1 bundles yt-dlp **2025.11.12** (13 months
-  old). When the engine starts, `YtDlpDownloads.autoUpdateIfDue()` fetches the latest yt-dlp
-  release once per day (channel configurable, stable by default) before running tasks. The
-  bundled Python 3.12 runtime satisfies yt-dlp's `>= 3.11` requirement, and the official zipimport
-  binary bundles `yt-dlp-ejs`, so no extra `--remote-components` download is needed.
+- **Auto-updating yt-dlp (verified)**: youtubedl-android 0.18.1 bundles yt-dlp **2025.11.12**
+  (13 months old). `YtDlpDownloads.autoUpdateIfDue()` checks for a newer release once per day
+  (stable/nightly), downloads the `SHA2-256SUMS` asset, verifies the SHA-256 of the `yt-dlp` asset
+  and only then installs it atomically (`VerifiedYtDlpUpdater`); mismatches keep the previous
+  binary. The bundled Python 3.12 runtime satisfies yt-dlp's `>= 3.11` requirement, and the
+  official zipimport binary bundles `yt-dlp-ejs`, so no extra `--remote-components` download is
+  needed. See [docs/security.md](../security.md) for the audit and hardening details.
 - **Client profiles with fallback chain** (`YtDlpClientProfile`):
   - `stealth` (default): first attempt lets yt-dlp try several clients in one process:
     `tv_samsung,web_safari,mweb,android_vr,web_embedded,ios_producer`. Recovery attempts pin

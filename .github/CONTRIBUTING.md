@@ -69,5 +69,7 @@ Milestones group releases (`v0.1 — yt-dlp & offline library`, `v0.2 — offlin
 
 ## Security and privacy
 
-Never commit signing keys, cookies, tokens or downloaded media. yt-dlp cookies are not stored by
-the app. Report sensitive issues privately to the repository owner.
+Never commit signing keys, cookies, tokens or downloaded media. yt-dlp cookies are stored in
+`noBackupFilesDir` and excluded from backups. Release signing uses a dedicated keystore stored
+in GitHub Actions secrets; see [`docs/security.md`](../docs/security.md). Report sensitive
+issues privately to the repository owner.

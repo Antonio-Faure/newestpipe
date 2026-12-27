@@ -25,7 +25,9 @@ import com.google.android.exoplayer2.upstream.DefaultDataSource
 import java.io.File
 import org.schabi.newpipe.R
 import org.schabi.newpipe.util.ThemeHelper
+import org.schabi.newpipe.ytdlp.PathSafety
 import org.schabi.newpipe.ytdlp.YtDlpExtras
+import org.schabi.newpipe.ytdlp.YtDlpStorage
 
 /**
  * Minimal in-app player for media downloaded in the offline library. It plays local files only,
@@ -42,7 +44,9 @@ class OfflinePlayerActivity : AppCompatActivity() {
 
         val filePath = intent.getStringExtra(YtDlpExtras.EXTRA_FILE_PATH)
         val file = filePath?.let(::File)
-        if (file == null || !file.exists()) {
+        if (file == null || !file.exists() ||
+            !PathSafety.isInside(YtDlpStorage.downloadsDir(this), file.absolutePath)
+        ) {
             Toast.makeText(this, R.string.ytdlp_missing_file, Toast.LENGTH_SHORT).show()
             finish()
             return

@@ -864,6 +864,7 @@
     <string name="ytdlp_settings_update_title">Mettre à jour le moteur yt-dlp</string>
     <string name="ytdlp_settings_version_summary">Version %1$s</string>
     <string name="ytdlp_settings_version_bundled">Version intégrée</string>
+    <string name="ytdlp_settings_version_bundled_summary">Version %1$s (intégrée, pas encore mise à jour)</string>
     <string name="ytdlp_settings_updating">Mise à jour…</string>
     <string name="ytdlp_settings_updated">yt-dlp mis à jour</string>
     <string name="ytdlp_settings_up_to_date">yt-dlp est déjà à jour</string>

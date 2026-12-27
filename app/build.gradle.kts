@@ -21,7 +21,7 @@ plugins {
 val gitWorkingBranch = providers.exec {
     commandLine("git", "rev-parse", "--abbrev-ref", "HEAD")
 }.standardOutput.asText.map { it.trim() }
-val defaultBranches = listOf("master", "dev")
+val defaultBranches = listOf("master", "dev", "HEAD")
 val workingBranch = gitWorkingBranch.getOrElse("")
 val normalizedWorkingBranch = workingBranch
     .replaceFirst("^[^A-Za-z]+".toRegex(), "")
@@ -58,6 +58,19 @@ configure<ApplicationExtension> {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        val keystorePath = System.getenv("NEWESTPIPE_RELEASE_KEYSTORE")
+        if (!keystorePath.isNullOrBlank() && file(keystorePath).exists()) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("NEWESTPIPE_RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("NEWESTPIPE_RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("NEWESTPIPE_RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+    val releaseSigningConfig = signingConfigs.findByName("release")
+
     buildTypes {
         debug {
             isDebuggable = true
@@ -73,9 +86,12 @@ configure<ApplicationExtension> {
         }
 
         release {
+            if (releaseSigningConfig != null) {
+                signingConfig = releaseSigningConfig
+            }
             System.getProperty("packageSuffix")?.let { suffix ->
                 applicationIdSuffix = suffix
-                resValue("string", "app_name", "NewPipe $suffix")
+                resValue("string", "app_name", "NewestPipe $suffix")
             }
             isMinifyEnabled = true
             isShrinkResources = true

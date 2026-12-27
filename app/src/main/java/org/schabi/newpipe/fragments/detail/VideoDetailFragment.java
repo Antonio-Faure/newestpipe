@@ -225,6 +225,7 @@ public final class VideoDetailFragment
     private BottomSheetBehavior<FrameLayout> bottomSheetBehavior;
     private BottomSheetBehavior.BottomSheetCallback bottomSheetCallback;
     private BroadcastReceiver broadcastReceiver;
+    private BroadcastReceiver ytDlpReceiver;
 
     /*//////////////////////////////////////////////////////////////////////////
     // Views
@@ -419,6 +420,9 @@ public final class VideoDetailFragment
         PreferenceManager.getDefaultSharedPreferences(activity)
                 .unregisterOnSharedPreferenceChangeListener(preferenceChangeListener);
         activity.unregisterReceiver(broadcastReceiver);
+        if (ytDlpReceiver != null) {
+            activity.unregisterReceiver(ytDlpReceiver);
+        }
         activity.getContentResolver().unregisterContentObserver(settingsContentObserver);
 
         if (positionSubscriber != null) {
@@ -1205,18 +1209,25 @@ public final class VideoDetailFragment
     }
 
     private void handleYtDlpTaskFinished(final Intent intent) {
-        if (!intent.getBooleanExtra(YtDlpExtras.EXTRA_PLAY_WHEN_READY, false)) {
+        if (activity == null
+                || !intent.getBooleanExtra(YtDlpExtras.EXTRA_PLAY_WHEN_READY, false)) {
             return;
         }
         if (intent.getBooleanExtra(YtDlpExtras.EXTRA_SUCCESS, false)) {
+            final Context appContext = activity.getApplicationContext();
+            final String itemId = intent.getStringExtra(YtDlpExtras.EXTRA_ITEM_ID);
             final String filePath = intent.getStringExtra(YtDlpExtras.EXTRA_FILE_PATH);
-            if (filePath != null && activity != null) {
-                final String taskTitle = intent.getStringExtra(YtDlpExtras.EXTRA_TITLE);
-                final String itemId = intent.getStringExtra(YtDlpExtras.EXTRA_ITEM_ID);
-                OfflinePlayerActivity.launch(activity, filePath,
-                        taskTitle != null ? taskTitle : "", itemId);
+            if (itemId == null || filePath == null) {
+                return;
             }
-        } else if (activity != null) {
+            // Trust only what is registered in the offline library, not broadcast extras.
+            final OfflineMediaItem item = YtDlpDownloads.findItemById(appContext, itemId);
+            if (item == null || !filePath.equals(item.getFilePath())) {
+                return;
+            }
+            OfflinePlayerActivity.launch(activity, item.getFilePath(),
+                    item.getTitle(), item.getId());
+        } else {
             Toast.makeText(activity, getString(R.string.ytdlp_download_failed,
                     getString(R.string.general_error)), Toast.LENGTH_LONG).show();
         }
@@ -1541,9 +1552,6 @@ public final class VideoDetailFragment
                                     false, VideoDetailFragment.this);
                         }
                         break;
-                    case YtDlpExtras.ACTION_TASK_FINISHED:
-                        handleYtDlpTaskFinished(intent);
-                        break;
                 }
             }
         };
@@ -1551,9 +1559,21 @@ public final class VideoDetailFragment
         intentFilter.addAction(ACTION_SHOW_MAIN_PLAYER);
         intentFilter.addAction(ACTION_HIDE_MAIN_PLAYER);
         intentFilter.addAction(ACTION_PLAYER_STARTED);
-        intentFilter.addAction(YtDlpExtras.ACTION_TASK_FINISHED);
         ContextCompat.registerReceiver(activity, broadcastReceiver, intentFilter,
                 ContextCompat.RECEIVER_EXPORTED);
+
+        // yt-dlp completion events are app-internal only: never expose them to other apps.
+        ytDlpReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(final Context context, final Intent intent) {
+                if (YtDlpExtras.ACTION_TASK_FINISHED.equals(intent.getAction())) {
+                    handleYtDlpTaskFinished(intent);
+                }
+            }
+        };
+        ContextCompat.registerReceiver(activity, ytDlpReceiver,
+                new IntentFilter(YtDlpExtras.ACTION_TASK_FINISHED),
+                ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
 

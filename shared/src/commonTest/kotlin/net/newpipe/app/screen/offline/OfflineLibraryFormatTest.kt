@@ -44,4 +44,19 @@ class OfflineLibraryFormatTest {
         assertEquals(42, formatProgressPercent(42))
         assertEquals(100, formatProgressPercent(150))
     }
+
+    @Test
+    fun `validates http and https urls`() {
+        assertEquals(true, isSupportedHttpUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertEquals(true, isSupportedHttpUrl("http://example.com/a"))
+        assertEquals(false, isSupportedHttpUrl(""))
+        assertEquals(false, isSupportedHttpUrl("   "))
+        assertEquals(false, isSupportedHttpUrl("--batch-file=/etc/passwd"))
+        assertEquals(false, isSupportedHttpUrl("file:///etc/passwd"))
+        assertEquals(false, isSupportedHttpUrl("javascript:alert(1)"))
+        assertEquals(false, isSupportedHttpUrl("https://"))
+        assertEquals(false, isSupportedHttpUrl("https://user:pass@example.com/"))
+        assertEquals(false, isSupportedHttpUrl("https://example.com/a b"))
+        assertEquals(false, isSupportedHttpUrl("https://example.com/\n--exec"))
+    }
 }

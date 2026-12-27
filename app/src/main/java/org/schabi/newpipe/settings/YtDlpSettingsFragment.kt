@@ -78,12 +78,21 @@ class YtDlpSettingsFragment : PreferenceFragmentCompat() {
         val appContext = requireContext().applicationContext
         Thread({
             val content = runCatching {
-                appContext.contentResolver.openInputStream(uri)
-                    ?.bufferedReader()
-                    ?.use { it.readText() }
+                appContext.contentResolver.openInputStream(uri)?.use { input ->
+                    val buffer = java.io.ByteArrayOutputStream()
+                    val chunk = ByteArray(8_192)
+                    var total = 0
+                    while (true) {
+                        val read = input.read(chunk)
+                        if (read < 0) break
+                        total += read
+                        if (total > MAX_COOKIES_FILE_BYTES) return@use null
+                        buffer.write(chunk, 0, read)
+                    }
+                    buffer.toString(Charsets.UTF_8.name())
+                }
             }.getOrNull()
             val saved = content != null &&
-                content.length <= MAX_COOKIES_FILE_BYTES &&
                 YtDlpCookieStore.saveUserCookies(appContext, content)
             activity?.runOnUiThread {
                 if (!isAdded) return@runOnUiThread
@@ -145,7 +154,10 @@ class YtDlpSettingsFragment : PreferenceFragmentCompat() {
         if (updateInProgress) return
         val version = YtDlpDownloads.version(requireContext().applicationContext)
         updatePreference.summary = if (version.isNullOrBlank()) {
-            getString(R.string.ytdlp_settings_version_bundled)
+            getString(
+                R.string.ytdlp_settings_version_bundled_summary,
+                YtDlpPrefs.BUNDLED_YTDLP_VERSION
+            )
         } else {
             getString(R.string.ytdlp_settings_version_summary, version)
         }

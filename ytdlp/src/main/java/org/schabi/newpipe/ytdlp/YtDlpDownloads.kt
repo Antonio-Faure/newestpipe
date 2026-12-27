@@ -25,10 +25,11 @@ object YtDlpDownloads {
         format: YtDlpFormat = YtDlpFormat.VIDEO_BEST,
         playWhenReady: Boolean = false,
     ): EnqueueResult {
-        val trimmedUrl = url.trim()
-        if (trimmedUrl.isEmpty()) {
-            return EnqueueResult(taskId = null, errorMessage = "URL is empty")
-        }
+        val trimmedUrl = YtDlpUrlValidator.sanitize(url)
+            ?: return EnqueueResult(
+                taskId = null,
+                errorMessage = "Only http(s) URLs are supported",
+            )
         val existingItem = YtDlpStorage.findLibraryItemByUrl(context, trimmedUrl)
         if (existingItem != null) {
             return EnqueueResult(taskId = null, existingItemId = existingItem.id)
