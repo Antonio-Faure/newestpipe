@@ -125,6 +125,7 @@ import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.image.CoilHelper;
+import org.schabi.newpipe.offline.DownloadCardControls;
 import org.schabi.newpipe.offline.OfflinePlayback;
 import org.schabi.newpipe.ytdlp.DownloadStatus;
 import org.schabi.newpipe.ytdlp.DownloadUiState;
@@ -634,7 +635,12 @@ public final class VideoDetailFragment
             case NOT_DOWNLOADED:
             default:
                 final EnqueueResult result = YtDlpDownloads.enqueue(ctx, downloadUrl,
-                        YtDlpFormat.VIDEO_BEST, false);
+                        YtDlpFormat.VIDEO_BEST, false,
+                        currentInfo.getName(),
+                        currentInfo.getUploaderName(),
+                        DownloadCardControls.thumbnailUrl(currentInfo.getThumbnails()),
+                        currentInfo.getDuration(),
+                        currentInfo.getId());
                 if (result.getTaskId() != null) {
                     Toast.makeText(activity, R.string.ytdlp_download_queued_short,
                             Toast.LENGTH_SHORT).show();
@@ -1500,7 +1506,13 @@ public final class VideoDetailFragment
             return true;
         }
         final EnqueueResult result = YtDlpDownloads.enqueue(ctx, url,
-                YtDlpFormat.VIDEO_BEST, true);
+                YtDlpFormat.VIDEO_BEST, true,
+                currentInfo != null ? currentInfo.getName() : title,
+                currentInfo != null ? currentInfo.getUploaderName() : null,
+                currentInfo != null
+                        ? DownloadCardControls.thumbnailUrl(currentInfo.getThumbnails()) : null,
+                currentInfo != null ? currentInfo.getDuration() : 0L,
+                currentInfo != null ? currentInfo.getId() : null);
         if (result.getExistingItemId() != null) {
             final OfflineMediaItem item = YtDlpDownloads.findItemById(ctx,
                     result.getExistingItemId());

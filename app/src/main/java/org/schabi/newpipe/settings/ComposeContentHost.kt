@@ -66,7 +66,7 @@ class ComposeContentHost(private val context: Context) : ContentHost {
         ServiceList.PeerTube.instance = PeertubeInstance(url, name)
     }
 
-    override fun streamingServices(): List<StreamingServiceInfo> = NewPipe.getServices().map { service ->
+    override fun streamingServices(): List<StreamingServiceInfo> = ServiceHelper.getAvailableServices().map { service ->
         StreamingServiceInfo(
             serviceId = service.serviceId,
             name = service.serviceInfo.name,

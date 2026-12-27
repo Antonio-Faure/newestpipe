@@ -41,6 +41,8 @@ class ComposeOfflineLibraryHost(context: Context) : OfflineLibraryHost {
                     id = task.id,
                     url = task.url,
                     title = task.title,
+                    uploader = task.uploader,
+                    thumbnailModel = task.thumbnailUrl,
                     formatKey = task.formatKey,
                     status = when (task.status) {
                         TaskStatus.QUEUED -> PendingStatus.QUEUED

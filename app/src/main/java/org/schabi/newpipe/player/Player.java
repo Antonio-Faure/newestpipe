@@ -103,6 +103,7 @@ import org.schabi.newpipe.extractor.stream.StreamType;
 import org.schabi.newpipe.extractor.stream.VideoStream;
 import org.schabi.newpipe.fragments.detail.VideoDetailFragment;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
+import org.schabi.newpipe.offline.DownloadCardControls;
 import org.schabi.newpipe.offline.OfflinePlayback;
 import org.schabi.newpipe.player.event.PlayerEventListener;
 import org.schabi.newpipe.player.event.PlayerServiceEventListener;
@@ -1755,7 +1756,7 @@ public final class Player implements PlaybackListener, Listener {
             return false;
         }
         final PlayQueueItem item = playQueue.getItem();
-        if (item == null || item.getServiceId() != YouTube.getServiceId()) {
+        if (item == null) {
             return false;
         }
         final String itemUrl = item.getUrl();
@@ -1770,7 +1771,12 @@ public final class Player implements PlaybackListener, Listener {
             return true;
         }
         final EnqueueResult result =
-                YtDlpDownloads.enqueue(appContext, itemUrl, YtDlpFormat.VIDEO_BEST, true);
+                YtDlpDownloads.enqueue(appContext, itemUrl, YtDlpFormat.VIDEO_BEST, true,
+                        item.getTitle(),
+                        item.getUploader(),
+                        DownloadCardControls.thumbnailUrl(item.getThumbnails()),
+                        item.getDuration(),
+                        null);
         if (result.getExistingItemId() != null) {
             final OfflineMediaItem existingItem =
                     YtDlpDownloads.findItemById(appContext, result.getExistingItemId());

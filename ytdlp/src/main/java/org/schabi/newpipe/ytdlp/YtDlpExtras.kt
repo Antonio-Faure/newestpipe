@@ -11,6 +11,7 @@ object YtDlpExtras {
     const val EXTRA_FILE_PATH = "ytdlp_file_path"
     const val EXTRA_TITLE = "ytdlp_title"
     const val EXTRA_ITEM_ID = "ytdlp_item_id"
+    const val EXTRA_OPEN_DETAIL_ONLY = "ytdlp_open_detail_only"
 
     const val ACTION_QUEUE_CHANGED = "org.schabi.newpipe.ytdlp.action.QUEUE_CHANGED"
     const val ACTION_TASK_FINISHED = "org.schabi.newpipe.ytdlp.action.TASK_FINISHED"

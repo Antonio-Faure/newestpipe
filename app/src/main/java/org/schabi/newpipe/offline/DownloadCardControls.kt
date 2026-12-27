@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import org.schabi.newpipe.R
+import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.util.ThemeHelper
 import org.schabi.newpipe.ytdlp.DownloadUiState
 import org.schabi.newpipe.ytdlp.YtDlpDownloads
@@ -28,13 +29,30 @@ import org.schabi.newpipe.ytdlp.YtDlpStorage
  * (feed, channel, search and playlists).
  */
 object DownloadCardControls {
+    /** Picks the highest-resolution thumbnail URL from an extractor image list. */
+    @JvmStatic
+    fun thumbnailUrl(images: List<Image>?): String? = images
+        ?.filter { !it.url.isNullOrBlank() }
+        ?.maxByOrNull { image ->
+            val width = if (image.width > 0) image.width else 0
+            val height = if (image.height > 0) image.height else 0
+            width.toLong() * height
+        }
+        ?.url
+
+    @JvmOverloads
     fun bind(
         context: Context,
         controls: View,
         icon: ImageView,
         progress: ProgressBar,
         button: ImageView,
-        url: String?
+        url: String?,
+        title: String? = null,
+        uploader: String? = null,
+        thumbnailUrl: String? = null,
+        durationSeconds: Long = 0L,
+        videoId: String? = null
     ) {
         val appContext = context.applicationContext
         if (url.isNullOrBlank() || !url.startsWith("http") ||
@@ -44,7 +62,20 @@ object DownloadCardControls {
             return
         }
         controls.visibility = View.VISIBLE
-        button.setOnClickListener { handleClick(context, icon, progress, button, url) }
+        button.setOnClickListener {
+            handleClick(
+                context,
+                icon,
+                progress,
+                button,
+                url,
+                title,
+                uploader,
+                thumbnailUrl,
+                durationSeconds,
+                videoId
+            )
+        }
         button.setOnLongClickListener {
             handleLongClick(context, url)
             true
@@ -112,12 +143,18 @@ object DownloadCardControls {
         }
     }
 
+    @Suppress("LongParameterList")
     private fun handleClick(
         context: Context,
         icon: ImageView,
         progress: ProgressBar,
         button: ImageView,
-        url: String
+        url: String,
+        title: String?,
+        uploader: String?,
+        thumbnailUrl: String?,
+        durationSeconds: Long,
+        videoId: String?
     ) {
         val appContext = context.applicationContext
         val status = YtDlpDownloads.downloadStatus(appContext, url)
@@ -158,7 +195,12 @@ object DownloadCardControls {
                     appContext,
                     url,
                     YtDlpFormat.VIDEO_BEST,
-                    false
+                    false,
+                    title,
+                    uploader,
+                    thumbnailUrl,
+                    durationSeconds,
+                    videoId
                 )
                 val existingItemId = result.existingItemId
                 if (result.taskId != null) {

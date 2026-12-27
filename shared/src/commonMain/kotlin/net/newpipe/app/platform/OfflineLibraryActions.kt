@@ -31,6 +31,8 @@ data class PendingDownloadUi(
     val id: String,
     val url: String,
     val title: String? = null,
+    val uploader: String? = null,
+    val thumbnailModel: String? = null,
     val formatKey: String = "",
     val status: PendingStatus = PendingStatus.QUEUED,
     val progress: Int = 0,

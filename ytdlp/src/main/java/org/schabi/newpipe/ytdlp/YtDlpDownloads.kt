@@ -26,6 +26,11 @@ object YtDlpDownloads {
         url: String,
         format: YtDlpFormat = YtDlpFormat.VIDEO_BEST,
         playWhenReady: Boolean = false,
+        title: String? = null,
+        uploader: String? = null,
+        thumbnailUrl: String? = null,
+        durationSeconds: Long = 0L,
+        videoId: String? = null,
     ): EnqueueResult {
         val trimmedUrl = YtDlpUrlValidator.sanitize(url)
             ?: return EnqueueResult(
@@ -42,19 +47,31 @@ object YtDlpDownloads {
             id = UUID.randomUUID().toString(),
             url = trimmedUrl,
             formatKey = format.key,
+            videoId = videoId?.takeIf { it.isNotBlank() },
+            title = title?.takeIf { it.isNotBlank() },
+            uploader = uploader?.takeIf { it.isNotBlank() },
+            thumbnailUrl = thumbnailUrl?.takeIf { it.isNotBlank() },
+            durationSeconds = durationSeconds.coerceAtLeast(0L),
             createdAtMillis = now,
             playWhenReady = playWhenReady,
         )
         val updated = YtDlpStorage.mutateQueue(context) { state ->
             val active = state.tasks.firstOrNull { it.url == trimmedUrl && !it.isTerminal() }
             if (active != null) {
-                if (playWhenReady && !active.playWhenReady) {
-                    state.withTask(active.id) {
-                        it.copy(playWhenReady = true, updatedAtMillis = now)
-                    }
-                } else {
-                    state
-                }
+                val merged = active.copy(
+                    videoId = active.videoId ?: newTask.videoId,
+                    title = active.title ?: newTask.title,
+                    uploader = active.uploader ?: newTask.uploader,
+                    thumbnailUrl = active.thumbnailUrl ?: newTask.thumbnailUrl,
+                    durationSeconds = if (active.durationSeconds > 0L) {
+                        active.durationSeconds
+                    } else {
+                        newTask.durationSeconds
+                    },
+                    playWhenReady = active.playWhenReady || playWhenReady,
+                    updatedAtMillis = now,
+                )
+                if (merged != active) state.withTask(active.id) { merged } else state
             } else {
                 state.enqueue(newTask)
             }

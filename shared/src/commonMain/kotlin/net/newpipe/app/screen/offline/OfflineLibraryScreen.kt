@@ -119,6 +119,7 @@ import newpipe.shared.generated.resources.offline_library_title
 import newpipe.shared.generated.resources.offline_library_unavailable
 import newpipe.shared.generated.resources.offline_media_count
 import newpipe.shared.generated.resources.offline_queue_title
+import newpipe.shared.generated.resources.offline_queue_unknown_title
 import newpipe.shared.generated.resources.offline_retry_in_hours
 import newpipe.shared.generated.resources.offline_retry_in_minutes
 import newpipe.shared.generated.resources.offline_retry_in_seconds
@@ -520,19 +521,48 @@ private fun PendingDownloadRow(
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(100.dp)
+                        .height(56.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val fallback = Res.drawable.ic_movie
+                    if (task.thumbnailModel.isNullOrBlank()) {
+                        Icon(
+                            painter = painterResource(fallback),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    } else {
+                        AsyncImage(
+                            model = task.thumbnailModel,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            placeholder = painterResource(fallback),
+                            error = painterResource(fallback),
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = task.title ?: task.url,
+                        text = task.title ?: stringResource(Res.string.offline_queue_unknown_title),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (task.title != null) {
+                    if (!task.uploader.isNullOrBlank()) {
                         Text(
-                            text = task.url,
+                            text = task.uploader,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -906,6 +936,7 @@ private fun OfflineLibraryScreenPreview() {
                     id = "task-1",
                     url = "https://www.youtube.com/watch?v=xyz",
                     title = "Pending video",
+                    uploader = "Some channel",
                     status = PendingStatus.DOWNLOADING,
                     progress = 42,
                 ),
