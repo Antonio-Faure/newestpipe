@@ -44,6 +44,7 @@ import org.schabi.newpipe.extractor.channel.ChannelInfo;
 import org.schabi.newpipe.extractor.channel.tabs.ChannelTabInfo;
 import org.schabi.newpipe.extractor.comments.CommentsInfo;
 import org.schabi.newpipe.extractor.comments.CommentsInfoItem;
+import org.schabi.newpipe.extractor.exceptions.ParsingException;
 import org.schabi.newpipe.extractor.kiosk.KioskInfo;
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler;
 import org.schabi.newpipe.extractor.playlist.PlaylistInfo;
@@ -132,8 +133,12 @@ public final class ExtractorHelper {
         checkServiceId(serviceId);
         return checkCache(forceLoad, serviceId,
                 listLinkHandler.getUrl(), InfoCache.Type.CHANNEL_TAB,
-                Single.fromCallable(() ->
-                        ChannelTabInfo.getInfo(NewPipe.getService(serviceId), listLinkHandler)));
+                Single.fromCallable(() -> {
+                    final ChannelTabInfo info = ChannelTabInfo.getInfo(
+                            NewPipe.getService(serviceId), listLinkHandler);
+                    removeBenignItemErrors(info.getErrors());
+                    return info;
+                }));
     }
 
     public static Single<InfoItemsPage<InfoItem>> getMoreChannelTabItems(
@@ -141,9 +146,37 @@ public final class ExtractorHelper {
             final ListLinkHandler listLinkHandler,
             final Page nextPage) {
         checkServiceId(serviceId);
-        return Single.fromCallable(() ->
-                ChannelTabInfo.getMoreItems(NewPipe.getService(serviceId),
-                        listLinkHandler, nextPage));
+        return Single.fromCallable(() -> {
+            final InfoItemsPage<InfoItem> page = ChannelTabInfo.getMoreItems(
+                    NewPipe.getService(serviceId), listLinkHandler, nextPage);
+            removeBenignItemErrors(page.getErrors());
+            return page;
+        });
+    }
+
+    /**
+     * Drops item-level view-count parsing failures that upstream fails to recover from, most
+     * notably Shorts without an exposed view count ({@code Could not get short view count}).
+     * They only affect one item of a channel tab and must not fail the whole feed update with an
+     * error report.
+     *
+     * @param errors the errors collected by the extractor, modified in place
+     */
+    private static void removeBenignItemErrors(@Nullable final List<Throwable> errors) {
+        if (errors == null) {
+            return;
+        }
+        errors.removeIf(ExtractorHelper::isBenignItemError);
+    }
+
+    private static boolean isBenignItemError(@NonNull final Throwable throwable) {
+        if (!(throwable instanceof ParsingException)) {
+            return false;
+        }
+        final String message = throwable.getMessage();
+        return message != null
+                && (message.contains("Could not get short view count")
+                || message.contains("Could not get view count"));
     }
 
     public static Single<CommentsInfo> getCommentsInfo(final int serviceId,
