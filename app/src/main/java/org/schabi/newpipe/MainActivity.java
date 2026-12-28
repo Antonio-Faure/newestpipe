@@ -329,13 +329,24 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void changeService(final MenuItem item) {
-        drawerLayoutBinding.navigation.getMenu()
-                .getItem(ServiceHelper.getSelectedServiceId(this))
-                .setChecked(false);
+        setServiceMenuChecked(ServiceHelper.getSelectedServiceId(this), false);
         ServiceHelper.setSelectedServiceId(this, item.getItemId());
-        drawerLayoutBinding.navigation.getMenu()
-                .getItem(ServiceHelper.getSelectedServiceId(this))
-                .setChecked(true);
+        setServiceMenuChecked(ServiceHelper.getSelectedServiceId(this), true);
+    }
+
+    /**
+     * Checks or unchecks a service entry by its menu item id. Using the menu item id (instead of
+     * its position) is required because only YouTube and PeerTube are exposed, so service ids
+     * (0 and 3) no longer match menu indices (0 and 1).
+     *
+     * @param serviceId the streaming service id used as the menu item id
+     * @param checked   whether the menu item should be checked
+     */
+    private void setServiceMenuChecked(final int serviceId, final boolean checked) {
+        final MenuItem item = drawerLayoutBinding.navigation.getMenu().findItem(serviceId);
+        if (item != null) {
+            item.setChecked(checked);
+        }
     }
 
     private void tabSelected(final MenuItem item) {
@@ -426,9 +437,7 @@ public class MainActivity extends AppCompatActivity {
                 enhancePeertubeMenu(menuItem);
             }
         }
-        drawerLayoutBinding.navigation.getMenu()
-                .getItem(ServiceHelper.getSelectedServiceId(this))
-                .setChecked(true);
+        setServiceMenuChecked(ServiceHelper.getSelectedServiceId(this), true);
     }
 
     private void enhancePeertubeMenu(final MenuItem menuItem) {
