@@ -54,6 +54,7 @@ import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.suggestion.SuggestionExtractor;
 import org.schabi.newpipe.util.text.TextLinkifier;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -149,9 +150,32 @@ public final class ExtractorHelper {
         return Single.fromCallable(() -> {
             final InfoItemsPage<InfoItem> page = ChannelTabInfo.getMoreItems(
                     NewPipe.getService(serviceId), listLinkHandler, nextPage);
-            removeBenignItemErrors(page.getErrors());
-            return page;
+            return withoutBenignItemErrors(page);
         });
+    }
+
+    /**
+     * Returns the page with benign item-level errors removed. The errors list of an
+     * {@link InfoItemsPage} may be unmodifiable, so a new page is created instead of mutating the
+     * list in place.
+     *
+     * @param page the page returned by the extractor
+     * @return the original page when there is no benign error, or a filtered copy
+     */
+    private static InfoItemsPage<InfoItem> withoutBenignItemErrors(
+            @NonNull final InfoItemsPage<InfoItem> page) {
+        final List<Throwable> errors = page.getErrors();
+        if (errors == null || errors.isEmpty()
+                || errors.stream().noneMatch(ExtractorHelper::isBenignItemError)) {
+            return page;
+        }
+        final List<Throwable> filteredErrors = new ArrayList<>(errors.size());
+        for (final Throwable error : errors) {
+            if (!isBenignItemError(error)) {
+                filteredErrors.add(error);
+            }
+        }
+        return new InfoItemsPage<>(page.getItems(), page.getNextPage(), filteredErrors);
     }
 
     /**
@@ -160,13 +184,18 @@ public final class ExtractorHelper {
      * They only affect one item of a channel tab and must not fail the whole feed update with an
      * error report.
      *
-     * @param errors the errors collected by the extractor, modified in place
+     * @param errors the errors collected by the extractor, modified in place when mutable
      */
     private static void removeBenignItemErrors(@Nullable final List<Throwable> errors) {
         if (errors == null) {
             return;
         }
-        errors.removeIf(ExtractorHelper::isBenignItemError);
+        try {
+            errors.removeIf(ExtractorHelper::isBenignItemError);
+        } catch (final UnsupportedOperationException ignored) {
+            // Some extractor results expose an unmodifiable error list; callers filter those
+            // separately (see withoutBenignItemErrors for InfoItemsPage).
+        }
     }
 
     private static boolean isBenignItemError(@NonNull final Throwable throwable) {
