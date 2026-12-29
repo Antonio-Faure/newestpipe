@@ -53,6 +53,7 @@ class YtDlpArgsBuilderTest {
         assertEquals(listOf("1"), options.valuesOf("--extractor-retries"))
         assertEquals(listOf("1.5"), options.valuesOf("--sleep-requests"))
         assertEquals(listOf(YtDlpFormat.VIDEO_BEST.selector), options.valuesOf("-f"))
+        assertEquals(listOf("mp4"), options.valuesOf("--merge-output-format"))
         assertEquals(
             listOf("/data/library/%(title).120B [%(id)s].%(ext)s"),
             options.valuesOf("-o"),
@@ -64,6 +65,15 @@ class YtDlpArgsBuilderTest {
         assertTrue(options.valuesOf("--extractor-args").isNotEmpty())
         assertTrue(options.any { it.name == "--write-info-json" })
         assertTrue(options.any { it.name == "--write-description" })
+    }
+
+    @Test
+    fun `audio-only downloads do not request mp4 merging`() {
+        val options = YtDlpArgsBuilder.buildConfig(
+            config().copy(format = YtDlpFormat.AUDIO_BEST),
+        )
+        assertEquals(listOf(YtDlpFormat.AUDIO_BEST.selector), options.valuesOf("-f"))
+        assertTrue(options.none { it.name == "--merge-output-format" })
     }
 
     @Test

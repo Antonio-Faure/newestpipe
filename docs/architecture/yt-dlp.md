@@ -76,7 +76,7 @@ tests in `ytdlp/src/test`.
 2. The service worker picks `QueueState.nextRunnable(now)`. Only one task can be active.
 3. `YtDlpEngine.execute()` runs **one** yt-dlp invocation with:
    - `--no-playlist --no-mtime --newline --progress --continue`
-   - `-f <progressive selector>` (no ffmpeg merge required)
+   - `-f <720p video+audio selector>` + `--merge-output-format mp4` (merged with bundled ffmpeg, progressive fallback if needed)
    - `-o <library>/downloads/%(title).120B [%(id)s].%(ext)s`
    - `--print before_dl:@@NEWESTPIPE_META@@...` to stream metadata to the notification
    - `--print after_move:@@NEWESTPIPE_FILE@@%(filepath)s` to get the final path
@@ -233,7 +233,7 @@ Download/NewestPipe/            shared folder on Android 10+ (MediaStore.Downloa
 
 ## Known limitations and next steps
 
-- Progressive formats only (no ffmpeg module bundled yet): 720p/480p caps for video+audio.
+- Video downloads are capped at 720p (bestvideo+bestaudio merged with the bundled ffmpeg); 1080p is not exposed and the release APK targets arm64-v8a only to offset the ffmpeg size.
 - Legacy NewPipe downloads (Downloads tab) are not merged into the offline library yet.
 - Anti-ban pause keeps the foreground service alive; moving long pauses to WorkManager/AlarmManager
   is planned.

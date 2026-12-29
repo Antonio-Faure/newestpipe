@@ -450,7 +450,7 @@
     <string name="offline_add_url_queued">Added to the download queue</string>
     <string name="offline_add_url_invalid">Enter a valid URL</string>
     <string name="offline_action_failed">Action failed: %1$s</string>
-    <string name="offline_format_video_best">Video (auto)</string>
+    <string name="offline_format_video_best">Video (720p max)</string>
     <string name="offline_format_video_720">Video 720p</string>
     <string name="offline_format_video_480">Video 480p</string>
     <string name="offline_format_audio_best">Audio</string>
