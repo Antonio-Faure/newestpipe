@@ -57,6 +57,8 @@ import newpipe.shared.generated.resources.privacy_policy_encouragement
 import newpipe.shared.generated.resources.privacy_policy_title
 import newpipe.shared.generated.resources.read_privacy_policy
 import newpipe.shared.generated.resources.view_on_github
+import newpipe.shared.generated.resources.vision_description
+import newpipe.shared.generated.resources.vision_title
 import newpipe.shared.generated.resources.website_encouragement
 import newpipe.shared.generated.resources.website_title
 import org.jetbrains.compose.resources.painterResource
@@ -111,6 +113,29 @@ fun AboutPageContent(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(Res.string.app_description),
                     textAlign = TextAlign.Center
+                )
+            }
+        }
+
+        // Vision of the fork
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = spaceLarge, vertical = spaceXSmall),
+                verticalArrangement = Arrangement.spacedBy(spaceXXSmall)
+            ) {
+                Text(
+                    text = stringResource(Res.string.vision_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    text = stringResource(Res.string.vision_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
