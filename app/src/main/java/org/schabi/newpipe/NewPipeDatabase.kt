@@ -41,7 +41,12 @@ object NewPipeDatabase {
             MIGRATION_6_7,
             MIGRATION_7_8,
             MIGRATION_8_9
-        ).setDriver(BundledSQLiteDriver()).build()
+        )
+            // A database restored/imported from a newer or foreign NewPipe schema (e.g. user
+            // version 902 while this app uses schema 9) must not crash the whole UI with
+            // "A migration from X to Y was required but not found": recreate it instead.
+            .fallbackToDestructiveMigrationOnDowngrade()
+            .setDriver(BundledSQLiteDriver()).build()
     }
 
     @JvmStatic
