@@ -377,9 +377,11 @@
     <string name="contribution_title">Contribute</string>
     <string name="contribution_encouragement">Whether you have ideas of; translation, design changes, code cleaning, or real heavy code changes—help is always welcome. The more is done the better it gets!</string>
     <string name="view_on_github">View on GitHub</string>
-    <string name="donation_title">Donate</string>
-    <string name="donation_encouragement">NewestPipe is developed by volunteers spending their free time bringing you the best user experience. Give back to help developers make NewestPipe even better while they enjoy a cup of coffee.</string>
-    <string name="give_back">Give back</string>
+    <string name="donation_title">Support NewPipe</string>
+    <string name="donation_encouragement">You are using NewestPipe, an unofficial fork of NewPipe. Donations support the NewPipe project, not NewestPipe.</string>
+    <string name="donation_dialog_message">You are using NewestPipe, an unofficial fork of NewPipe. This link opens NewPipe\'s official donation page: donations go to the NewPipe team, not to NewestPipe.</string>
+    <string name="donation_open">Open NewPipe donation page</string>
+    <string name="give_back">Donate to NewPipe</string>
     <string name="website_title">Website</string>
     <string name="website_encouragement">Visit the NewestPipe Website for more info and news.</string>
     <string name="privacy_policy_title">NewestPipe\'s Privacy Policy</string>
