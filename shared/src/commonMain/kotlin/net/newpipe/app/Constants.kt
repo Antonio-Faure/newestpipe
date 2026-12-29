@@ -7,6 +7,7 @@ package net.newpipe.app
 
 object Constants {
     const val URL_GITHUB = "https://github.com/Antonio-Faure/newestpipe"
+    const val URL_DONATION = "https://newpipe.net/donate/"
     const val URL_WEBSITE = "https://github.com/Antonio-Faure/newestpipe/releases"
     const val URL_PRIVACY = "https://github.com/Antonio-Faure/newestpipe/blob/dev/docs/privacy.md"
     const val URL_FAQ = "https://github.com/Antonio-Faure/newestpipe#readme"

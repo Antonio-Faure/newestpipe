@@ -10,9 +10,9 @@
     <string name="contribution_title">Contribuer</string>
     <string name="contribution_encouragement">NewestPipe est un fork personnel de NewPipe. Les issues, pull requests et traductions sont bienvenues sur GitHub !</string>
     <string name="view_on_github">Consulter sur GitHub</string>
-    <string name="donation_title">Faire un don</string>
-    <string name="donation_encouragement">NewestPipe est un fork personnel maintenu sur GitHub. Merci aux bénévoles de NewPipe et au projet yt-dlp pour leur travail !</string>
-    <string name="give_back">Redonner</string>
+    <string name="donation_title">Soutenir NewPipe</string>
+    <string name="donation_encouragement">Vous êtes sur NewestPipe, un fork non officiel de NewPipe. Ce lien ouvre la page de don officielle de NewPipe : les dons sont destinés à l\'équipe NewPipe, pas à NewestPipe.</string>
+    <string name="give_back">Faire un don à NewPipe</string>
     <string name="website_title">Releases GitHub</string>
     <string name="website_encouragement">Télécharger le dernier APK NewestPipe signé.</string>
     <string name="privacy_policy_title">Confidentialité</string>
