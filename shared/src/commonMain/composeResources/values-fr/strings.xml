@@ -7,6 +7,8 @@
     <string name="tab_about">À propos &amp; FAQ</string>
     <string name="tab_licenses">Licences</string>
     <string name="app_description">NewestPipe — un fork de NewPipe avec yt-dlp, une file anti-ban et une bibliothèque hors ligne.</string>
+    <string name="vision_title">La vision de NewestPipe</string>
+    <string name="vision_description">NewestPipe est un fork personnel et simplifié de NewPipe : centré sur YouTube (et PeerTube), sans publicité ni distractions, avec des téléchargements fiables jusqu\'en 720p, une bibliothèque hors ligne pratique et une interface sobre aux couleurs bleues de NewestPipe. L\'objectif est simple : regarder ce que l\'on veut, quand on veut, même hors connexion, sans collecte de données.</string>
     <string name="contribution_title">Contribuer</string>
     <string name="contribution_encouragement">NewestPipe est un fork personnel de NewPipe. Les issues, pull requests et traductions sont bienvenues sur GitHub !</string>
     <string name="view_on_github">Consulter sur GitHub</string>
