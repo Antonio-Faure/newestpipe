@@ -91,7 +91,7 @@
     <string name="offline_add_url_queued">Ajouté à la file de téléchargement</string>
     <string name="offline_add_url_invalid">Saisissez une URL valide</string>
     <string name="offline_action_failed">Action impossible : %1$s</string>
-    <string name="offline_format_video_best">Vidéo (auto)</string>
+    <string name="offline_format_video_best">Vidéo (720p max)</string>
     <string name="offline_format_video_720">Vidéo 720p</string>
     <string name="offline_format_video_480">Vidéo 480p</string>
     <string name="offline_format_audio_best">Audio</string>

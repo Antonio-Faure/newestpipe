@@ -368,9 +368,12 @@ class ErrorClassifierTest {
     }
 
     @Test
-    fun `format selectors avoid ffmpeg merging`() {
+    fun `format selectors merge up to 720p with progressive fallback`() {
+        assertTrue(YtDlpFormat.VIDEO_BEST.selector.contains("bestvideo[height<=720]"))
+        assertTrue(YtDlpFormat.VIDEO_BEST.selector.contains("bestaudio"))
         assertTrue(YtDlpFormat.VIDEO_BEST.selector.contains("acodec!=none"))
         assertTrue(YtDlpFormat.VIDEO_720.selector.contains("height<=720"))
+        assertTrue(YtDlpFormat.VIDEO_480.selector.contains("height<=480"))
         assertTrue(YtDlpFormat.AUDIO_BEST.audioOnly)
         assertEquals(YtDlpFormat.AUDIO_BEST, YtDlpFormat.fromKey("audio_best"))
         assertEquals(YtDlpFormat.VIDEO_BEST, YtDlpFormat.fromKey("does_not_exist"))

@@ -14,20 +14,36 @@ enum class YtDlpFormat(
     val audioOnly: Boolean = false,
 ) {
     /**
-     * Best progressive stream containing both video and audio. Progressive streams do not need
-     * ffmpeg to be merged, which keeps the APK smaller and the download queue simpler.
+     * Best video capped at 720p, merging separate video and audio streams with the bundled
+     * ffmpeg when needed. Prefers H.264/AAC MP4 tracks for maximum player compatibility, then
+     * falls back to progressive streams on services that only expose muxed formats.
      */
     VIDEO_BEST(
         key = "video_best",
-        selector = "best[ext=mp4][vcodec!=none][acodec!=none]/best[vcodec!=none][acodec!=none]/best",
+        selector = "bestvideo[height<=720][ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/" +
+            "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/" +
+            "bestvideo[height<=720]+bestaudio/" +
+            "best[height<=720][ext=mp4][vcodec!=none][acodec!=none]/" +
+            "best[height<=720][vcodec!=none][acodec!=none]/" +
+            "best[ext=mp4]/best",
     ),
     VIDEO_720(
         key = "video_720",
-        selector = "best[height<=720][ext=mp4][vcodec!=none][acodec!=none]/best[height<=720][vcodec!=none][acodec!=none]/best[ext=mp4]/best",
+        selector = "bestvideo[height<=720][ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/" +
+            "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/" +
+            "bestvideo[height<=720]+bestaudio/" +
+            "best[height<=720][ext=mp4][vcodec!=none][acodec!=none]/" +
+            "best[height<=720][vcodec!=none][acodec!=none]/" +
+            "best[ext=mp4]/best",
     ),
     VIDEO_480(
         key = "video_480",
-        selector = "best[height<=480][ext=mp4][vcodec!=none][acodec!=none]/best[height<=480][vcodec!=none][acodec!=none]/best[ext=mp4]/best",
+        selector = "bestvideo[height<=480][ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/" +
+            "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/" +
+            "bestvideo[height<=480]+bestaudio/" +
+            "best[height<=480][ext=mp4][vcodec!=none][acodec!=none]/" +
+            "best[height<=480][vcodec!=none][acodec!=none]/" +
+            "best[ext=mp4]/best",
     ),
     AUDIO_BEST(
         key = "audio_best",

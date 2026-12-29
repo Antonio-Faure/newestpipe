@@ -39,6 +39,7 @@ android {
 dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.preference)
+    implementation(libs.youtubedl.android.ffmpeg)
     implementation(libs.youtubedl.android.library)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.squareup.okhttp)

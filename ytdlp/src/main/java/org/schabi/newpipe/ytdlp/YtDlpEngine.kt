@@ -6,6 +6,7 @@
 package org.schabi.newpipe.ytdlp
 
 import android.content.Context
+import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
@@ -23,7 +24,9 @@ object YtDlpEngine {
         if (initialized) return
         synchronized(initLock) {
             if (!initialized) {
-                YoutubeDL.getInstance().init(context.applicationContext)
+                val appContext = context.applicationContext
+                YoutubeDL.getInstance().init(appContext)
+                FFmpeg.getInstance().init(appContext)
                 initialized = true
             }
         }

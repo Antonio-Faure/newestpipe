@@ -50,6 +50,9 @@ object YtDlpArgsBuilder {
             )
         }
         options += YtDlpOption("-f", config.format.selector)
+        if (!config.format.audioOnly) {
+            options += YtDlpOption("--merge-output-format", "mp4")
+        }
         options += YtDlpOption("-o", config.outputTemplate)
         options += YtDlpOption("--print", YtDlpOutputParser.META_TEMPLATE)
         options += YtDlpOption("--print", YtDlpOutputParser.FILE_TEMPLATE)
