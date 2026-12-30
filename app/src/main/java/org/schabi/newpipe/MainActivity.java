@@ -130,7 +130,6 @@ public class MainActivity extends AppCompatActivity {
     private static final int ITEM_ID_SUBSCRIPTIONS = -1;
     private static final int ITEM_ID_FEED = -2;
     private static final int ITEM_ID_BOOKMARKS = -3;
-    private static final int ITEM_ID_DOWNLOADS = -4;
     private static final int ITEM_ID_HISTORY = -5;
     private static final int ITEM_ID_OFFLINE_LIBRARY = -6;
     private static final int ITEM_ID_SETTINGS = 0;
@@ -294,9 +293,6 @@ public class MainActivity extends AppCompatActivity {
                 .add(R.id.menu_tabs_group, ITEM_ID_BOOKMARKS, ORDER, R.string.tab_bookmarks)
                 .setIcon(R.drawable.ic_bookmark);
         drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_DOWNLOADS, ORDER, R.string.downloads)
-                .setIcon(R.drawable.ic_file_download);
-        drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_OFFLINE_LIBRARY, ORDER,
                         R.string.offline_library_title)
                 .setIcon(R.drawable.ic_playlist_play);
@@ -364,9 +360,6 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case ITEM_ID_BOOKMARKS:
                 NavigationHelper.openBookmarksFragment(getSupportFragmentManager());
-                break;
-            case ITEM_ID_DOWNLOADS:
-                NavigationHelper.openDownloads(this);
                 break;
             case ITEM_ID_OFFLINE_LIBRARY:
                 ContextKt.navigateTo(this, Destination.OfflineLibrary.INSTANCE);
@@ -665,20 +658,8 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
         }
-        switch (requestCode) {
-            case PermissionHelper.DOWNLOADS_REQUEST_CODE:
-                NavigationHelper.openDownloads(this);
-                break;
-            case PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE:
-                final Fragment fragment = getSupportFragmentManager()
-                        .findFragmentById(R.id.fragment_player_holder);
-                if (fragment instanceof VideoDetailFragment) {
-                    ((VideoDetailFragment) fragment).openDownloadDialog();
-                }
-                break;
-            case PermissionHelper.POST_NOTIFICATIONS_REQUEST_CODE:
-                NotificationWorker.initialize(this);
-                break;
+        if (requestCode == PermissionHelper.POST_NOTIFICATIONS_REQUEST_CODE) {
+            NotificationWorker.initialize(this);
         }
     }
 

@@ -47,7 +47,6 @@ import com.livefront.bridge.Bridge;
 import org.schabi.newpipe.database.stream.model.StreamEntity;
 import org.schabi.newpipe.databinding.ListRadioIconItemBinding;
 import org.schabi.newpipe.databinding.SingleChoiceDialogViewBinding;
-import org.schabi.newpipe.download.DownloadDialog;
 import org.schabi.newpipe.download.LoadingDialog;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
@@ -63,6 +62,8 @@ import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler;
 import org.schabi.newpipe.extractor.playlist.PlaylistInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
+import org.schabi.newpipe.offline.DownloadCardControls;
+import org.schabi.newpipe.offline.YtDlpDownloadStarter;
 import org.schabi.newpipe.player.PlayerType;
 import org.schabi.newpipe.player.helper.PlayerHelper;
 import org.schabi.newpipe.player.helper.PlayerHolder;
@@ -81,6 +82,7 @@ import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.urlfinder.UrlFinder;
 import org.schabi.newpipe.views.FocusOverlayView;
+import org.schabi.newpipe.ytdlp.YtDlpStorage;
 
 import java.io.Serializable;
 import java.lang.ref.Reference;
@@ -556,9 +558,11 @@ public class RouterActivity extends AppCompatActivity {
             if (linkType == LinkType.STREAM) {
                 // download is redundant for linkType CHANNEL AND PLAYLIST
                 // (till playlist downloading is not supported )
-                returnedItems.add(new AdapterChoiceItem(getString(R.string.download_key),
-                        getString(R.string.download),
-                        R.drawable.ic_file_download));
+                if (YtDlpStorage.isEnabled(this)) {
+                    returnedItems.add(new AdapterChoiceItem(getString(R.string.download_key),
+                            getString(R.string.download),
+                            R.drawable.ic_file_download));
+                }
 
                 // Add to playlist is not necessary for CHANNEL and PLAYLIST linkType
                 // since those can not be added to a playlist
@@ -630,11 +634,8 @@ public class RouterActivity extends AppCompatActivity {
         }
 
         if (selectedChoiceKey.equals(getString(R.string.download_key))) {
-            if (PermissionHelper.checkStoragePermissions(this,
-                    PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE)) {
-                selectionIsDownload = true;
-                openDownloadDialog();
-            }
+            selectionIsDownload = true;
+            openDownloadDialog();
             return;
         }
 
@@ -815,10 +816,16 @@ public class RouterActivity extends AppCompatActivity {
                     .subscribe(result ->
                         runOnVisible(ctx -> {
                             loadingDialog.dismiss();
-                            final FragmentManager fm = ctx.getSupportFragmentManager();
-                            final DownloadDialog downloadDialog = new DownloadDialog(ctx, result);
-                            // dismiss listener to be handled by FragmentManager
-                            downloadDialog.show(fm, "downloadDialog");
+                            YtDlpDownloadStarter.enqueue(
+                                    ctx,
+                                    currentUrl,
+                                    result.getName(),
+                                    result.getUploaderName(),
+                                    DownloadCardControls.thumbnailUrl(
+                                            result.getThumbnails()),
+                                    result.getDuration(),
+                                    result.getId());
+                            ((RouterActivity) ctx).finish();
                         }
                         ), throwable -> runOnVisible(ctx -> {
                         loadingDialog.dismiss();
@@ -885,9 +892,6 @@ public class RouterActivity extends AppCompatActivity {
                 finish();
                 return;
             }
-        }
-        if (requestCode == PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE) {
-            openDownloadDialog();
         }
     }
 

@@ -2,7 +2,6 @@ package org.schabi.newpipe.info_list.dialog;
 
 import static org.schabi.newpipe.util.NavigationHelper.openChannelFragment;
 import static org.schabi.newpipe.util.SparseItemUtil.fetchItemInfoIfSparse;
-import static org.schabi.newpipe.util.SparseItemUtil.fetchStreamInfoAndSaveToDatabase;
 import static org.schabi.newpipe.util.SparseItemUtil.fetchUploaderUrlIfSparse;
 
 import android.content.Context;
@@ -13,13 +12,14 @@ import androidx.annotation.StringRes;
 
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.database.stream.model.StreamEntity;
-import org.schabi.newpipe.download.DownloadDialog;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.local.dialog.PlaylistAppendDialog;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
+import org.schabi.newpipe.offline.DownloadCardControls;
+import org.schabi.newpipe.offline.YtDlpDownloadStarter;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
@@ -116,23 +116,20 @@ public enum StreamDialogDefaultEntry {
                     item.getThumbnails())),
 
     /**
-     * Opens a {@link DownloadDialog} after fetching some stream info.
-     * If the user quits the current fragment, it will not open a DownloadDialog.
+     * Enqueues the stream in the single yt-dlp download queue, reusing the metadata already
+     * extracted by NewPipe for the item.
      */
-    DOWNLOAD(R.string.download, (fragment, item) ->
-            fetchStreamInfoAndSaveToDatabase(fragment.requireContext(), item.getServiceId(),
-                    item.getUrl(), info -> {
-                        // Ensure the fragment is attached and its state hasn't been saved to avoid
-                        // showing dialog during lifecycle changes or when the activity is paused,
-                        // e.g. by selecting the download option and opening a different fragment.
-                        if (fragment.isAdded() && !fragment.isStateSaved()) {
-                            final DownloadDialog downloadDialog =
-                                    new DownloadDialog(fragment.requireContext(), info);
-                            downloadDialog.show(fragment.getChildFragmentManager(),
-                                    "downloadDialog");
-                        }
-                    })
-    ),
+    DOWNLOAD(R.string.download, (fragment, item) -> {
+        final Context ctx = fragment.requireContext();
+        YtDlpDownloadStarter.enqueue(
+                ctx,
+                item.getUrl(),
+                item.getName(),
+                item.getUploaderName(),
+                DownloadCardControls.thumbnailUrl(item.getThumbnails()),
+                item.getDuration(),
+                null);
+    }),
 
     OPEN_IN_BROWSER(R.string.open_in_browser, (fragment, item) ->
             ShareUtils.openUrlInBrowser(fragment.requireContext(), item.getUrl())),

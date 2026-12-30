@@ -1,6 +1,5 @@
 package org.schabi.newpipe;
 
-import static org.schabi.newpipe.util.SparseItemUtil.fetchStreamInfoAndSaveToDatabase;
 import static org.schabi.newpipe.util.external_communication.ShareUtils.shareText;
 
 import android.content.Context;
@@ -11,12 +10,14 @@ import android.widget.PopupMenu;
 import androidx.fragment.app.FragmentManager;
 
 import org.schabi.newpipe.database.stream.model.StreamEntity;
-import org.schabi.newpipe.download.DownloadDialog;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
+import org.schabi.newpipe.offline.DownloadCardControls;
+import org.schabi.newpipe.offline.YtDlpDownloadStarter;
 import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.player.playqueue.PlayQueueItem;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.SparseItemUtil;
+import org.schabi.newpipe.ytdlp.YtDlpStorage;
 
 import java.util.List;
 
@@ -38,6 +39,9 @@ public final class QueueItemMenuUtil {
 
         if (hideDetails) {
             popupMenu.getMenu().findItem(R.id.menu_item_details).setVisible(false);
+        }
+        if (!YtDlpStorage.isEnabled(context)) {
+            popupMenu.getMenu().findItem(R.id.menu_item_download).setVisible(false);
         }
 
         popupMenu.setOnMenuItemClickListener(menuItem -> {
@@ -78,12 +82,14 @@ public final class QueueItemMenuUtil {
                         item.getThumbnails());
                 return true;
             } else if (itemId == R.id.menu_item_download) {
-                fetchStreamInfoAndSaveToDatabase(context, item.getServiceId(), item.getUrl(),
-                        info -> {
-                            final DownloadDialog downloadDialog = new DownloadDialog(context,
-                                    info);
-                            downloadDialog.show(fragmentManager, "downloadDialog");
-                        });
+                YtDlpDownloadStarter.enqueue(
+                        context,
+                        item.getUrl(),
+                        item.getTitle(),
+                        item.getUploader(),
+                        DownloadCardControls.thumbnailUrl(item.getThumbnails()),
+                        item.getDuration(),
+                        null);
                 return true;
             }
             return false;

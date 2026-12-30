@@ -73,7 +73,6 @@ import org.schabi.newpipe.App;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.database.stream.model.StreamEntity;
 import org.schabi.newpipe.databinding.FragmentVideoDetailBinding;
-import org.schabi.newpipe.download.DownloadDialog;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.ReCaptchaActivity;
@@ -604,10 +603,6 @@ public final class VideoDetailFragment
         }
         final String downloadUrl = currentDownloadUrl();
         if (isEmpty(downloadUrl) || !YtDlpStorage.isEnabled(activity)) {
-            if (PermissionHelper.checkStoragePermissions(activity,
-                    PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE)) {
-                openDownloadDialog();
-            }
             return;
         }
         final Context ctx = activity.getApplicationContext();
@@ -707,22 +702,11 @@ public final class VideoDetailFragment
             downloadSpinnerAnimator = null;
         }
         final boolean live = StreamTypeUtil.isLiveStream(currentInfo.getStreamType());
-        if (live) {
-            binding.detailControlsDownload.setVisibility(View.GONE);
-            return;
-        }
         final String downloadUrl = currentDownloadUrl();
         final boolean ytDlpEnabled = YtDlpStorage.isEnabled(activity)
                 && !isEmpty(downloadUrl) && downloadUrl.startsWith("http");
-        if (!ytDlpEnabled) {
-            binding.detailControlsDownload.setVisibility(View.VISIBLE);
-            binding.detailControlsDownload.setCompoundDrawablesWithIntrinsicBounds(
-                    null, AppCompatResources.getDrawable(requireContext(),
-                            R.drawable.ic_file_download), null, null);
-            binding.detailControlsDownload.setCompoundDrawableTintList(null);
-            binding.detailControlsDownload.setText(R.string.download);
-            binding.detailControlsDownload.setContentDescription(
-                    getString(R.string.controls_download_desc));
+        if (live || !ytDlpEnabled) {
+            binding.detailControlsDownload.setVisibility(View.GONE);
             return;
         }
         binding.detailControlsDownload.setVisibility(View.VISIBLE);
@@ -2160,20 +2144,6 @@ public final class VideoDetailFragment
         CoilHelper.INSTANCE.loadAvatar(binding.detailUploaderThumbnailView,
                 info.getUploaderAvatars());
         binding.detailUploaderThumbnailView.setVisibility(View.VISIBLE);
-    }
-
-    public void openDownloadDialog() {
-        if (currentInfo == null) {
-            return;
-        }
-
-        try {
-            final DownloadDialog downloadDialog = new DownloadDialog(activity, currentInfo);
-            downloadDialog.show(activity.getSupportFragmentManager(), "downloadDialog");
-        } catch (final Exception e) {
-            ErrorUtil.showSnackbar(activity, new ErrorInfo(e, UserAction.DOWNLOAD_OPEN_DIALOG,
-                    "Showing download dialog", currentInfo));
-        }
     }
 
     /*//////////////////////////////////////////////////////////////////////////
