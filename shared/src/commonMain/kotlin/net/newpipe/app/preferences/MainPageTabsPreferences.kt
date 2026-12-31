@@ -24,7 +24,6 @@ object MainPageTabsPreferences {
     const val KEY_SAVED_TABS = "saved_tabs_key"
 
     val DEFAULT_TABS: List<MainPageTab> = listOf(
-        MainPageTab.DefaultKiosk,
         MainPageTab.Feed,
         MainPageTab.Subscriptions,
         MainPageTab.Bookmarks
@@ -32,8 +31,6 @@ object MainPageTabsPreferences {
 
     private const val JSON_TABS = "tabs"
     private const val JSON_TAB_ID = "tab_id"
-    private const val JSON_KIOSK_SERVICE_ID = "service_id"
-    private const val JSON_KIOSK_ID = "kiosk_id"
     private const val JSON_CHANNEL_SERVICE_ID = "channel_service_id"
     private const val JSON_CHANNEL_URL = "channel_url"
     private const val JSON_CHANNEL_NAME = "channel_name"
@@ -62,9 +59,7 @@ object MainPageTabsPreferences {
     private const val ID_FEED = 2
     private const val ID_BOOKMARKS = 3
     private const val ID_HISTORY = 4
-    private const val ID_KIOSK = 5
     private const val ID_CHANNEL = 6
-    private const val ID_DEFAULT_KIOSK = 7
     private const val ID_PLAYLIST = 8
     private const val ID_FEED_GROUP = 9
 
@@ -95,13 +90,6 @@ object MainPageTabsPreferences {
         ID_BOOKMARKS -> MainPageTab.Bookmarks
 
         ID_HISTORY -> MainPageTab.History
-
-        ID_DEFAULT_KIOSK -> MainPageTab.DefaultKiosk
-
-        ID_KIOSK -> MainPageTab.Kiosk(
-            serviceId = tab.int(JSON_KIOSK_SERVICE_ID, NO_SERVICE),
-            kioskId = tab.string(JSON_KIOSK_ID, NO_ID)
-        )
 
         ID_CHANNEL -> MainPageTab.Channel(
             serviceId = tab.int(JSON_CHANNEL_SERVICE_ID, NO_SERVICE),
@@ -144,14 +132,6 @@ object MainPageTabsPreferences {
             MainPageTab.Bookmarks -> put(JSON_TAB_ID, ID_BOOKMARKS)
 
             MainPageTab.History -> put(JSON_TAB_ID, ID_HISTORY)
-
-            MainPageTab.DefaultKiosk -> put(JSON_TAB_ID, ID_DEFAULT_KIOSK)
-
-            is MainPageTab.Kiosk -> {
-                put(JSON_TAB_ID, ID_KIOSK)
-                put(JSON_KIOSK_SERVICE_ID, tab.serviceId)
-                put(JSON_KIOSK_ID, tab.kioskId)
-            }
 
             is MainPageTab.Channel -> {
                 put(JSON_TAB_ID, ID_CHANNEL)

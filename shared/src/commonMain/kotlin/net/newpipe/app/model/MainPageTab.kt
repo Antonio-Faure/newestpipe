@@ -20,10 +20,6 @@ sealed interface MainPageTab {
 
     data object History : MainPageTab
 
-    data object DefaultKiosk : MainPageTab
-
-    data class Kiosk(val serviceId: Int, val kioskId: String) : MainPageTab
-
     data class Channel(val serviceId: Int, val url: String, val name: String) : MainPageTab
 
     data class LocalPlaylist(val playlistId: Long, val name: String) : MainPageTab

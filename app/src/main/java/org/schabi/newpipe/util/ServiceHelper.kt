@@ -42,10 +42,7 @@ object ServiceHelper {
     fun getIcon(serviceId: Int): Int {
         return when (serviceId) {
             0 -> R.drawable.ic_smart_display
-            1 -> R.drawable.ic_cloud
-            2 -> R.drawable.ic_placeholder_media_ccc
             3 -> R.drawable.ic_placeholder_peertube
-            4 -> R.drawable.ic_placeholder_bandcamp
             else -> R.drawable.ic_circle
         }
     }
@@ -79,7 +76,6 @@ object ServiceHelper {
     fun getImportInstructions(serviceId: Int): Int {
         return when (serviceId) {
             0 -> R.string.import_youtube_instructions
-            1 -> R.string.import_soundcloud_instructions
             else -> -1
         }
     }
@@ -94,10 +90,7 @@ object ServiceHelper {
     @JvmStatic
     @StringRes
     fun getImportInstructionsHint(serviceId: Int): Int {
-        return when (serviceId) {
-            1 -> R.string.import_soundcloud_instructions_hint
-            else -> -1
-        }
+        return -1
     }
 
     @JvmStatic
@@ -157,13 +150,7 @@ object ServiceHelper {
     }
 
     @JvmStatic
-    fun getCacheExpirationMillis(serviceId: Int): Long {
-        return if (serviceId == ServiceList.SoundCloud.serviceId) {
-            TimeUnit.MILLISECONDS.convert(5, TimeUnit.MINUTES)
-        } else {
-            TimeUnit.MILLISECONDS.convert(1, TimeUnit.HOURS)
-        }
-    }
+    fun getCacheExpirationMillis(serviceId: Int): Long = TimeUnit.MILLISECONDS.convert(1, TimeUnit.HOURS)
 
     fun initService(context: Context, serviceId: Int) {
         if (serviceId == ServiceList.PeerTube.serviceId) {
@@ -185,6 +172,6 @@ object ServiceHelper {
 
     @JvmStatic
     fun initServices(context: Context) {
-        ServiceList.all().forEach { initService(context, it.serviceId) }
+        getAvailableServices().forEach { initService(context, it.serviceId) }
     }
 }

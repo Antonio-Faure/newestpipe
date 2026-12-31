@@ -190,7 +190,6 @@ tasks.register<Checkstyle>("runCheckstyle") {
     exclude("**/gen/**")
     exclude("**/R.java")
     exclude("**/BuildConfig.java")
-    exclude("main/java/us/shandian/giga/**")
 
     classpath = configurations.getByName("checkstyle")
 

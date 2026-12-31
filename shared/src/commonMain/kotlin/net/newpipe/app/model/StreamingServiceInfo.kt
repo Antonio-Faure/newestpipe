@@ -6,10 +6,9 @@
 package net.newpipe.app.model
 
 /**
- * A streaming service and the ids of its kiosks, as the extractor reports them
+ * A streaming service exposed in the app
  */
 data class StreamingServiceInfo(
     val serviceId: Int,
-    val name: String,
-    val kioskIds: List<String>
+    val name: String
 )

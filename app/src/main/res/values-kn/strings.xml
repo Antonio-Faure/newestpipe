@@ -5,10 +5,7 @@
     <string name="channel_unsubscribed">ಚಾನಲ್ ಅನ್‌ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಲಾಗಿದೆ</string>
     <string name="open_in_popup_mode">ಪಾಪ್‌ಅಪ್ ಮೋಡ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ</string>
     <string name="did_you_mean">ನೀವು \"%1$s\" ಎಂದು ಅರ್ಥೈಸಿದ್ದೀರಾ?</string>
-    <string name="share_dialog_title">ಬಳಸಿ ಹಂಚಿಕೊಳ್ಳಿ</string>
-    <string name="download_path_dialog_title">ವೀಡಿಯೊ ಫೈಲ್‌ಗಳಿಗಾಗಿ ಡೌನ್‌ಲೋಡ್ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="subscribed_button_title">ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಲಾಗಿದೆ</string>
-    <string name="download_path_audio_summary">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಆಡಿಯೊ ಫೈಲ್‌ಗಳನ್ನು ಇಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತದೆ</string>
     <string name="use_external_audio_player_title">ಬಾಹ್ಯ ಆಡಿಯೊ ಪ್ಲೇಯರ್ ಬಳಸಿ</string>
     <string name="subscription_change_failed">ಚಂದಾದಾರಿಕೆಯನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
     <string name="main_bg_subtitle">ಪ್ರಾರಂಭಿಸಲು ಭೂತಗನ್ನಡಿಯನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
@@ -22,10 +19,8 @@
     <string name="download">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
     <string name="search_showing_result_for">ಇದಕ್ಕೆ ಫಲಿತಾಂಶಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ: %s</string>
     <string name="open_with">ಇದರೊಂದಿಗೆ ತೆರೆಯಿರಿ</string>
-    <string name="download_path_summary">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ವೀಡಿಯೊ ಫೈಲ್‌ಗಳನ್ನು ಇಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತದೆ</string>
     <string name="controls_download_desc">ಸ್ಟ್ರೀಮ್ ಫೈಲ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
     <string name="cancel">ರದ್ದುಗೊಳಿಸಿ</string>
-    <string name="download_path_audio_title">ಆಡಿಯೋ ಡೌನ್‌ಲೋಡ್ ಫೋಲ್ಡರ್</string>
     <string name="tab_bookmarks">ಬುಕ್ಮಾರ್ಕ್ ಮಾಡಲಾದ ಪ್ಲೇಪಟ್ಟಿಗಳು</string>
     <string name="subscription_update_failed">ಚಂದಾದಾರಿಕೆಯನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
     <string name="subscribe_button_title">ಸಬ್‌ಸ್ಕ್ರೈಬ್</string>
@@ -36,7 +31,6 @@
     <string name="install">ಸ್ಥಾಪಿಸಿ</string>
     <string name="no_player_found">ಯಾವುದೇ ಸ್ಟ್ರೀಮ್ ಪ್ಲೇಯರ್ ಕಂಡುಬಂದಿಲ್ಲ. VLC ಸ್ಥಾಪಿಸುವುದೇ?</string>
     <string name="share">ಶೇರ್ ಮಾಡಿ</string>
-    <string name="download_path_title">ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಫೋಲ್ಡರ್</string>
     <string name="tab_choose">ಟ್ಯಾಬ್ ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="controls_background_title">ಹಿನ್ನೆಲೆ</string>
     <string name="unsubscribe">ಅನ್‌ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿ</string>

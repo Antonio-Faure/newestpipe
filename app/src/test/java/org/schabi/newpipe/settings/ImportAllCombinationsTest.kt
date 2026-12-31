@@ -11,8 +11,8 @@ import org.junit.Test
 import org.mockito.Mockito
 import org.schabi.newpipe.settings.export.BackupFileLocator
 import org.schabi.newpipe.settings.export.ImportExportManager
+import org.schabi.newpipe.streams.io.FileStream
 import org.schabi.newpipe.streams.io.StoredFileHelper
-import us.shandian.giga.io.FileStream
 
 class ImportAllCombinationsTest {
 

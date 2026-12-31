@@ -31,7 +31,6 @@ import newpipe.shared.generated.resources.blank_page_summary
 import newpipe.shared.generated.resources.channel_page_summary
 import newpipe.shared.generated.resources.feed_group_page_summary
 import newpipe.shared.generated.resources.fragment_feed_title
-import newpipe.shared.generated.resources.kiosk_page_summary
 import newpipe.shared.generated.resources.local
 import newpipe.shared.generated.resources.no_channel_subscribed_yet
 import newpipe.shared.generated.resources.ok
@@ -40,7 +39,6 @@ import newpipe.shared.generated.resources.restore_defaults
 import newpipe.shared.generated.resources.tab_choose
 import newpipe.shared.generated.resources.tab_subscriptions
 import newpipe.shared.generated.resources.title_activity_history
-import newpipe.shared.generated.resources.trending
 import org.jetbrains.compose.resources.getString
 import org.koin.dsl.module
 
@@ -51,7 +49,7 @@ class MainPageContentSettingsScreenTest {
         single<Settings> { MapSettings() }
     }
 
-    private val youtube = StreamingServiceInfo(serviceId = 0, name = "YouTube", kioskIds = listOf("Trending"))
+    private val youtube = StreamingServiceInfo(serviceId = 0, name = "YouTube")
 
     private fun entries(vararg tabs: MainPageTab) = tabs.mapIndexed { index, tab -> MainPageTabEntry(index.toLong(), tab) }
 
@@ -63,7 +61,7 @@ class MainPageContentSettingsScreenTest {
                 MainPageContentSettingsScreenContent(
                     tabs = entries(
                         MainPageTab.Feed,
-                        MainPageTab.Kiosk(serviceId = 0, kioskId = "Trending"),
+                        MainPageTab.Channel(serviceId = 0, url = "https://example.com", name = "NewPipe"),
                         MainPageTab.LocalPlaylist(playlistId = 1, name = "Music")
                     ),
                     services = listOf(youtube)
@@ -71,7 +69,7 @@ class MainPageContentSettingsScreenTest {
             },
             onContent = {
                 onNodeWithText(getString(Res.string.fragment_feed_title)).assertIsDisplayed()
-                onNodeWithText("YouTube/${getString(Res.string.trending)}").assertIsDisplayed()
+                onNodeWithText("YouTube/NewPipe").assertIsDisplayed()
                 onNodeWithText("${getString(Res.string.local)}/Music").assertIsDisplayed()
             }
         )
@@ -87,7 +85,6 @@ class MainPageContentSettingsScreenTest {
                 listOf(
                     Res.string.blank_page_summary,
                     Res.string.title_activity_history,
-                    Res.string.kiosk_page_summary,
                     Res.string.channel_page_summary,
                     Res.string.playlist_page_summary,
                     Res.string.feed_group_page_summary
@@ -113,26 +110,6 @@ class MainPageContentSettingsScreenTest {
                 onAllNodesWithText(getString(Res.string.fragment_feed_title)).assertCountEquals(1)
                 onNodeWithText(getString(Res.string.tab_subscriptions)).performClick()
                 assertEquals(MainPageTab.Subscriptions, added)
-            }
-        )
-    }
-
-    @Test
-    fun kioskPickerAddsTheChosenKiosk() = runComposeUiTest {
-        var added: MainPageTab? = null
-        withKoin(
-            modules = listOf(emptySettings),
-            content = {
-                MainPageContentSettingsScreenContent(
-                    services = listOf(youtube),
-                    onAdd = { tab -> added = tab }
-                )
-            },
-            onContent = {
-                onNodeWithContentDescription(getString(Res.string.tab_choose)).performClick()
-                onNodeWithText(getString(Res.string.kiosk_page_summary)).performClick()
-                onNodeWithText("YouTube/${getString(Res.string.trending)}").performClick()
-                assertEquals(MainPageTab.Kiosk(serviceId = 0, kioskId = "Trending"), added)
             }
         )
     }

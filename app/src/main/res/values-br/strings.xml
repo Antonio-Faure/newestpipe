@@ -8,7 +8,6 @@
     <string name="share">Rannañ</string>
     <string name="download">Pellgargañ</string>
     <string name="did_you_mean">Klask a raec\'h \"%1$s\"?</string>
-    <string name="share_dialog_title">Rannañ gant</string>
     <string name="use_external_audio_player_title">Arverañ ul lenner aodio diavaez</string>
     <string name="subscribe_button_title">Koumanantiñ</string>
     <string name="unsubscribe">Digoumanantiñ</string>
@@ -21,9 +20,6 @@
     <string name="controls_background_title">Drekleur</string>
     <string name="controls_popup_title">Diflugell</string>
     <string name="controls_add_to_playlist_title">Ouzhpennañ da</string>
-    <string name="download_path_title">Teuliad pellgargañ ar videoioù</string>
-    <string name="download_path_audio_summary">Amañ e vez kadavet ar restroù aodio pellgarget</string>
-    <string name="download_path_summary">Amañ e vez kadavet ar restroù video pellgarget</string>
     <string name="notification_action_buffering">O kargañ</string>
     <string name="notification_action_nothing">Netra</string>
     <string name="default_audio_format_title">Mentrezh aodio dre ziouer</string>
@@ -33,7 +29,6 @@
     <string name="dark_theme_title">Teñval</string>
     <string name="volume">Tregern</string>
     <string name="enable_search_history_title">Roll istor enklask</string>
-    <string name="download_dialog_title">Pellgargañ</string>
     <string name="start_main_player_fullscreen_title">Lañsañ al lenner pennañ e mod skramm a-bezh</string>
     <string name="autoplay_title">Lenn emgefreek</string>
     <string name="default_content_country_title">Bro an endalc\'had dre ziouer</string>
@@ -47,7 +42,6 @@
     <string name="settings_category_clear_data_title">Skarzhañ ar roadennoù</string>
     <string name="search">Klask</string>
     <string name="use_external_video_player_title">Arverañ ul lenner video diavaez</string>
-    <string name="download_path_audio_title">Teuliad pellgargañ ar restroù aodio</string>
     <string name="black_theme_title">Du</string>
     <string name="show_search_suggestions_title">Kinnigoù enklask</string>
     <string name="resume_on_audio_focus_gain_title">Kenderc\'hel al lenn</string>
@@ -76,7 +70,6 @@
     <string name="settings_category_player_notification_title">Rebuzadur al lenner</string>
     <string name="settings_category_backup_restore_title">Assav ha gwarediñ</string>
     <string name="duration_live">War-eeun</string>
-    <string name="downloads_title">Pellgargadurioù</string>
     <string name="all">Pep tra</string>
     <string name="channels">Chadennoù</string>
     <string name="videos_string">Videoioù</string>
@@ -88,8 +81,6 @@
     <string name="artists">Arzourien</string>
     <string name="disabled">Diweredekaet</string>
     <string name="clear">Skarzhañ</string>
-    <string name="undo">Dizober</string>
-    <string name="file_deleted">Dilamet eo bet ar restr</string>
     <string name="play_all">Lenn pep tra</string>
     <string name="always">Atav</string>
     <string name="file">Restr</string>
@@ -105,10 +96,8 @@
     <string name="content">Endalc\'had</string>
     <string name="settings_category_player_behavior_title">Emzalc\'h</string>
     <string name="playlists">Rolloù-lenn</string>
-    <string name="downloads">Pellgargadurioù</string>
     <string name="error_snackbar_action">Sevel un danevell</string>
     <string name="error_details_headline">Munudoù:</string>
-    <string name="audio">Aodio</string>
     <string name="retry">Klask en-dro</string>
     <string name="description_tab_description">Deskrivadur</string>
     <string name="search_no_results">Disoc\'h ebet</string>
@@ -116,5 +105,4 @@
     <string name="what_happened_headline">Petra zo c\'hoarvezet:</string>
     <string name="detail_thumbnail_view_description">Lenn ar video, pad:</string>
     <string name="what_device_headline">Titouroù:</string>
-    <string name="video">Video</string>
 </resources>

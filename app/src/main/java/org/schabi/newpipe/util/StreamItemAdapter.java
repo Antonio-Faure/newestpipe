@@ -30,13 +30,13 @@ import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
-import us.shandian.giga.util.Utility;
 
 /**
  * A list adapter for a list of {@link Stream streams}.
@@ -174,7 +174,7 @@ public class StreamItemAdapter<T extends Stream, U extends Stream> extends BaseA
             if (secondary != null) {
                 final long size = secondary.getSizeInBytes()
                         + streamsWrapper.getSizeInBytes(position);
-                sizeView.setText(Utility.formatBytes(size));
+                sizeView.setText(formatBytes(size));
             } else {
                 sizeView.setText(streamsWrapper.getFormattedSize(position));
             }
@@ -218,6 +218,19 @@ public class StreamItemAdapter<T extends Stream, U extends Stream> extends BaseA
         }
 
         return false;
+    }
+
+    private static String formatBytes(final long bytes) {
+        final Locale locale = Locale.getDefault();
+        if (bytes < 1024) {
+            return String.format(locale, "%d B", bytes);
+        } else if (bytes < 1024 * 1024) {
+            return String.format(locale, "%.2f kB", bytes / 1024d);
+        } else if (bytes < 1024 * 1024 * 1024) {
+            return String.format(locale, "%.2f MB", bytes / 1024d / 1024d);
+        } else {
+            return String.format(locale, "%.2f GB", bytes / 1024d / 1024d / 1024d);
+        }
     }
 
     /**
@@ -450,7 +463,7 @@ public class StreamItemAdapter<T extends Stream, U extends Stream> extends BaseA
 
         private String formatSize(final long size) {
             if (size > -1) {
-                return Utility.formatBytes(size);
+                return formatBytes(size);
             }
             return unknownSize;
         }

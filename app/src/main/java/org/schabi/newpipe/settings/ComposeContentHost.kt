@@ -69,14 +69,9 @@ class ComposeContentHost(private val context: Context) : ContentHost {
     override fun streamingServices(): List<StreamingServiceInfo> = ServiceHelper.getAvailableServices().map { service ->
         StreamingServiceInfo(
             serviceId = service.serviceId,
-            name = service.serviceInfo.name,
-            kioskIds = runCatching { service.kioskList.availableKiosks.toList() }.getOrDefault(emptyList())
+            name = service.serviceInfo.name
         )
     }
-
-    override fun defaultKioskId(): String? = runCatching {
-        NewPipe.getService(ServiceHelper.getSelectedServiceId(context)).kioskList.defaultKioskId
-    }.getOrNull()
 
     override fun feedGroupIconResources(): Map<Int, Int> = FeedGroupIcon.entries.associate { icon ->
         icon.id to icon.drawableResource

@@ -35,8 +35,6 @@ interface ContentActions {
 
     fun streamingServices(): List<StreamingServiceInfo>
 
-    fun defaultKioskId(): String?
-
     fun feedGroupIconResources(): Map<Int, Int>
 
     fun subscribedChannels(): Flow<List<SubscribedChannel>>
@@ -67,8 +65,6 @@ internal object NoOpContentActions : ContentActions {
     override fun applyPeertubeInstance(instance: PeertubeInstance) = logUnsupported("applyPeertubeInstance")
 
     override fun streamingServices(): List<StreamingServiceInfo> = emptyList()
-
-    override fun defaultKioskId(): String? = null
 
     override fun feedGroupIconResources(): Map<Int, Int> = emptyMap()
 

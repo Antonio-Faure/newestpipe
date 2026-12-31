@@ -19,7 +19,6 @@
     <string name="volume">Тавыш көче</string>
     <string name="none">Бернинди дә</string>
     <string name="settings_category_clear_data_title">Мәгълүматны чистарту</string>
-    <string name="download_dialog_title">Йөкләп алу</string>
     <string name="autoplay_title">Автоматик уйнату</string>
     <string name="peertube_instance_url_title">\"PeerTube\" серверлары</string>
     <string name="settings_category_appearance_title">Тышкы күренеш</string>
@@ -28,7 +27,6 @@
     <string name="channels">Каналлар</string>
     <string name="songs">Җырлар</string>
     <string name="disabled">Cүндерелде</string>
-    <string name="undo">Кире алу</string>
     <string name="file">Файл</string>
     <string name="brightness">Яктылык</string>
     <string name="show_search_suggestions_title">Эзләү тәкъдимнәре</string>
@@ -44,7 +42,6 @@
     <string name="duration_live">Турыдан-туры</string>
     <string name="clear">Чистарту</string>
     <string name="notification_channel_name">NewestPipe искәртүе</string>
-    <string name="file_deleted">Файл бетерелде</string>
     <string name="notifications">Искәртүләр</string>
     <string name="unknown_content">[Билгесез]</string>
     <string name="play_all">Барысын да уйнату</string>

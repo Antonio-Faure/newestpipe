@@ -28,8 +28,6 @@ interface ContentHost {
 
     fun streamingServices(): List<StreamingServiceInfo>
 
-    fun defaultKioskId(): String?
-
     fun feedGroupIconResources(): Map<Int, Int>
 
     fun subscribedChannels(): Flow<List<SubscribedChannel>>
