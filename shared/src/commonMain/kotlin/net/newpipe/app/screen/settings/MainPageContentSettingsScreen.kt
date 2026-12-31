@@ -67,8 +67,6 @@ import net.newpipe.app.navigation.Navigator
 import net.newpipe.app.preferences.MainPageTabsPreferences.DEFAULT_TABS
 import net.newpipe.app.preview.ThemePreviewProvider
 import net.newpipe.app.resources.feedGroupIcon
-import net.newpipe.app.resources.kioskName
-import net.newpipe.app.resources.serviceIcon
 import net.newpipe.app.screen.settings.model.MainPageTabEntry
 import net.newpipe.app.screen.settings.model.MainPageTabType
 import net.newpipe.app.viewmodel.settings.MainPageContentSettingsViewModel
@@ -90,7 +88,6 @@ import newpipe.shared.generated.resources.restore_defaults_confirmation
 import newpipe.shared.generated.resources.saved_tabs_invalid_json
 import newpipe.shared.generated.resources.select_a_channel
 import newpipe.shared.generated.resources.select_a_feed_group
-import newpipe.shared.generated.resources.select_a_kiosk
 import newpipe.shared.generated.resources.select_a_playlist
 import newpipe.shared.generated.resources.tab_choose
 import org.jetbrains.compose.resources.DrawableResource
@@ -115,7 +112,6 @@ fun MainPageContentSettingsScreen(
     MainPageContentSettingsScreenContent(
         tabs = tabs,
         services = viewModel.services,
-        defaultKioskId = viewModel.defaultKioskId,
         feedGroupIconIds = viewModel.feedGroupIconIds,
         channels = channels,
         playlists = playlists,
@@ -134,7 +130,6 @@ fun MainPageContentSettingsScreen(
 fun MainPageContentSettingsScreenContent(
     tabs: List<MainPageTabEntry> = DEFAULT_TABS.mapIndexed { index, tab -> MainPageTabEntry(index.toLong(), tab) },
     services: List<StreamingServiceInfo> = emptyList(),
-    defaultKioskId: String? = null,
     feedGroupIconIds: Map<Int, Int> = emptyMap(),
     channels: List<SubscribedChannel>? = emptyList(),
     playlists: List<SavedPlaylist>? = emptyList(),
@@ -216,7 +211,7 @@ fun MainPageContentSettingsScreenContent(
                 ReorderableItem(state = reorderState, key = entry.key) { handleModifier ->
                     MainPageTabRow(
                         title = entry.tab.title(services),
-                        icon = entry.tab.icon(defaultKioskId, feedGroupIconIds),
+                        icon = entry.tab.icon(feedGroupIconIds),
                         // A single tab has nowhere to go, like the legacy screen
                         handleModifier = if (tabs.size > 1) handleModifier else Modifier,
                         onRemove = { onRemove(entry.key) }
@@ -252,7 +247,6 @@ fun MainPageContentSettingsScreenContent(
     }
     val closePicker = { openPicker = null }
     when (openPicker) {
-        MainPageTabType.KIOSK -> KioskPickerDialog(services = services, onSelect = onPicked, onDismiss = closePicker)
         MainPageTabType.CHANNEL -> ChannelPickerDialog(channels = channels, onSelect = onPicked, onDismiss = closePicker)
         MainPageTabType.PLAYLIST -> PlaylistPickerDialog(playlists = playlists, onSelect = onPicked, onDismiss = closePicker)
         MainPageTabType.FEED_GROUP -> FeedGroupPickerDialog(feedGroups = feedGroups, onSelect = onPicked, onDismiss = closePicker)
@@ -318,29 +312,6 @@ private fun MainPageTabRow(
                     modifier = handleModifier
                 )
             }
-        )
-    }
-}
-
-@Composable
-private fun KioskPickerDialog(
-    services: List<StreamingServiceInfo>,
-    onSelect: (MainPageTab) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val kiosks = remember(services) {
-        services.flatMap { service -> service.kioskIds.map { kioskId -> service to kioskId } }
-    }
-    PickerDialog(
-        title = stringResource(Res.string.select_a_kiosk),
-        options = kiosks,
-        key = { (service, kioskId) -> "${service.serviceId}/$kioskId" },
-        onDismiss = onDismiss
-    ) { (service, kioskId) ->
-        DialogRow(
-            icon = serviceIcon(service.serviceId),
-            title = "${service.name}/${kioskName(kioskId)}",
-            onClick = { onSelect(MainPageTab.Kiosk(service.serviceId, kioskId)) }
         )
     }
 }
@@ -517,12 +488,11 @@ private fun ThumbnailDialogRow(
 private fun MainPageContentSettingsScreenPreview() {
     MainPageContentSettingsScreenContent(
         tabs = listOf(
-            MainPageTab.DefaultKiosk,
-            MainPageTab.Kiosk(serviceId = 0, kioskId = "Trending"),
+            MainPageTab.Feed,
             MainPageTab.Channel(serviceId = 0, url = "https://example.com", name = "NewPipe"),
             MainPageTab.LocalPlaylist(playlistId = 1, name = "Music"),
             MainPageTab.FeedGroup(groupId = 1, name = "News", iconRes = null)
         ).mapIndexed { index, tab -> MainPageTabEntry(index.toLong(), tab) },
-        services = listOf(StreamingServiceInfo(serviceId = 0, name = "YouTube", kioskIds = listOf("Trending")))
+        services = listOf(StreamingServiceInfo(serviceId = 0, name = "YouTube"))
     )
 }

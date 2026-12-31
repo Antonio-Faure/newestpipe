@@ -33,7 +33,6 @@ import org.schabi.newpipe.NewPipeDatabase;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.RouterActivity;
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity;
-import org.schabi.newpipe.download.DownloadActivity;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.StreamingService;
@@ -49,7 +48,6 @@ import org.schabi.newpipe.fragments.MainFragment;
 import org.schabi.newpipe.fragments.detail.VideoDetailFragment;
 import org.schabi.newpipe.fragments.list.channel.ChannelFragment;
 import org.schabi.newpipe.fragments.list.comments.CommentRepliesFragment;
-import org.schabi.newpipe.fragments.list.kiosk.KioskFragment;
 import org.schabi.newpipe.fragments.list.playlist.PlaylistFragment;
 import org.schabi.newpipe.fragments.list.search.SearchFragment;
 import org.schabi.newpipe.local.bookmark.BookmarkFragment;
@@ -667,14 +665,6 @@ public final class NavigationHelper {
                 .commit();
     }
 
-    public static void openKioskFragment(final FragmentManager fragmentManager, final int serviceId,
-                                         final String kioskId) throws ExtractionException {
-        defaultTransaction(fragmentManager)
-                .replace(R.id.fragment_holder, KioskFragment.getInstance(serviceId, kioskId))
-                .addToBackStack(null)
-                .commit();
-    }
-
     public static void openLocalPlaylistFragment(final FragmentManager fragmentManager,
                                                  final long playlistId, final String name) {
         defaultTransaction(fragmentManager)
@@ -783,14 +773,6 @@ public final class NavigationHelper {
         // which only keeps the application context).
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(intent);
-    }
-
-    public static void openDownloads(final Activity activity) {
-        if (PermissionHelper.checkStoragePermissions(
-                activity, PermissionHelper.DOWNLOADS_REQUEST_CODE)) {
-            final Intent intent = new Intent(activity, DownloadActivity.class);
-            activity.startActivity(intent);
-        }
     }
 
     public static Intent getPlayQueueActivityIntent(final Context context) {

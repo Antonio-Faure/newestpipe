@@ -2,7 +2,6 @@
 <resources>
     <string name="no_player_found_toast">Koan Stream-Playa gfundn (Wennsd\'n VLC installiast, gähds).</string>
     <string name="use_external_video_player_title">An andan Wideo-Playa heanehma</string>
-    <string name="share_dialog_title">Deiln mid</string>
     <string name="search_showing_result_for">Ergebnis füa: %s</string>
     <string name="did_you_mean">Hosd du \"%1$s\" gmoand?</string>
     <string name="settings">Rumdogdan</string>
@@ -16,10 +15,6 @@
     <string name="install">Drauf doa</string>
     <string name="no_player_found">Koan Stream-Playa gfundn! Mogsd n VLC installiean?</string>
     <string name="upload_date_text">Aufe glon am %1$s</string>
-    <string name="download_path_audio_summary">do wean obaglone Audios gspaichad</string>
-    <string name="download_path_audio_title">Oadna für obaglone Audios</string>
-    <string name="download_path_summary">do wean obaglone Videos gspaichad</string>
-    <string name="download_path_title">Oadna für obaglone Videos</string>
     <string name="controls_add_to_playlist_title">Dazua doa</string>
     <string name="show_info">zoag d\'Info</string>
     <string name="use_external_audio_player_title">Nim an andan Player her</string>

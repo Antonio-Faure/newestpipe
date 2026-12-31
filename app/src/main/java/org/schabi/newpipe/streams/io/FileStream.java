@@ -1,8 +1,8 @@
-package us.shandian.giga.io;
+package org.schabi.newpipe.streams.io;
+
+// CHECKSTYLE:OFF inherited stream adapter code
 
 import androidx.annotation.NonNull;
-
-import org.schabi.newpipe.streams.io.SharpStream;
 
 import java.io.File;
 import java.io.FileNotFoundException;

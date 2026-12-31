@@ -6,7 +6,7 @@ import java.io.IOException;
 
 /**
  * Based on C#'s Stream class. SharpStream is a wrapper around the 2 different APIs for SAF
- * ({@link us.shandian.giga.io.FileStreamSAF}) and non-SAF ({@link us.shandian.giga.io.FileStream}).
+ * ({@link FileStreamSAF}) and non-SAF ({@link FileStream}).
  * It has both input and output like in C#, while in Java those are usually different classes.
  * {@link SharpInputStream} and {@link SharpOutputStream} are simple classes that wrap
  * {@link SharpStream} and extend respectively {@link java.io.InputStream} and

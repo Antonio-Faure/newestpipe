@@ -27,8 +27,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import us.shandian.giga.io.FileStream;
-import us.shandian.giga.io.FileStreamSAF;
 
 public class StoredFileHelper implements Serializable {
     private static final boolean DEBUG = MainActivity.DEBUG;

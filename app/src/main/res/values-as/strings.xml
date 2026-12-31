@@ -15,7 +15,6 @@
     <string name="search">সন্ধান কৰক</string>
     <string name="settings">ছেটিংছ</string>
     <string name="search_showing_result_for">%s ৰ বাবে ফলাফল দেখুৱা হৈছে</string>
-    <string name="share_dialog_title">চেয়াৰ কৰক</string>
     <string name="use_external_video_player_summary">কিছু ৰিজ’লিউচনত অডিঅ’ আঁতৰাওক</string>
     <string name="subscribed_button_title">চাবস্ক্ৰাইব কৰা হ\'ল</string>
     <string name="unsubscribe">আনচাবস্ক্ৰাইব</string>
@@ -71,14 +70,8 @@
     <string name="metadata_cache_wipe_complete_notice">সংৰক্ষণ কৰি থোৱা মেটাডাটা মচি পেলোৱা হ\'ল</string>
     <string name="auto_queue_title">পৰৱৰ্তী ষ্ট্ৰিম স্বয়ংক্ৰিয়ভাৱে enque কৰক</string>
     <string name="sort">সজোৱা</string>
-    <string name="download_path_title">ভিডিঅ\' ডাউনলোড folder</string>
     <string name="controls_add_to_playlist_title">যোগ কৰক</string>
-    <string name="download_path_audio_summary">ডাউনলোড কৰা অডিঅ\' ফাইলসমূহ ইয়াত সংৰক্ষণ কৰা হয়</string>
     <string name="notification_scale_to_square_image_title">থাম্বনেইলক ১:১ অনুপাত লৈ ক্ৰপ কৰক</string>
-    <string name="download_path_summary">ডাউনলোড কৰা ভিডিঅ’ ফাইলসমূহ ইয়াত সংৰক্ষণ কৰা হয়</string>
-    <string name="download_path_dialog_title">ভিডিঅ\' ফাইলসমূহৰ বাবে ডাউনলোড folder বাছক</string>
-    <string name="download_path_audio_title">অডিঅ\' ডাউনলোড folder</string>
-    <string name="download_path_audio_dialog_title">অডিঅ\' ফাইলসমূহৰ বাবে ডাউনলোড folder নিৰ্বাচন কৰক</string>
     <string name="notification_scale_to_square_image_summary">জাননীত দেখুওৱা ভিডিঅ’ থাম্বনেইলটো ১৬:৯ৰ পৰা ১:১ অনুপাতলৈ ক্ৰপ কৰক</string>
     <string name="notification_action_0_title">First action button</string>
     <string name="notification_action_4_title">Fifth action button</string>

@@ -36,8 +36,6 @@ class MainPageContentSettingsViewModel(
 
     val services: List<StreamingServiceInfo> = contentActions.streamingServices()
 
-    val defaultKioskId: String? = contentActions.defaultKioskId()
-
     /**
      * The host's drawable resources, as feed group tabs store them, mapped to FeedGroupIcon ids
      */

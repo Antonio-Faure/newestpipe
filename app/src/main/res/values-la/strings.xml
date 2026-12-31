@@ -4,8 +4,6 @@
     <string name="mute">Muta</string>
     <string name="updates_setting_title">Renovationes</string>
     <string name="error_snackbar_action">Reporta</string>
-    <string name="error_http_not_found">Non invenit</string>
-    <string name="error_file_creation">Creavit file non potui</string>
     <plurals name="days">
         <item quantity="one">%d dies</item>
         <item quantity="other">%d dies</item>
@@ -19,8 +17,6 @@
         <item quantity="other">%d minuta</item>
     </plurals>
     <string name="minimize_on_exit_none_description">Nullus</string>
-    <string name="msg_error">Error</string>
-    <string name="msg_wait">Mane…</string>
     <string name="controls_add_to_playlist_title">Adde ad</string>
     <string name="tab_choose">Elige tab</string>
     <string name="tab_subscriptions">Iscriptiones</string>
@@ -37,7 +33,6 @@
     <string name="use_external_audio_player_title">Utere lusorem soni externum</string>
     <string name="use_external_video_player_summary">Sonum aliquis resolutionibus removet</string>
     <string name="use_external_video_player_title">Utere lusorem taeniae externum</string>
-    <string name="share_dialog_title">Communicare cum</string>
     <string name="search_showing_result_for">Praecessi propter: %s</string>
     <string name="did_you_mean">Intendi \"%1$s\"?</string>
     <string name="settings">Adaptabilitates</string>
@@ -51,7 +46,6 @@
     <string name="cancel">Rescindere</string>
     <string name="install">Collocare</string>
     <string name="upload_date_text">Edita %1$s</string>
-    <string name="start">Initio</string>
     <string name="pause">Pausa</string>
     <string name="playback_reset">Repone</string>
     <string name="channels">Canales</string>
@@ -76,19 +70,12 @@
     <string name="create">Crea</string>
     <string name="accept">Accipe</string>
     <string name="name">Nomin</string>
-    <string name="max_retry_msg">Retentati maximi</string>
     <string name="retry">Retentare</string>
     <string name="local">Localis</string>
-    <string name="new_and_hot">Novi popularesque</string>
     <string name="rename_playlist">Renomina</string>
     <string name="donation_title">Donare</string>
-    <string name="dismiss">Dimitte</string>
     <string name="never">Namquam</string>
     <string name="chapters">Capitulum</string>
-    <string name="recent">Recensi</string>
-    <string name="paused">Pausa</string>
-    <string name="missions_header_pending">Pendens</string>
-    <string name="missions_header_finished">Finii</string>
     <plurals name="seconds">
         <item quantity="one">%d secundus</item>
         <item quantity="other">%d secundi</item>
@@ -128,31 +115,14 @@
     <string name="content">Contentum</string>
     <string name="notifications">Nuntius</string>
     <string name="settings_category_video_audio_title">Video et audio</string>
-    <string name="settings_category_downloads_title">Obtinere</string>
     <string name="settings_category_history_title">Historia et horreum breve</string>
     <string name="settings_category_updates_title">Res recenter divulgatae</string>
     <string name="settings_category_backup_restore_title">Servare et restituere</string>
     <string name="settings_category_debug_title">Errores reperire et amovere</string>
     <string name="title_activity_about">De NewestPipe</string>
-    <string name="title_licenses">Licentiae tertianae</string>
     <string name="tab_about">De &amp; FAQ</string>
-    <string name="tab_licenses">Licetiae</string>
-    <string name="app_description">Picturae commotae liberiter et leviter accipere.</string>
-    <string name="contribution_title">Conferre</string>
-    <string name="contribution_encouragement">Aut sententias habes de; interpretationibus, commutationibus designationis, purgatio verbarum, aut commutationibus gravibus verbarum—auxilium semper desideratum est. Quo plus factus est, eo melior fit!</string>
-    <string name="view_on_github">Aspicere in GitHub</string>
-    <string name="donation_encouragement">NewestPipe voluntariis, qui donant tempus liber eius te dare visum optimum, elaboratus est. Redde, ut elaboratores NewestPipe emendare dum pocillum coffeum potant auxilies.</string>
-    <string name="give_back">Reddere</string>
-    <string name="website_title">Situs interretialis</string>
-    <string name="website_encouragement">Visita situs interretialis NewestPipe pro plure informationum et novitatibus.</string>
     <string name="privacy_policy_title">Politia rerum privatarum NewestPipe</string>
     <string name="read_privacy_policy">Politia rerum privatarum legere</string>
-    <string name="app_license_title">Licentia NewestPipe</string>
-    <string name="app_license">NewestPipe partes programmationis libera et copiantes sinistrorsum sunt: Consumere, studere, distribuere, emendare tibi licet. Imprimis redistribuere et/aut mutare, contitione GNU General Public License quomodo divulgatus a Free Software Foundation, aut versio 3 aut posterior versio, tibi licet.</string>
-    <string name="read_full_license">Licentia legere</string>
-    <string name="faq_title">Interrogationes saepe interrogatas</string>
-    <string name="faq_description">Si difficultates usum adhibere habes, aspice ea responsa ad interrogationes crebras!</string>
-    <string name="faq">Aspicere in situ interretiale</string>
     <string name="ok">Recte est</string>
     <string name="mark_as_watched">Aspectum signare</string>
 </resources>

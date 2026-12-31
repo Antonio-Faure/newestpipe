@@ -12,12 +12,10 @@ import net.newpipe.app.model.MainPageTab
  */
 enum class MainPageTabType {
     BLANK,
-    DEFAULT_KIOSK,
     SUBSCRIPTIONS,
     FEED,
     BOOKMARKS,
     HISTORY,
-    KIOSK,
     CHANNEL,
     PLAYLIST,
     FEED_GROUP;
@@ -29,12 +27,11 @@ enum class MainPageTabType {
     val simpleTab: MainPageTab?
         get() = when (this) {
             BLANK -> MainPageTab.Blank
-            DEFAULT_KIOSK -> MainPageTab.DefaultKiosk
             SUBSCRIPTIONS -> MainPageTab.Subscriptions
             FEED -> MainPageTab.Feed
             BOOKMARKS -> MainPageTab.Bookmarks
             HISTORY -> MainPageTab.History
-            KIOSK, CHANNEL, PLAYLIST, FEED_GROUP -> null
+            CHANNEL, PLAYLIST, FEED_GROUP -> null
         }
 
     companion object {

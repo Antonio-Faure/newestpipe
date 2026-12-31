@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="search">کھوجو</string>
-    <string name="download_path_title">ویڈیو ڈاؤن‌لوڈ دا فولڈر</string>
-    <string name="download_path_summary">ڈاؤن‌لوڈ کیتیاں ویڈیو اِتھے جمھااں ہندیاں ہن</string>
     <string name="default_resolution_title">ریزولوشن دا مول</string>
     <string name="default_popup_resolution_title">تیردی تصویر لئی ریزولوشن دا مول</string>
     <string name="search_showing_result_for">%s لئی نتیجے وِکھاۓ جا رہے ہن</string>
     <string name="use_external_video_player_summary">کجھ ریزولوشناں تے آواز نوں ہٹا دِندے</string>
-    <string name="download_path_audio_dialog_title">آڈیو فائلاں لئی ڈاؤن لوڈ فولڈر دا انتخاب کرو</string>
     <string name="play_with_kodi_title">کوڈی نال چلاؤ</string>
     <string name="notification_colorize_summary">اینڈروئیڈ نوں تھمنیل دے رکھ مطابق نوٹ دا رنگ بدلݨ دیو (دھیان دیو کہ ایہہ ہریک ڈِوائیس تے اًپلبدھ نہیں اے)</string>
     <string name="upload_date_text">%1$s نوں جاری کیتی گئی</string>
@@ -47,7 +44,6 @@
     <string name="thumbnail_cache_wipe_complete_notice">تصویر دی کیش ہٹا دتی گئی اے</string>
     <string name="metadata_cache_wipe_summary">کیش وچ سارے ویب‌سائیٹ دے ڈیٹے ہٹاؤ</string>
     <string name="auto_queue_summary">اِکّ نا دہراؤݨ والی کتار نوں، سمبندھت سٹریم جوڑدیاں، مُکاؤندے رہو</string>
-    <string name="download_dialog_title">ڈاؤن‌لوڈ</string>
     <string name="enable_watch_history_title">پہلاں توں ویکھیاں ہوئیاں چیزاں دی لسٹ</string>
     <string name="enable_playback_resume_title">پلےبیک دوبارہ شروع کرو</string>
     <string name="enable_watch_history_summary">دیکھو گئے ویڈیواں دی لسٹ رکھو</string>
@@ -59,8 +55,6 @@
     <string name="settings_category_history_title">اتیت تے کیش</string>
     <string name="settings_category_debug_title">ڈیبگ کرو</string>
     <string name="duration_live">لائیوَ</string>
-    <string name="downloads">ڈاؤن‌لوڈ</string>
-    <string name="downloads_title">ڈاؤن‌لوڈ</string>
     <string name="all">سارے</string>
     <string name="channels">چینلاں</string>
     <string name="playlists">پلےلِسٹاں</string>
@@ -82,8 +76,6 @@
     <string name="use_external_video_player_title">باہری ویڈیو پکیئر ورتیو</string>
     <string name="tab_choose">ٹیب چݨو</string>
     <string name="tab_bookmarks">سامبھیاں پلےلِسٹاں</string>
-    <string name="download_path_audio_title">آڈیو ڈاؤن‌لوڈ فوکڈر</string>
-    <string name="download_path_audio_summary">ڈاؤن‌لوڈ کیتیاں آڈیو اِتھے جمھاں ہندیاں ہن</string>
     <string name="notification_actions_at_most_three">تسیں ودھ توں ودھ تِن کاروائیاں نوں پچیڑیاں اِطلاعاں وچ وِکھاؤݨ لئی چݨ سکدے او!</string>
     <string name="black_theme_title">ਕਾਲਾ</string>
     <string name="ok">ٹھيک اے</string>
@@ -96,7 +88,6 @@
     <string name="notification_action_4_title">پنجواں کاروائی بٹن</string>
     <string name="use_external_audio_player_title">باہری آڈیو پلیئر ورتو</string>
     <string name="controls_add_to_playlist_title">ایس وچ جوڑو</string>
-    <string name="download_path_dialog_title">ویڈیو فائلاں لئی ڈاؤن‌لوڈ فولڈر چݨو</string>
     <string name="crash_the_player">ویڈیو پلیئر کریش کرو</string>
     <string name="night_theme_title">رات والی تھیم</string>
     <string name="clear_queue_confirmation_summary">پلیئر بدلݨ نال تہاڈی بدل سکدی اے</string>
@@ -104,7 +95,6 @@
     <string name="settings_category_video_audio_title">ویڈیو تے آڈیو</string>
     <string name="settings_category_clear_data_title">ڈیٹا پٹاؤ</string>
     <string name="settings_category_player_behavior_title">ووہار</string>
-    <string name="share_dialog_title">ایس نال سانجھا کرو</string>
     <string name="show_info">جاݨکاری ویکھاؤ</string>
     <string name="main_bg_subtitle">شروع کرن لئی وڈدرشی کچ نوں دباؤ۔</string>
     <string name="show_description_summary">ویڈیو ویروا تے وادھو جاݨکاری لُکاؤݨ لئی ایس ایسنوں بند کر دیو</string>
@@ -122,6 +112,5 @@
     <string name="disabled">بند کیتا</string>
     <string name="clear">مٹاؤ</string>
     <string name="file">فائل</string>
-    <string name="undo">موڑو</string>
     <string name="always">ہمیشہ</string>
 </resources>

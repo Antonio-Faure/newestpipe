@@ -30,8 +30,6 @@
     <string name="enable_watch_history_title">Kasaysayan ng napanood</string>
     <string name="settings_category_clear_data_title">Linisin ang data</string>
     <string name="autoplay_title">Kusang pagpapalabas</string>
-    <string name="downloads">Mga Download</string>
-    <string name="downloads_title">Mga Download</string>
     <string name="all">Lahat</string>
     <string name="channels">Mga Channel</string>
     <string name="playlists">Mga Listahan ng Ipapalabas</string>
@@ -48,12 +46,10 @@
         <item quantity="one">%s panonood</item>
         <item quantity="other">Mga %s panonood</item>
     </plurals>
-    <string name="trending">Mga Patok Ngayon</string>
     <string name="show_comments_title">Ipakita ang mga puna</string>
     <string name="cancel">Ipagpaliban</string>
     <string name="open_in_browser">Buksan sa browser</string>
     <string name="search">Maghanap</string>
-    <string name="share_dialog_title">Ibahagi sa</string>
     <string name="use_external_video_player_title">Gumamit ng ibang video player</string>
     <string name="comments_tab_description">Mga Puna</string>
     <string name="error_unable_to_load_comments">Hindi mai-karga ang mga puna</string>

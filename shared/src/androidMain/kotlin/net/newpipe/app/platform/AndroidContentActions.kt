@@ -82,8 +82,6 @@ class AndroidContentActions(private val context: Context) : ContentActions {
 
     override fun streamingServices(): List<StreamingServiceInfo> = host?.streamingServices().orEmpty()
 
-    override fun defaultKioskId(): String? = host?.defaultKioskId()
-
     override fun feedGroupIconResources(): Map<Int, Int> = host?.feedGroupIconResources().orEmpty()
 
     override fun subscribedChannels(): Flow<List<SubscribedChannel>> = host?.subscribedChannels() ?: flowOf(emptyList())

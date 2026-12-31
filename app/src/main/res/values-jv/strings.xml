@@ -31,12 +31,6 @@
     <string name="show_higher_resolutions_title">Duduhke resolusi luwih gedhe</string>
     <string name="default_popup_resolution_title">Resolusi ngambang standar</string>
     <string name="default_resolution_title">Resolusi standar</string>
-    <string name="download_path_audio_dialog_title">Pilih tempat kanggo nyimpen suara</string>
-    <string name="download_path_audio_summary">Suara sing diunduh disimpen nang kene</string>
-    <string name="download_path_audio_title">Tempat nyimpen suara</string>
-    <string name="download_path_dialog_title">Pilih tempat nyimpen video</string>
-    <string name="download_path_summary">Video unduhan disimpen nang kene</string>
-    <string name="download_path_title">Folder video unduhan</string>
     <string name="controls_add_to_playlist_title">Tambah nang</string>
     <string name="controls_popup_title">Ngambang</string>
     <string name="controls_background_title">Latar mburi</string>
@@ -53,7 +47,6 @@
     <string name="use_external_audio_player_title">Gunake pemuter suara liyane</string>
     <string name="use_external_video_player_summary">Busak suara ing resolusi cuk</string>
     <string name="use_external_video_player_title">Gunake pemuter video liyane</string>
-    <string name="share_dialog_title">Bagi nganggo</string>
     <string name="did_you_mean">Maksude: %1$s?</string>
     <string name="settings">Setelan</string>
     <string name="search">Goleki</string>

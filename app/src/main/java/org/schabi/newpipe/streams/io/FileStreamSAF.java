@@ -1,4 +1,6 @@
-package us.shandian.giga.io;
+package org.schabi.newpipe.streams.io;
+
+// CHECKSTYLE:OFF inherited stream adapter code
 
 import android.content.ContentResolver;
 import android.net.Uri;
@@ -6,8 +8,6 @@ import android.os.ParcelFileDescriptor;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-
-import org.schabi.newpipe.streams.io.SharpStream;
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -27,7 +27,8 @@ public class FileStreamSAF extends SharpStream {
         // Notes:
         // the file must exists first
         // ¡read-write mode must allow seek!
-        // It is not guaranteed to work with files in the cloud (virtual files), tested in local storage devices
+        // It is not guaranteed to work with files in the cloud (virtual files), tested in
+        // local storage devices
 
         file = contentResolver.openFileDescriptor(fileUri, "rw");
 
