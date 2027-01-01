@@ -17,19 +17,17 @@ class AndroidOfflineLibraryActions(context: Context) : OfflineLibraryActions {
     override val isAvailable: Boolean
         get() = host != null
 
-    override suspend fun snapshot(): OfflineLibrarySnapshot =
-        if (host == null) {
-            OfflineLibrarySnapshot(available = false)
-        } else {
-            withContext(Dispatchers.IO) { host.snapshot() }
-        }
+    override suspend fun snapshot(): OfflineLibrarySnapshot = if (host == null) {
+        OfflineLibrarySnapshot(available = false)
+    } else {
+        withContext(Dispatchers.IO) { host.snapshot() }
+    }
 
-    override suspend fun enqueue(url: String, formatKey: String): OfflineActionResult =
-        if (host == null) {
-            OfflineActionResult(success = false)
-        } else {
-            withContext(Dispatchers.IO) { host.enqueue(url, formatKey) }
-        }
+    override suspend fun enqueue(url: String, formatKey: String): OfflineActionResult = if (host == null) {
+        OfflineActionResult(success = false)
+    } else {
+        withContext(Dispatchers.IO) { host.enqueue(url, formatKey) }
+    }
 
     override suspend fun cancel(taskId: String) {
         host?.let { withContext(Dispatchers.IO) { it.cancel(taskId) } }
@@ -47,12 +45,11 @@ class AndroidOfflineLibraryActions(context: Context) : OfflineLibraryActions {
         host?.let { withContext(Dispatchers.IO) { it.deleteItem(itemId) } }
     }
 
-    override suspend fun updateYtDlp(): OfflineActionResult =
-        if (host == null) {
-            OfflineActionResult(success = false)
-        } else {
-            withContext(Dispatchers.IO) { host.updateYtDlp() }
-        }
+    override suspend fun updateYtDlp(): OfflineActionResult = if (host == null) {
+        OfflineActionResult(success = false)
+    } else {
+        withContext(Dispatchers.IO) { host.updateYtDlp() }
+    }
 
     override fun play(itemId: String) {
         host?.play(itemId)

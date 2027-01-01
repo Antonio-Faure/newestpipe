@@ -16,7 +16,7 @@ class ConstantsTest {
             Constants.URL_FAQ,
             Constants.URL_GITHUB,
             Constants.URL_WEBSITE,
-            Constants.URL_PRIVACY,
+            Constants.URL_PRIVACY
         )
         assertTrue(links.all { it.startsWith("https://") })
         assertNotEquals(Constants.URL_GITHUB, Constants.URL_WEBSITE)

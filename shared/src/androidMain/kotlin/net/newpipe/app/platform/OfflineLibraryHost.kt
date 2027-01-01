@@ -31,5 +31,4 @@ interface OfflineLibraryHost {
     fun openYtDlpSettings()
 }
 
-internal fun offlineLibraryHost(context: Context): OfflineLibraryHost? =
-    loadHost(context, "org.schabi.newpipe.offline.ComposeOfflineLibraryHost")
+internal fun offlineLibraryHost(context: Context): OfflineLibraryHost? = loadHost(context, "org.schabi.newpipe.offline.ComposeOfflineLibraryHost")

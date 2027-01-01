@@ -18,13 +18,11 @@ class SettingsViewModel(buildInfo: BuildInfo) : ViewModel() {
     val categories: StateFlow<List<SettingsCategoryType>>
         field = MutableStateFlow(computeVisible(buildInfo))
 
-    private fun computeVisible(buildInfo: BuildInfo): List<SettingsCategoryType> =
-        SettingsCategoryType.entries.filter { type ->
-            when (type) {
-                SettingsCategoryType.UPDATES -> buildInfo.isReleaseApk
-                SettingsCategoryType.DEBUG -> buildInfo.isDebug
-                else -> true
-            }
+    private fun computeVisible(buildInfo: BuildInfo): List<SettingsCategoryType> = SettingsCategoryType.entries.filter { type ->
+        when (type) {
+            SettingsCategoryType.UPDATES -> buildInfo.isReleaseApk
+            SettingsCategoryType.DEBUG -> buildInfo.isDebug
+            else -> true
         }
+    }
 }
-

@@ -50,8 +50,7 @@ class DebugSettingsViewModel(private val settings: Settings) : ViewModel() {
     fun setShowCrashThePlayer(value: Boolean) = showCrashThePlayer
         .persist(KEY_SHOW_CRASH_THE_PLAYER, value)
 
-    private fun booleanFlow(key: String, defaultValue: Boolean) =
-        MutableStateFlow(settings.getBoolean(key, defaultValue))
+    private fun booleanFlow(key: String, defaultValue: Boolean) = MutableStateFlow(settings.getBoolean(key, defaultValue))
 
     private fun MutableStateFlow<Boolean>.persist(key: String, newValue: Boolean) {
         settings.putBoolean(key, newValue)

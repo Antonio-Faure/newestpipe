@@ -52,11 +52,9 @@ class PlayerSettingsViewModel(private val settings: Settings) : ViewModel() {
             ) == MEDIA_TUNNELING_AUTO_DISABLED
         )
 
-    fun setProgressiveLoadInterval(value: String) =
-        progressiveLoadInterval.persist(KEY_PROGRESSIVE_LOAD_INTERVAL, value)
+    fun setProgressiveLoadInterval(value: String) = progressiveLoadInterval.persist(KEY_PROGRESSIVE_LOAD_INTERVAL, value)
 
-    fun setUseExoplayerDecoderFallback(value: Boolean) =
-        useExoplayerDecoderFallback.persist(KEY_USE_EXOPLAYER_DECODER_FALLBACK, value)
+    fun setUseExoplayerDecoderFallback(value: Boolean) = useExoplayerDecoderFallback.persist(KEY_USE_EXOPLAYER_DECODER_FALLBACK, value)
 
     fun setDisableMediaTunneling(value: Boolean) {
         disableMediaTunneling.persist(KEY_DISABLE_MEDIA_TUNNELING, value)
@@ -69,16 +67,13 @@ class PlayerSettingsViewModel(private val settings: Settings) : ViewModel() {
         }
     }
 
-    fun setAlwaysUseSetOutputSurfaceWorkaround(value: Boolean) =
-        alwaysUseSetOutputSurfaceWorkaround.persist(
-            KEY_ALWAYS_USE_SET_OUTPUT_SURFACE_WORKAROUND,
-            value
-        )
-    private fun stringFlow(key: String, defaultValue: String) =
-        MutableStateFlow(settings.getString(key, defaultValue))
+    fun setAlwaysUseSetOutputSurfaceWorkaround(value: Boolean) = alwaysUseSetOutputSurfaceWorkaround.persist(
+        KEY_ALWAYS_USE_SET_OUTPUT_SURFACE_WORKAROUND,
+        value
+    )
+    private fun stringFlow(key: String, defaultValue: String) = MutableStateFlow(settings.getString(key, defaultValue))
 
-    private fun booleanFlow(key: String, defaultValue: Boolean) =
-        MutableStateFlow(settings.getBoolean(key, defaultValue))
+    private fun booleanFlow(key: String, defaultValue: Boolean) = MutableStateFlow(settings.getBoolean(key, defaultValue))
 
     private fun MutableStateFlow<String>.persist(key: String, newValue: String) {
         settings.putString(key, newValue)
