@@ -16,14 +16,14 @@ data class OfflineMediaItemUi(
     val thumbnailModel: String? = null,
     val addedAtMillis: Long = 0L,
     val filePath: String = "",
-    val description: String? = null,
+    val description: String? = null
 )
 
 enum class PendingStatus {
     QUEUED,
     RESOLVING,
     DOWNLOADING,
-    FAILED,
+    FAILED
 }
 
 /** A task currently handled by the controlled yt-dlp queue. */
@@ -38,7 +38,7 @@ data class PendingDownloadUi(
     val progress: Int = 0,
     val errorMessage: String? = null,
     val retryAtMillis: Long? = null,
-    val attempts: Int = 0,
+    val attempts: Int = 0
 )
 
 data class OfflineLibrarySnapshot(
@@ -48,12 +48,12 @@ data class OfflineLibrarySnapshot(
     val ytDlpVersion: String? = null,
     val available: Boolean = true,
     val nowMillis: Long = 0L,
-    val downloadFolder: String? = null,
+    val downloadFolder: String? = null
 )
 
 data class OfflineActionResult(
     val success: Boolean,
-    val message: String? = null,
+    val message: String? = null
 )
 
 /** Format keys shared with the Android yt-dlp module. */

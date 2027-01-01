@@ -146,14 +146,11 @@ class VideoAudioSettingsViewModel(private val settings: Settings) : ViewModel() 
             DEFAULT_IGNORE_HARDWARE_MEDIA_BUTTONS
         )
 
-    fun setDefaultResolution(value: String) =
-        defaultResolution.persist(KEY_DEFAULT_RESOLUTION, value)
+    fun setDefaultResolution(value: String) = defaultResolution.persist(KEY_DEFAULT_RESOLUTION, value)
 
-    fun setDefaultPopupResolution(value: String) =
-        defaultPopupResolution.persist(KEY_DEFAULT_POPUP_RESOLUTION, value)
+    fun setDefaultPopupResolution(value: String) = defaultPopupResolution.persist(KEY_DEFAULT_POPUP_RESOLUTION, value)
 
-    fun setMobileDataResolution(value: String) =
-        mobileDataResolution.persist(KEY_LIMIT_MOBILE_DATA_USAGE, value)
+    fun setMobileDataResolution(value: String) = mobileDataResolution.persist(KEY_LIMIT_MOBILE_DATA_USAGE, value)
 
     fun setShowHigherResolutions(value: Boolean) {
         showHigherResolutions.persist(KEY_SHOW_HIGHER_RESOLUTIONS, value)
@@ -238,11 +235,9 @@ class VideoAudioSettingsViewModel(private val settings: Settings) : ViewModel() 
     fun setIgnoreHardwareMediaButtons(value: Boolean) = ignoreHardwareMediaButtons
         .persist(KEY_IGNORE_HARDWARE_MEDIA_BUTTONS, value)
 
-    private fun stringFlow(key: String, defaultValue: String) = 
-        MutableStateFlow(settings.getString(key, defaultValue))
+    private fun stringFlow(key: String, defaultValue: String) = MutableStateFlow(settings.getString(key, defaultValue))
 
-    private fun booleanFlow(key: String, defaultValue: Boolean) = 
-        MutableStateFlow(settings.getBoolean(key, defaultValue))
+    private fun booleanFlow(key: String, defaultValue: Boolean) = MutableStateFlow(settings.getBoolean(key, defaultValue))
 
     private fun MutableStateFlow<String>.persist(key: String, newValue: String) {
         settings.putString(key, newValue)

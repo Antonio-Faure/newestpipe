@@ -18,7 +18,7 @@ fun formatBytes(bytes: Long): String {
         value /= 1024.0
         unitIndex++
     }
-    if (unitIndex == 0) return "${bytes} B"
+    if (unitIndex == 0) return "$bytes B"
     val roundedTenths = (value * 10.0).roundToInt()
     return if (roundedTenths % 10 == 0) {
         "${roundedTenths / 10} ${byteUnits[unitIndex]}"

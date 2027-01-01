@@ -11,11 +11,9 @@ import org.koin.core.annotation.Singleton
 class IOSOfflineLibraryActions : OfflineLibraryActions {
     override val isAvailable = false
 
-    override suspend fun snapshot(): OfflineLibrarySnapshot =
-        OfflineLibrarySnapshot(available = false)
+    override suspend fun snapshot(): OfflineLibrarySnapshot = OfflineLibrarySnapshot(available = false)
 
-    override suspend fun enqueue(url: String, formatKey: String): OfflineActionResult =
-        OfflineActionResult(success = false)
+    override suspend fun enqueue(url: String, formatKey: String): OfflineActionResult = OfflineActionResult(success = false)
 
     override suspend fun cancel(taskId: String) = Unit
 

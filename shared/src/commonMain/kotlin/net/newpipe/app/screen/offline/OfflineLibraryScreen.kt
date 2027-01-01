@@ -146,7 +146,7 @@ private const val SECONDS_PER_HOUR = 3_600L
 private val FILTERS = listOf(
     OfflineFilterChip.ALL,
     OfflineFilterChip.VIDEO,
-    OfflineFilterChip.AUDIO,
+    OfflineFilterChip.AUDIO
 )
 
 private enum class OfflineFilterChip { ALL, VIDEO, AUDIO }
@@ -154,7 +154,7 @@ private enum class OfflineFilterChip { ALL, VIDEO, AUDIO }
 @Composable
 fun OfflineLibraryScreen(
     navigator: Navigator = LocalNavigator.current,
-    actions: OfflineLibraryActions = koinInject(),
+    actions: OfflineLibraryActions = koinInject()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -184,7 +184,7 @@ fun OfflineLibraryScreen(
         } else {
             showMessage(
                 result.message?.takeIf { it.isNotBlank() }?.let { actionFailedTemplate + it }
-                    ?: genericFailure,
+                    ?: genericFailure
             )
         }
     }
@@ -221,39 +221,39 @@ fun OfflineLibraryScreen(
                                 updatingYtDlp = false
                                 reportResult(result, updatedMessage)
                             }
-                        },
+                        }
                     ) {
                         if (updatingYtDlp) {
                             CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
                         } else {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_refresh),
-                                contentDescription = stringResource(Res.string.offline_update_ytdlp),
+                                contentDescription = stringResource(Res.string.offline_update_ytdlp)
                             )
                         }
                     }
                     IconButton(
                         enabled = actions.isAvailable,
-                        onClick = { showAddDialog = true },
+                        onClick = { showAddDialog = true }
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_add),
-                            contentDescription = stringResource(Res.string.offline_add_url),
+                            contentDescription = stringResource(Res.string.offline_add_url)
                         )
                     }
                     IconButton(
                         enabled = actions.isAvailable,
-                        onClick = { actions.openYtDlpSettings() },
+                        onClick = { actions.openYtDlpSettings() }
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_settings),
-                            contentDescription = stringResource(Res.string.offline_ytdlp_settings),
+                            contentDescription = stringResource(Res.string.offline_ytdlp_settings)
                         )
                     }
-                },
+                }
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { paddingValues ->
         OfflineLibraryContent(
             snapshot = snapshot,
@@ -273,7 +273,7 @@ fun OfflineLibraryScreen(
             },
             onDismissTask = { task ->
                 scope.launch { runCatching { actions.dismissTask(task.id) } }
-            },
+            }
         )
     }
 
@@ -298,7 +298,7 @@ fun OfflineLibraryScreen(
                         reportResult(result, addedMessage)
                     }
                 }
-            },
+            }
         )
     }
 
@@ -317,7 +317,7 @@ fun OfflineLibraryScreen(
                             runCatching { actions.deleteItem(candidate.id) }
                                 .onFailure { showMessage(genericFailure) }
                         }
-                    },
+                    }
                 ) {
                     Text(text = stringResource(Res.string.offline_delete_confirm))
                 }
@@ -326,7 +326,7 @@ fun OfflineLibraryScreen(
                 TextButton(onClick = { deleteCandidate = null }) {
                     Text(text = stringResource(Res.string.offline_action_cancel))
                 }
-            },
+            }
         )
     }
 }
@@ -341,7 +341,7 @@ private fun OfflineLibraryContent(
     onDelete: (OfflineMediaItemUi) -> Unit = {},
     onCancelTask: (PendingDownloadUi) -> Unit = {},
     onRetryTask: (PendingDownloadUi) -> Unit = {},
-    onDismissTask: (PendingDownloadUi) -> Unit = {},
+    onDismissTask: (PendingDownloadUi) -> Unit = {}
 ) {
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(OfflineFilterChip.ALL) }
@@ -351,7 +351,7 @@ private fun OfflineLibraryContent(
             Text(
                 text = stringResource(Res.string.offline_library_unavailable),
                 modifier = Modifier.padding(24.dp),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge
             )
         }
         return
@@ -385,7 +385,7 @@ private fun OfflineLibraryContent(
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item(key = "storage-header") {
             StorageHeader(snapshot)
@@ -401,7 +401,7 @@ private fun OfflineLibraryContent(
                     nowMillis = snapshot.nowMillis,
                     onCancel = { onCancelTask(task) },
                     onRetry = { onRetryTask(task) },
-                    onDismiss = { onDismissTask(task) },
+                    onDismiss = { onDismissTask(task) }
                 )
             }
         }
@@ -417,7 +417,7 @@ private fun OfflineLibraryContent(
                     leadingIcon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_search),
-                            contentDescription = null,
+                            contentDescription = null
                         )
                     },
                     trailingIcon = if (query.isNotEmpty()) {
@@ -425,20 +425,20 @@ private fun OfflineLibraryContent(
                             IconButton(onClick = { query = "" }) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_close),
-                                    contentDescription = stringResource(Res.string.offline_action_cancel),
+                                    contentDescription = stringResource(Res.string.offline_action_cancel)
                                 )
                             }
                         }
                     } else {
                         null
-                    },
+                    }
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FILTERS.forEach { chip ->
                         FilterChip(
                             selected = filter == chip,
                             onClick = { filter = chip },
-                            label = { Text(text = stringResource(chip.labelRes())) },
+                            label = { Text(text = stringResource(chip.labelRes())) }
                         )
                     }
                 }
@@ -448,7 +448,7 @@ private fun OfflineLibraryContent(
         if (visibleItems.isEmpty()) {
             item(key = "empty") {
                 EmptyState(
-                    hasFilterOrSearch = query.isNotBlank() || filter != OfflineFilterChip.ALL,
+                    hasFilterOrSearch = query.isNotBlank() || filter != OfflineFilterChip.ALL
                 )
             }
         } else {
@@ -456,7 +456,7 @@ private fun OfflineLibraryContent(
                 OfflineMediaRow(
                     item = item,
                     onPlay = { onPlay(item) },
-                    onDelete = { onDelete(item) },
+                    onDelete = { onDelete(item) }
                 )
             }
         }
@@ -466,17 +466,17 @@ private fun OfflineLibraryContent(
 @Composable
 private fun StorageHeader(snapshot: OfflineLibrarySnapshot) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = stringResource(Res.string.offline_media_count, snapshot.items.size),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium
             )
             Text(
                 text = stringResource(Res.string.offline_storage_used, formatBytes(snapshot.totalBytes)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val version = snapshot.ytDlpVersion
             Text(
@@ -486,14 +486,14 @@ private fun StorageHeader(snapshot: OfflineLibrarySnapshot) {
                     stringResource(Res.string.offline_ytdlp_version, version)
                 },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val folder = snapshot.downloadFolder
             if (!folder.isNullOrBlank()) {
                 Text(
                     text = stringResource(Res.string.offline_folder_path, folder),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -506,7 +506,7 @@ private fun SectionTitle(text: String) {
         text = text,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(top = 4.dp),
+        modifier = Modifier.padding(top = 4.dp)
     )
 }
 
@@ -516,15 +516,15 @@ private fun PendingDownloadRow(
     nowMillis: Long,
     onCancel: () -> Unit,
     onRetry: () -> Unit,
-    onDismiss: () -> Unit,
+    onDismiss: () -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -532,14 +532,14 @@ private fun PendingDownloadRow(
                         .height(56.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     val fallback = Res.drawable.ic_movie
                     if (task.thumbnailModel.isNullOrBlank()) {
                         Icon(
                             painter = painterResource(fallback),
                             contentDescription = null,
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier.size(24.dp)
                         )
                     } else {
                         AsyncImage(
@@ -548,7 +548,7 @@ private fun PendingDownloadRow(
                             contentScale = ContentScale.Crop,
                             placeholder = painterResource(fallback),
                             error = painterResource(fallback),
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
                 }
@@ -558,7 +558,7 @@ private fun PendingDownloadRow(
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = TextOverflow.Ellipsis
                     )
                     if (!task.uploader.isNullOrBlank()) {
                         Text(
@@ -566,7 +566,7 @@ private fun PendingDownloadRow(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -585,17 +585,17 @@ private fun PendingDownloadRow(
                 PendingStatus.DOWNLOADING -> {
                     LinearProgressIndicator(
                         progress = { formatProgressPercent(task.progress) / 100f },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
                     )
                     StatusText(
-                        stringResource(Res.string.offline_status_downloading, formatProgressPercent(task.progress)),
+                        stringResource(Res.string.offline_status_downloading, formatProgressPercent(task.progress))
                     )
                     if (task.retryAtMillis != null && task.retryAtMillis > nowMillis) {
                         StatusText(
                             stringResource(
                                 Res.string.offline_status_waiting_retry,
-                                retryLabel(nowMillis, task.retryAtMillis),
-                            ),
+                                retryLabel(nowMillis, task.retryAtMillis)
+                            )
                         )
                     }
                 }
@@ -605,8 +605,8 @@ private fun PendingDownloadRow(
                         StatusText(
                             stringResource(
                                 Res.string.offline_status_waiting_retry,
-                                retryLabel(nowMillis, task.retryAtMillis),
-                            ),
+                                retryLabel(nowMillis, task.retryAtMillis)
+                            )
                         )
                     } else {
                         StatusText(stringResource(Res.string.offline_status_queued))
@@ -622,11 +622,11 @@ private fun PendingDownloadRow(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
+                        horizontalArrangement = Arrangement.End
                     ) {
                         TextButton(onClick = onDismiss) {
                             Text(text = stringResource(Res.string.offline_action_dismiss))
@@ -647,7 +647,7 @@ private fun StatusText(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 
@@ -656,6 +656,7 @@ private fun retryLabel(nowMillis: Long, retryAtMillis: Long): String {
     val remaining = retryRemainingSeconds(nowMillis, retryAtMillis)
     return when {
         remaining <= 0L -> stringResource(Res.string.offline_retry_now)
+
         remaining < SECONDS_PER_MINUTE -> {
             stringResource(Res.string.offline_retry_in_seconds, remaining.toInt())
         }
@@ -663,7 +664,7 @@ private fun retryLabel(nowMillis: Long, retryAtMillis: Long): String {
         remaining < SECONDS_PER_HOUR -> {
             stringResource(
                 Res.string.offline_retry_in_minutes,
-                ((remaining + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE).toInt(),
+                ((remaining + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE).toInt()
             )
         }
 
@@ -679,18 +680,18 @@ private fun retryLabel(nowMillis: Long, retryAtMillis: Long): String {
 private fun OfflineMediaRow(
     item: OfflineMediaItemUi,
     onPlay: () -> Unit,
-    onDelete: () -> Unit,
+    onDelete: () -> Unit
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onPlay),
+            .clickable(onClick = onPlay)
     ) {
         Row(
             modifier = Modifier.padding(10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -698,14 +699,14 @@ private fun OfflineMediaRow(
                     .height(70.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.Center
             ) {
                 val fallback = if (item.isAudio) Res.drawable.ic_music_note else Res.drawable.ic_movie
                 if (item.thumbnailModel.isNullOrBlank()) {
                     Icon(
                         painter = painterResource(fallback),
                         contentDescription = null,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(28.dp)
                     )
                 } else {
                     AsyncImage(
@@ -714,7 +715,7 @@ private fun OfflineMediaRow(
                         contentScale = ContentScale.Crop,
                         placeholder = painterResource(fallback),
                         error = painterResource(fallback),
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
                 Box(
@@ -722,12 +723,12 @@ private fun OfflineMediaRow(
                         .size(28.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_play_arrow),
                         contentDescription = stringResource(Res.string.offline_action_play),
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
@@ -738,7 +739,7 @@ private fun OfflineMediaRow(
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
                 if (!item.uploader.isNullOrBlank()) {
                     Text(
@@ -746,7 +747,7 @@ private fun OfflineMediaRow(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 if (!item.description.isNullOrBlank()) {
@@ -755,11 +756,11 @@ private fun OfflineMediaRow(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 val typeBadge = stringResource(
-                    if (item.isAudio) Res.string.offline_badge_audio else Res.string.offline_badge_video,
+                    if (item.isAudio) Res.string.offline_badge_audio else Res.string.offline_badge_video
                 )
                 val meta = buildList {
                     if (item.durationSeconds > 0L) add(formatDuration(item.durationSeconds))
@@ -769,14 +770,14 @@ private fun OfflineMediaRow(
                 Text(
                     text = meta,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             IconButton(onClick = onDelete) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_delete),
-                    contentDescription = stringResource(Res.string.offline_action_delete),
+                    contentDescription = stringResource(Res.string.offline_action_delete)
                 )
             }
         }
@@ -790,26 +791,26 @@ private fun EmptyState(hasFilterOrSearch: Boolean) {
             .fillMaxWidth()
             .padding(vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(
             painter = painterResource(Res.drawable.ic_file_download),
             contentDescription = null,
             modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
             text = stringResource(
-                if (hasFilterOrSearch) Res.string.offline_empty_search_title else Res.string.offline_empty_title,
+                if (hasFilterOrSearch) Res.string.offline_empty_search_title else Res.string.offline_empty_title
             ),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium
         )
         Text(
             text = stringResource(
-                if (hasFilterOrSearch) Res.string.offline_empty_search_hint else Res.string.offline_empty_hint,
+                if (hasFilterOrSearch) Res.string.offline_empty_search_hint else Res.string.offline_empty_hint
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -819,7 +820,7 @@ private fun EmptyState(hasFilterOrSearch: Boolean) {
 private fun AddUrlDialog(
     submitting: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (url: String, formatKey: String) -> Unit,
+    onConfirm: (url: String, formatKey: String) -> Unit
 ) {
     var url by remember { mutableStateOf("") }
     var formatKey by remember { mutableStateOf(OfflineFormatKeys.VIDEO_BEST) }
@@ -847,17 +848,17 @@ private fun AddUrlDialog(
                         }
                     } else {
                         null
-                    },
+                    }
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OfflineFormatKeys.all.forEach { key ->
                         FilterChip(
                             selected = formatKey == key,
                             onClick = { formatKey = key },
-                            label = { Text(text = stringResource(formatLabelRes(key))) },
+                            label = { Text(text = stringResource(formatLabelRes(key))) }
                         )
                     }
                 }
@@ -874,7 +875,7 @@ private fun AddUrlDialog(
                     } else {
                         onConfirm(trimmed, formatKey)
                     }
-                },
+                }
             ) {
                 if (submitting) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -887,7 +888,7 @@ private fun AddUrlDialog(
             TextButton(enabled = !submitting, onClick = onDismiss) {
                 Text(text = stringResource(Res.string.offline_action_cancel))
             }
-        },
+        }
     )
 }
 
@@ -918,7 +919,7 @@ private fun OfflineLibraryScreenPreview() {
                     durationSeconds = 372L,
                     sizeBytes = 54_000_000L,
                     thumbnailModel = null,
-                    addedAtMillis = 1L,
+                    addedAtMillis = 1L
                 ),
                 OfflineMediaItemUi(
                     id = "def",
@@ -928,8 +929,8 @@ private fun OfflineLibraryScreenPreview() {
                     sizeBytes = 4_200_000L,
                     isAudio = true,
                     thumbnailModel = null,
-                    addedAtMillis = 2L,
-                ),
+                    addedAtMillis = 2L
+                )
             ),
             pending = listOf(
                 PendingDownloadUi(
@@ -938,15 +939,15 @@ private fun OfflineLibraryScreenPreview() {
                     title = "Pending video",
                     uploader = "Some channel",
                     status = PendingStatus.DOWNLOADING,
-                    progress = 42,
-                ),
+                    progress = 42
+                )
             ),
             totalBytes = 58_200_000L,
             ytDlpVersion = "2026.12.12",
             available = true,
-            nowMillis = 1_000L,
+            nowMillis = 1_000L
         ),
         loading = false,
-        actionsAvailable = true,
+        actionsAvailable = true
     )
 }

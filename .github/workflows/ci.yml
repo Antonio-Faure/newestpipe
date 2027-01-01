@@ -44,6 +44,7 @@ jobs:
           ./gradlew
           :ytdlp:testDebugUnitTest
           :shared:jvmTest
+          :shared:runKtlint
           :app:assembleDebug
           :app:runCheckstyle
           :app:runKtlint
